@@ -1,5 +1,5 @@
 name: mobdioun
-description: "منصة مبدعون "
+description: "منصة مبدعون"
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -23,7 +23,6 @@ dev_dependencies:
   flutter_lints: ^5.0.0
 
 flutter:
-  flutter:
   uses-material-design: true
   assets:
     - assets/images/
