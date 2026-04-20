@@ -12,6 +12,6 @@ class AppColors {
 }
 
 class AppConstants {
-  static const String baseUrl = 'http://161.97.146.136:8000';
+  static const String baseUrl = 'http://161.97.146.136';
   static const String apiUrl = '$baseUrl/api/v1';
 }
