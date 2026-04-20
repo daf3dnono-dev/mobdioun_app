@@ -1,19 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'utils/app_colors.dart';
+import 'screens/login_screen.dart';
 
 void main() {
   runApp(const MobdiounApp());
-}
-
-class AppColors {
-  static const Color darkBrown = Color(0xFF3D1F1A);
-  static const Color mediumBrown = Color(0xFF6B3A2E);
-  static const Color copper = Color(0xFFA8673D);
-  static const Color darkBeige = Color(0xFFC89B6F);
-  static const Color lightBeige = Color(0xFFE8D5B7);
-  static const Color cream = Color(0xFFF5EEE0);
-  static const Color paperWhite = Color(0xFFFAF6EE);
 }
 
 class MobdiounApp extends StatelessWidget {
@@ -117,18 +109,10 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     }
 
     await Future.delayed(const Duration(milliseconds: 300));
-    if (mounted) {
-      setState(() {
-        _showSubtitle = true;
-      });
-    }
+    if (mounted) setState(() => _showSubtitle = true);
 
     await Future.delayed(const Duration(milliseconds: 500));
-    if (mounted) {
-      setState(() {
-        _showButton = true;
-      });
-    }
+    if (mounted) setState(() => _showButton = true);
   }
 
   @override
@@ -145,10 +129,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              AppColors.paperWhite,
-              AppColors.cream,
-            ],
+            colors: [AppColors.paperWhite, AppColors.cream],
           ),
         ),
         child: SafeArea(
@@ -172,25 +153,10 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                         ),
                       );
                     },
-                    child: Container(
+                    child: Image.asset(
+                      'assets/images/logo.png',
                       width: 180,
                       height: 180,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.darkBrown.withValues(alpha: 0.15),
-                            blurRadius: 30,
-                            offset: const Offset(0, 10),
-                          ),
-                        ],
-                      ),
-                      child: ClipOval(
-                        child: Image.asset(
-                          'assets/images/logo.png',
-                          fit: BoxFit.contain,
-                        ),
-                      ),
                     ),
                   ),
 
@@ -210,7 +176,8 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                             height: 1.2,
                           ),
                         ),
-                        if (_displayedText.length < _fullText.length && _displayedText.isNotEmpty)
+                        if (_displayedText.length < _fullText.length &&
+                            _displayedText.isNotEmpty)
                           Container(
                             width: 3,
                             height: 50,
@@ -263,13 +230,10 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                         height: 56,
                         child: ElevatedButton(
                           onPressed: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  'قريباً - شاشة تسجيل الدخول',
-                                  style: GoogleFonts.tajawal(),
-                                ),
-                                backgroundColor: AppColors.mediumBrown,
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const LoginScreen(),
                               ),
                             );
                           },
