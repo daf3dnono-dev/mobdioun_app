@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer' as developer;
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../utils/app_colors.dart';
@@ -8,12 +9,17 @@ class AuthService {
     required String email,
     required String password,
   }) async {
+    final url = '${AppConstants.apiUrl}/auth/login';
+    developer.log('🔗 Login URL: $url', name: 'AuthService');
+    
     try {
       final response = await http.post(
-        Uri.parse('${AppConstants.apiUrl}/auth/login'),
+        Uri.parse(url),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({'email': email, 'password': password}),
-      ).timeout(const Duration(seconds: 10));
+      ).timeout(const Duration(seconds: 15));
+
+      developer.log('📊 Status Code: ${response.statusCode}', name: 'AuthService');
 
       final data = jsonDecode(response.body);
 
@@ -27,7 +33,8 @@ class AuthService {
         return {'success': false, 'message': data['detail'] ?? 'خطأ في تسجيل الدخول'};
       }
     } catch (e) {
-      return {'success': false, 'message': 'تعذّر الاتصال بالسيرفر'};
+      developer.log('❌ Error: $e', name: 'AuthService', error: e);
+      return {'success': false, 'message': 'تعذّر الاتصال: ${e.toString().substring(0, 50)}'};
     }
   }
 
