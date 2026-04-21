@@ -4,7 +4,6 @@ import '../utils/app_colors.dart';
 import '../services/auth_service.dart';
 import 'login_screen.dart';
 
-
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
@@ -113,7 +112,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
         child: SingleChildScrollView(
           child: Column(
             children: [
-              // الغلاف والصورة
               Stack(
                 clipBehavior: Clip.none,
                 children: [
@@ -130,26 +128,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     right: 20,
                     child: Container(
                       padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
+                      decoration: const BoxDecoration(
                         color: AppColors.paperWhite,
                         shape: BoxShape.circle,
                       ),
-                      child: CircleAvatar(
+                      child: const CircleAvatar(
                         radius: 48,
                         backgroundColor: AppColors.cream,
-                        child: Icon(
-                          Icons.person,
-                          size: 50,
-                          color: AppColors.copper,
-                        ),
+                        child: Icon(Icons.person, size: 50, color: AppColors.copper),
                       ),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 56),
-
-              // معلومات المستخدم
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Column(
@@ -166,14 +158,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     const SizedBox(height: 4),
                     Text(
                       '@${_user?['username'] ?? ''}',
-                      style: GoogleFonts.tajawal(
-                        fontSize: 14,
-                        color: AppColors.copper,
-                      ),
+                      style: GoogleFonts.tajawal(fontSize: 14, color: AppColors.copper),
                     ),
                     const SizedBox(height: 20),
-
-                    // الإحصائيات
                     Row(
                       children: [
                         _buildStat('0', 'متابَعين'),
@@ -182,9 +169,82 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ],
                     ),
                     const SizedBox(height: 24),
-
-                    // الأزرار والإعدادات
                     _buildMenuItem(Icons.edit_outlined, 'تعديل الملف الشخصي', () {}),
                     _buildMenuItem(Icons.bookmark_outline, 'المحفوظات', () {}),
                     _buildMenuItem(Icons.settings_outlined, 'الإعدادات', () {}),
                     _buildMenuItem(Icons.lightbulb_outline, 'صندوق المقترحات', () {}),
+                    _buildMenuItem(Icons.logout, 'تسجيل الخروج', _showLogoutDialog, isDanger: true),
+                    const SizedBox(height: 20),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStat(String value, String label) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        margin: const EdgeInsets.symmetric(horizontal: 4),
+        decoration: BoxDecoration(
+          color: AppColors.cream,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Column(
+          children: [
+            Text(
+              value,
+              style: GoogleFonts.amiri(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                color: AppColors.darkBrown,
+              ),
+            ),
+            Text(
+              label,
+              style: GoogleFonts.tajawal(fontSize: 12, color: AppColors.copper),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMenuItem(IconData icon, String label, VoidCallback onTap, {bool isDanger = false}) {
+    final color = isDanger ? AppColors.error : AppColors.darkBrown;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: AppColors.cream,
+        borderRadius: BorderRadius.circular(20),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(20),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            child: Row(
+              children: [
+                const Icon(Icons.chevron_left, color: AppColors.copper),
+                const Spacer(),
+                Text(
+                  label,
+                  style: GoogleFonts.tajawal(
+                    fontSize: 15,
+                    color: color,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Icon(icon, color: color, size: 22),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
