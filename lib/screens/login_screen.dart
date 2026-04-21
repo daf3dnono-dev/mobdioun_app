@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
 import '../services/auth_service.dart';
-import 'home_screen.dart';
+import 'main_navigation.dart';
 import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -42,7 +42,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (result['success']) {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (_) => const HomeScreen()),
+          MaterialPageRoute(builder: (_) => const MainNavigation()),
         );
       } else {
         setState(() => _errorMessage = result['message']);
@@ -84,28 +84,15 @@ class _LoginScreenState extends State<LoginScreen> {
                     'أهلاً بعودتك',
                     style: GoogleFonts.tajawal(fontSize: 16, color: AppColors.copper),
                   ),
-                  // Debug info
-                  Container(
-                    margin: const EdgeInsets.only(top: 8),
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: Colors.blue.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      'API: ${AppConstants.apiUrl}',
-                      style: const TextStyle(fontSize: 10, color: Colors.blue),
-                    ),
-                  ),
-                  const SizedBox(height: 40),
+                  const SizedBox(height: 48),
                   if (_errorMessage != null)
                     Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.all(12),
+                      padding: const EdgeInsets.all(14),
                       margin: const EdgeInsets.only(bottom: 16),
                       decoration: BoxDecoration(
-                        color: AppColors.error.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(12),
+                        color: AppColors.error.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(20),
                         border: Border.all(color: AppColors.error.withValues(alpha: 0.3)),
                       ),
                       child: Text(
@@ -126,11 +113,11 @@ class _LoginScreenState extends State<LoginScreen> {
                       filled: true,
                       fillColor: Colors.white.withValues(alpha: 0.8),
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(28),
                         borderSide: BorderSide.none,
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(28),
                         borderSide: const BorderSide(color: AppColors.copper, width: 2),
                       ),
                     ),
@@ -160,11 +147,11 @@ class _LoginScreenState extends State<LoginScreen> {
                       filled: true,
                       fillColor: Colors.white.withValues(alpha: 0.8),
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(28),
                         borderSide: BorderSide.none,
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(28),
                         borderSide: const BorderSide(color: AppColors.copper, width: 2),
                       ),
                     ),
@@ -184,7 +171,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         backgroundColor: AppColors.darkBrown,
                         foregroundColor: AppColors.lightBeige,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(28),
                         ),
                         elevation: 4,
                       ),

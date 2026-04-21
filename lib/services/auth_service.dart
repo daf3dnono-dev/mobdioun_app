@@ -9,17 +9,12 @@ class AuthService {
     required String email,
     required String password,
   }) async {
-    final url = '${AppConstants.apiUrl}/auth/login';
-    developer.log('🔗 Login URL: $url', name: 'AuthService');
-    
     try {
       final response = await http.post(
-        Uri.parse(url),
+        Uri.parse('${AppConstants.apiUrl}/auth/login'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({'email': email, 'password': password}),
       ).timeout(const Duration(seconds: 15));
-
-      developer.log('📊 Status Code: ${response.statusCode}', name: 'AuthService');
 
       final data = jsonDecode(response.body);
 
@@ -33,8 +28,47 @@ class AuthService {
         return {'success': false, 'message': data['detail'] ?? 'خطأ في تسجيل الدخول'};
       }
     } catch (e) {
-      developer.log('❌ Error: $e', name: 'AuthService', error: e);
-      return {'success': false, 'message': 'تعذّر الاتصال: ${e.toString().substring(0, 50)}'};
+      developer.log('Error: $e', name: 'AuthService');
+      return {'success': false, 'message': 'تعذّر الاتصال بالسيرفر'};
+    }
+  }
+
+  static Future<Map<String, dynamic>> register({
+    required String email,
+    required String username,
+    required String password,
+    String? fullName,
+  }) async {
+    try {
+      final body = <String, dynamic>{
+        'email': email,
+        'username': username,
+        'password': password,
+      };
+      if (fullName != null && fullName.isNotEmpty) {
+        body['full_name'] = fullName;
+      }
+
+      final response = await http.post(
+        Uri.parse('${AppConstants.apiUrl}/auth/register'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(body),
+      ).timeout(const Duration(seconds: 15));
+
+      final data = jsonDecode(response.body);
+
+      if (response.statusCode == 201 || response.statusCode == 200) {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString('access_token', data['access_token']);
+        await prefs.setString('refresh_token', data['refresh_token']);
+        await prefs.setString('user', jsonEncode(data['user']));
+        return {'success': true, 'user': data['user']};
+      } else {
+        return {'success': false, 'message': data['detail'] ?? 'خطأ في التسجيل'};
+      }
+    } catch (e) {
+      developer.log('Error: $e', name: 'AuthService');
+      return {'success': false, 'message': 'تعذّر الاتصال بالسيرفر'};
     }
   }
 
