@@ -84,7 +84,20 @@ class _LoginScreenState extends State<LoginScreen> {
                     'أهلاً بعودتك',
                     style: GoogleFonts.tajawal(fontSize: 16, color: AppColors.copper),
                   ),
-                  const SizedBox(height: 48),
+                  // Debug info
+                  Container(
+                    margin: const EdgeInsets.only(top: 8),
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.blue.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      'API: ${AppConstants.apiUrl}',
+                      style: const TextStyle(fontSize: 10, color: Colors.blue),
+                    ),
+                  ),
+                  const SizedBox(height: 40),
                   if (_errorMessage != null)
                     Container(
                       width: double.infinity,
