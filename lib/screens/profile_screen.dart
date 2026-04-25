@@ -254,7 +254,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 ElevatedButton(
-                  onPressed: () {},
+                  onPressed: _openEditProfile,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.darkBrown,
                     foregroundColor: AppColors.lightBeige,

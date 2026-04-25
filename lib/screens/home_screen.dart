@@ -544,9 +544,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   Row(
                     children: [
                       _buildStat(Icons.favorite_border, '$likesCount'),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 20),
                       _buildStat(Icons.chat_bubble_outline, '$commentsCount'),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 20),
                       _buildStat(Icons.visibility_outlined, '$viewsCount'),
                     ],
                   ),
@@ -569,7 +569,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildStat(IconData icon, String value) {
     return Row(
       children: [
-        Icon(icon, size: 14, color: AppColors.copper),
+        Icon(icon, size: 20, color: AppColors.copper),
         const SizedBox(width: 4),
         Text(
           value,
