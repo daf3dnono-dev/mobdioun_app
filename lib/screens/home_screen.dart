@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
 import '../services/text_service.dart';
-import 'text_detail_screen.dart';
+import '../services/interactions_service.dart';
 import 'main_navigation.dart';
+import 'text_detail_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -16,6 +17,7 @@ class _HomeScreenState extends State<HomeScreen> {
   List<dynamic> _texts = [];
   bool _isLoading = true;
   String _selectedFilter = 'الكل';
+  final Set<int> _likedTexts = {};
 
   final List<String> _filters = ['الكل', 'خواطر', 'قصائد', 'اقتباسات', 'قصص قصيرة', 'مقالات'];
 
@@ -27,7 +29,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _loadTexts() async {
     setState(() => _isLoading = true);
-    
+
     String? typeFilter;
     if (_selectedFilter == 'خواطر') typeFilter = 'خاطرة';
     else if (_selectedFilter == 'قصائد') typeFilter = 'قصيدة';
@@ -41,14 +43,36 @@ class _HomeScreenState extends State<HomeScreen> {
         _texts = result['success'] ? result['texts'] : [];
         _isLoading = false;
       });
+      _checkLikedStatus();
+    }
+  }
+
+  Future<void> _checkLikedStatus() async {
+    for (var text in _texts) {
+      final status = await InteractionsService.getLikeStatus(text['id']);
+      if (status['is_liked'] == true && mounted) {
+        setState(() => _likedTexts.add(text['id']));
+      }
+    }
+  }
+
+  Future<void> _toggleLike(int textId, int index) async {
+    final result = await InteractionsService.toggleLike(textId);
+    if (result['success'] && mounted) {
+      setState(() {
+        if (result['liked']) {
+          _likedTexts.add(textId);
+        } else {
+          _likedTexts.remove(textId);
+        }
+        _texts[index]['likes_count'] = result['likes_count'];
+      });
     }
   }
 
   void _goToWrite(BuildContext context) {
     final state = context.findAncestorStateOfType<MainNavigationState>();
-    if (state != null) {
-      state.changeTab(2);
-    }
+    if (state != null) state.changeTab(2);
   }
 
   String _formatDate(String? dateStr) {
@@ -57,7 +81,6 @@ class _HomeScreenState extends State<HomeScreen> {
       final date = DateTime.parse(dateStr);
       final now = DateTime.now();
       final diff = now.difference(date);
-      
       if (diff.inMinutes < 1) return 'الآن';
       if (diff.inMinutes < 60) return 'منذ ${diff.inMinutes} دقيقة';
       if (diff.inHours < 24) return 'منذ ${diff.inHours} ساعة';
@@ -94,7 +117,7 @@ class _HomeScreenState extends State<HomeScreen> {
               else
                 SliverList(
                   delegate: SliverChildBuilderDelegate(
-                    (context, index) => _buildTextCard(_texts[index]),
+                    (context, index) => _buildTextCard(_texts[index], index),
                     childCount: _texts.length,
                   ),
                 ),
@@ -148,18 +171,8 @@ class _HomeScreenState extends State<HomeScreen> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text(
-                    'مبدعون',
-                    style: GoogleFonts.amiri(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w900,
-                      color: AppColors.darkBrown,
-                    ),
-                  ),
-                  Text(
-                    'حيثُ تولدُ النصوص',
-                    style: GoogleFonts.cairo(fontSize: 10, color: AppColors.copper),
-                  ),
+                  Text('مبدعون', style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
+                  Text('حيثُ تولدُ النصوص', style: GoogleFonts.cairo(fontSize: 10, color: AppColors.copper)),
                 ],
               ),
               const SizedBox(width: 10),
@@ -190,11 +203,7 @@ class _HomeScreenState extends State<HomeScreen> {
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: onTap,
-        child: SizedBox(
-          width: 40,
-          height: 40,
-          child: Icon(icon, color: AppColors.mediumBrown, size: 20),
-        ),
+        child: SizedBox(width: 40, height: 40, child: Icon(icon, color: AppColors.mediumBrown, size: 20)),
       ),
     );
   }
@@ -208,11 +217,7 @@ class _HomeScreenState extends State<HomeScreen> {
           color: AppColors.darkBrown,
           borderRadius: BorderRadius.circular(28),
           boxShadow: [
-            BoxShadow(
-              color: AppColors.darkBrown.withValues(alpha: 0.3),
-              blurRadius: 20,
-              offset: const Offset(0, 8),
-            ),
+            BoxShadow(color: AppColors.darkBrown.withValues(alpha: 0.3), blurRadius: 20, offset: const Offset(0, 8)),
           ],
         ),
         child: Column(
@@ -222,49 +227,20 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 const Icon(Icons.auto_awesome, size: 16, color: AppColors.lightBeige),
                 const SizedBox(width: 6),
-                Text(
-                  'ألهمنا بنصٍّ جديد',
-                  style: GoogleFonts.cairo(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.lightBeige,
-                  ),
-                ),
+                Text('ألهمنا بنصٍّ جديد', style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.lightBeige)),
               ],
             ),
             const SizedBox(height: 8),
-            Text(
-              'اكتبْ ما يجولُ في خاطرك ✍️',
-              style: GoogleFonts.amiri(
-                fontSize: 22,
-                fontWeight: FontWeight.w900,
-                color: AppColors.paperWhite,
-                height: 1.4,
-              ),
-              textAlign: TextAlign.right,
-            ),
+            Text('اكتبْ ما يجولُ في خاطرك ✍️', style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.paperWhite, height: 1.4), textAlign: TextAlign.right),
             const SizedBox(height: 4),
-            Text(
-              'قصيدة، خاطرة، اقتباس، أو قصة قصيرة',
-              style: GoogleFonts.cairo(
-                fontSize: 13,
-                color: AppColors.paperWhite.withValues(alpha: 0.75),
-              ),
-            ),
+            Text('قصيدة، خاطرة، اقتباس، أو قصة قصيرة', style: GoogleFonts.cairo(fontSize: 13, color: AppColors.paperWhite.withValues(alpha: 0.75))),
             const SizedBox(height: 16),
             Align(
               alignment: Alignment.centerLeft,
               child: ElevatedButton.icon(
                 onPressed: () => _goToWrite(context),
                 icon: const Icon(Icons.edit, size: 16, color: AppColors.darkBrown),
-                label: Text(
-                  'ابدأ الكتابة',
-                  style: GoogleFonts.cairo(
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.darkBrown,
-                  ),
-                ),
+                label: Text('ابدأ الكتابة', style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.darkBrown)),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.lightBeige,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
@@ -308,14 +284,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: [
                     Icon(cat['icon'] as IconData, color: AppColors.copper, size: 22),
                     const SizedBox(height: 4),
-                    Text(
-                      cat['label'] as String,
-                      style: GoogleFonts.cairo(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.darkBrown,
-                      ),
-                    ),
+                    Text(cat['label'] as String, style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.darkBrown)),
                   ],
                 ),
               ),
@@ -347,14 +316,7 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          Text(
-            'نصوص حديثة',
-            style: GoogleFonts.amiri(
-              fontSize: 18,
-              fontWeight: FontWeight.w900,
-              color: AppColors.darkBrown,
-            ),
-          ),
+          Text('نصوص حديثة', style: GoogleFonts.amiri(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
         ],
       ),
     );
@@ -380,19 +342,10 @@ class _HomeScreenState extends State<HomeScreen> {
               decoration: BoxDecoration(
                 color: isActive ? AppColors.darkBrown : AppColors.cream,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: isActive ? AppColors.darkBrown : AppColors.darkBeige.withValues(alpha: 0.3),
-                ),
+                border: Border.all(color: isActive ? AppColors.darkBrown : AppColors.darkBeige.withValues(alpha: 0.3)),
               ),
               child: Center(
-                child: Text(
-                  _filters[index],
-                  style: GoogleFonts.cairo(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: isActive ? AppColors.lightBeige : AppColors.mediumBrown,
-                  ),
-                ),
+                child: Text(_filters[index], style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold, color: isActive ? AppColors.lightBeige : AppColors.mediumBrown)),
               ),
             ),
           );
@@ -416,29 +369,20 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             Icon(Icons.article_outlined, size: 60, color: AppColors.copper.withValues(alpha: 0.5)),
             const SizedBox(height: 12),
-            Text(
-              'لا توجد نصوص بعد',
-              style: GoogleFonts.cairo(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: AppColors.mediumBrown,
-              ),
-            ),
+            Text('لا توجد نصوص بعد', style: GoogleFonts.cairo(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.mediumBrown)),
             const SizedBox(height: 4),
-            Text(
-              'كن أول من ينشر نصاً!',
-              style: GoogleFonts.cairo(fontSize: 13, color: AppColors.copper),
-            ),
+            Text('كن أول من ينشر نصاً!', style: GoogleFonts.cairo(fontSize: 13, color: AppColors.copper)),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildTextCard(Map<String, dynamic> text) {
+  Widget _buildTextCard(Map<String, dynamic> text, int index) {
     final author = text['author'] ?? {};
     final fullName = author['full_name'] ?? author['username'] ?? 'مستخدم';
     final avatarUrl = author['avatar_url'];
+    final isVerified = author['is_verified'] == true;
     final textType = text['text_type'] ?? '';
     final title = text['title'];
     final content = text['content'] ?? '';
@@ -446,6 +390,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final likesCount = text['likes_count'] ?? 0;
     final commentsCount = text['comments_count'] ?? 0;
     final viewsCount = text['views_count'] ?? 0;
+    final textId = text['id'];
+    final isLiked = _likedTexts.contains(textId);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
@@ -455,138 +401,103 @@ class _HomeScreenState extends State<HomeScreen> {
           MaterialPageRoute(builder: (_) => TextDetailScreen(text: text)),
         ),
         child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppColors.cream,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: AppColors.darkBeige.withValues(alpha: 0.3)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            // الكاتب والنوع
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: AppColors.darkBrown,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    textType,
-                    style: GoogleFonts.cairo(
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.lightBeige,
-                    ),
-                  ),
-                ),
-                Row(
-                  children: [
-                    Text(
-                      fullName,
-                      style: GoogleFonts.cairo(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.darkBrown,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    CircleAvatar(
-                      radius: 18,
-                      backgroundColor: AppColors.darkBeige,
-                      backgroundImage: avatarUrl != null ? NetworkImage(avatarUrl) : null,
-                      child: avatarUrl == null
-                          ? const Icon(Icons.person, color: AppColors.copper, size: 20)
-                          : null,
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-
-            // العنوان
-            if (title != null && title.toString().isNotEmpty) ...[
-              Text(
-                title,
-                style: GoogleFonts.amiri(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w900,
-                  color: AppColors.darkBrown,
-                ),
-                textAlign: TextAlign.right,
-              ),
-              const SizedBox(height: 8),
-            ],
-
-            // المحتوى
-            Text(
-              content,
-              style: GoogleFonts.cairo(
-                fontSize: 14,
-                color: AppColors.darkBrown,
-                height: 1.7,
-              ),
-              textAlign: TextAlign.right,
-              maxLines: 5,
-              overflow: TextOverflow.ellipsis,
-            ),
-            const SizedBox(height: 12),
-
-            // التاريخ + الإحصائيات
-            Container(
-              padding: const EdgeInsets.only(top: 12),
-              decoration: BoxDecoration(
-                border: Border(
-                  top: BorderSide(color: AppColors.copper.withValues(alpha: 0.2)),
-                ),
-              ),
-              child: Row(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppColors.cream,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: AppColors.darkBeige.withValues(alpha: 0.3)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(color: AppColors.darkBrown, borderRadius: BorderRadius.circular(12)),
+                    child: Text(textType, style: GoogleFonts.cairo(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.lightBeige)),
+                  ),
                   Row(
                     children: [
-                      _buildStat(Icons.favorite_border, '$likesCount'),
-                      const SizedBox(width: 20),
-                      _buildStat(Icons.chat_bubble_outline, '$commentsCount'),
-                      const SizedBox(width: 20),
-                      _buildStat(Icons.visibility_outlined, '$viewsCount'),
+                      if (isVerified) ...[
+                        const Icon(Icons.verified, color: AppColors.copper, size: 14),
+                        const SizedBox(width: 4),
+                      ],
+                      Text(fullName, style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.darkBrown)),
+                      const SizedBox(width: 8),
+                      CircleAvatar(
+                        radius: 18,
+                        backgroundColor: AppColors.darkBeige,
+                        backgroundImage: avatarUrl != null ? NetworkImage(avatarUrl) : null,
+                        child: avatarUrl == null ? const Icon(Icons.person, color: AppColors.copper, size: 20) : null,
+                      ),
                     ],
-                  ),
-                  Text(
-                    '$wordCount كلمة • ${_formatDate(text['created_at'])}',
-                    style: GoogleFonts.cairo(
-                      fontSize: 11,
-                      color: AppColors.copper,
-                    ),
                   ),
                 ],
               ),
-            ),
-          ],
-        ),
-      ),
-    ),
-    );
-  }
-
-  Widget _buildStat(IconData icon, String value) {
-    return Row(
-      children: [
-        Icon(icon, size: 20, color: AppColors.copper),
-        const SizedBox(width: 4),
-        Text(
-          value,
-          style: GoogleFonts.cairo(
-            fontSize: 12,
-            color: AppColors.mediumBrown,
-            fontWeight: FontWeight.bold,
+              const SizedBox(height: 12),
+              if (title != null && title.toString().isNotEmpty) ...[
+                Text(title, style: GoogleFonts.amiri(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.darkBrown), textAlign: TextAlign.right),
+                const SizedBox(height: 8),
+              ],
+              Text(content, style: GoogleFonts.cairo(fontSize: 14, color: AppColors.darkBrown, height: 1.7), textAlign: TextAlign.right, maxLines: 5, overflow: TextOverflow.ellipsis),
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.only(top: 12),
+                decoration: BoxDecoration(border: Border(top: BorderSide(color: AppColors.copper.withValues(alpha: 0.2)))),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        // زر الإعجاب الشغال
+                        InkWell(
+                          onTap: () => _toggleLike(textId, index),
+                          borderRadius: BorderRadius.circular(8),
+                          child: Padding(
+                            padding: const EdgeInsets.all(4),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  isLiked ? Icons.favorite : Icons.favorite_border,
+                                  size: 22,
+                                  color: isLiked ? AppColors.error : AppColors.copper,
+                                ),
+                                const SizedBox(width: 6),
+                                Text('$likesCount', style: GoogleFonts.cairo(fontSize: 14, color: AppColors.mediumBrown, fontWeight: FontWeight.bold)),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        // زر التعليقات
+                        Row(
+                          children: [
+                            const Icon(Icons.chat_bubble_outline, size: 22, color: AppColors.copper),
+                            const SizedBox(width: 6),
+                            Text('$commentsCount', style: GoogleFonts.cairo(fontSize: 14, color: AppColors.mediumBrown, fontWeight: FontWeight.bold)),
+                          ],
+                        ),
+                        const SizedBox(width: 16),
+                        // عداد المشاهدات
+                        Row(
+                          children: [
+                            const Icon(Icons.visibility_outlined, size: 22, color: AppColors.copper),
+                            const SizedBox(width: 6),
+                            Text('$viewsCount', style: GoogleFonts.cairo(fontSize: 14, color: AppColors.mediumBrown, fontWeight: FontWeight.bold)),
+                          ],
+                        ),
+                      ],
+                    ),
+                    Text('$wordCount كلمة • ${_formatDate(text['created_at'])}', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.copper)),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
-      ],
+      ),
     );
   }
 }
