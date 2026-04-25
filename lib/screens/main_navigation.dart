@@ -11,10 +11,10 @@ class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
 
   @override
-  State<MainNavigation> createState() => _MainNavigationState();
+  State<MainNavigation> createState() => MainNavigationState();
 }
 
-class _MainNavigationState extends State<MainNavigation> {
+class MainNavigationState extends State<MainNavigation> {
   int _currentIndex = 0;
 
   final List<Widget> _screens = const [
@@ -24,6 +24,11 @@ class _MainNavigationState extends State<MainNavigation> {
     MessagesScreen(),
     ProfileScreen(),
   ];
+
+  // دالة للوصول من الصفحات الأخرى
+  void changeTab(int index) {
+    setState(() => _currentIndex = index);
+  }
 
   @override
   Widget build(BuildContext context) {

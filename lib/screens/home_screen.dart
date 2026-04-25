@@ -1,86 +1,129 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
+import '../services/text_service.dart';
+import 'main_navigation.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  List<dynamic> _texts = [];
+  bool _isLoading = true;
+  String _selectedFilter = 'الكل';
+
+  final List<String> _filters = ['الكل', 'خواطر', 'قصائد', 'اقتباسات', 'قصص قصيرة', 'مقالات'];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadTexts();
+  }
+
+  Future<void> _loadTexts() async {
+    setState(() => _isLoading = true);
+    
+    String? typeFilter;
+    if (_selectedFilter == 'خواطر') typeFilter = 'خاطرة';
+    else if (_selectedFilter == 'قصائد') typeFilter = 'قصيدة';
+    else if (_selectedFilter == 'اقتباسات') typeFilter = 'اقتباس';
+    else if (_selectedFilter == 'قصص قصيرة') typeFilter = 'قصة قصيرة';
+    else if (_selectedFilter == 'مقالات') typeFilter = 'مقال';
+
+    final result = await TextService.getTexts(textType: typeFilter);
+    if (mounted) {
+      setState(() {
+        _texts = result['success'] ? result['texts'] : [];
+        _isLoading = false;
+      });
+    }
+  }
+
+  void _goToWrite(BuildContext context) {
+    final state = context.findAncestorStateOfType<MainNavigationState>();
+    if (state != null) {
+      state.changeTab(2);
+    }
+  }
+
+  String _formatDate(String? dateStr) {
+    if (dateStr == null) return '';
+    try {
+      final date = DateTime.parse(dateStr);
+      final now = DateTime.now();
+      final diff = now.difference(date);
+      
+      if (diff.inMinutes < 1) return 'الآن';
+      if (diff.inMinutes < 60) return 'منذ ${diff.inMinutes} دقيقة';
+      if (diff.inHours < 24) return 'منذ ${diff.inHours} ساعة';
+      if (diff.inDays < 7) return 'منذ ${diff.inDays} يوم';
+      return '${date.day}/${date.month}/${date.year}';
+    } catch (e) {
+      return '';
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.paperWhite,
       body: SafeArea(
-        child: CustomScrollView(
-          slivers: [
-            // AppBar مع الشعار والإشعارات
-            SliverToBoxAdapter(child: _buildHeader(context)),
-
-            // البانر الكبير
-            SliverToBoxAdapter(child: _buildBanner(context)),
-
-            // أنواع النصوص
-            SliverToBoxAdapter(child: _buildCategoryButtons()),
-
-            // كتّاب مميزون
-            SliverToBoxAdapter(child: _buildFeaturedWritersSection()),
-
-            // فاصل زخرفي
-            SliverToBoxAdapter(child: _buildOrnamentDivider()),
-
-            // قسم نصوص حديثة
-            SliverToBoxAdapter(child: _buildRecentTextsSection()),
-
-            // فلاتر التبويبات
-            SliverToBoxAdapter(child: _buildFilterChips()),
-
-            // Placeholder للنصوص
-            SliverToBoxAdapter(child: _buildEmptyTextsPlaceholder()),
-
-            const SliverToBoxAdapter(child: SizedBox(height: 100)),
-          ],
+        child: RefreshIndicator(
+          onRefresh: _loadTexts,
+          color: AppColors.copper,
+          child: CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(child: _buildHeader(context)),
+              SliverToBoxAdapter(child: _buildBanner(context)),
+              SliverToBoxAdapter(child: _buildCategoryButtons()),
+              SliverToBoxAdapter(child: _buildOrnamentDivider()),
+              SliverToBoxAdapter(child: _buildRecentTextsSection()),
+              SliverToBoxAdapter(child: _buildFilterChips()),
+              if (_isLoading)
+                const SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(child: CircularProgressIndicator(color: AppColors.copper)),
+                )
+              else if (_texts.isEmpty)
+                SliverToBoxAdapter(child: _buildEmptyTextsPlaceholder())
+              else
+                SliverList(
+                  delegate: SliverChildBuilderDelegate(
+                    (context, index) => _buildTextCard(_texts[index]),
+                    childCount: _texts.length,
+                  ),
+                ),
+              const SliverToBoxAdapter(child: SizedBox(height: 100)),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  // ============= HEADER =============
   Widget _buildHeader(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       decoration: BoxDecoration(
         color: AppColors.paperWhite.withValues(alpha: 0.95),
         border: Border(
-          bottom: BorderSide(
-            color: AppColors.mediumBrown.withValues(alpha: 0.1),
-            width: 1,
-          ),
+          bottom: BorderSide(color: AppColors.mediumBrown.withValues(alpha: 0.1), width: 1),
         ),
       ),
       child: Row(
         children: [
-          // أزرار البحث والإشعارات
           Row(
             children: [
-              _circleButton(Icons.search, () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text('قريباً - البحث', style: GoogleFonts.tajawal()),
-                    backgroundColor: AppColors.mediumBrown,
-                  ),
-                );
-              }),
+              _circleButton(Icons.search, () {}),
               const SizedBox(width: 8),
               Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  _circleButton(Icons.notifications_outlined, () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('قريباً - الإشعارات', style: GoogleFonts.tajawal()),
-                        backgroundColor: AppColors.mediumBrown,
-                      ),
-                    );
-                  }),
+                  _circleButton(Icons.notifications_outlined, () {}),
                   Positioned(
                     top: 6,
                     right: 6,
@@ -99,7 +142,6 @@ class HomeScreen extends StatelessWidget {
             ],
           ),
           const Spacer(),
-          // اسم التطبيق والشعار
           Row(
             children: [
               Column(
@@ -115,10 +157,7 @@ class HomeScreen extends StatelessWidget {
                   ),
                   Text(
                     'حيثُ تولدُ النصوص',
-                    style: GoogleFonts.tajawal(
-                      fontSize: 10,
-                      color: AppColors.copper,
-                    ),
+                    style: GoogleFonts.tajawal(fontSize: 10, color: AppColors.copper),
                   ),
                 ],
               ),
@@ -130,13 +169,6 @@ class HomeScreen extends StatelessWidget {
                   color: AppColors.cream,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: AppColors.darkBeige, width: 1.5),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.darkBrown.withValues(alpha: 0.1),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(6),
@@ -166,7 +198,6 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  // ============= BANNER =============
   Widget _buildBanner(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
@@ -188,7 +219,7 @@ class HomeScreen extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(Icons.auto_awesome, size: 16, color: AppColors.lightBeige),
+                const Icon(Icons.auto_awesome, size: 16, color: AppColors.lightBeige),
                 const SizedBox(width: 6),
                 Text(
                   'ألهمنا بنصٍّ جديد',
@@ -223,7 +254,7 @@ class HomeScreen extends StatelessWidget {
             Align(
               alignment: Alignment.centerLeft,
               child: ElevatedButton.icon(
-                onPressed: () {},
+                onPressed: () => _goToWrite(context),
                 icon: const Icon(Icons.edit, size: 16, color: AppColors.darkBrown),
                 label: Text(
                   'ابدأ الكتابة',
@@ -247,43 +278,45 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  // ============= CATEGORIES =============
   Widget _buildCategoryButtons() {
     final categories = [
-      {'label': 'خاطرة', 'icon': Icons.description_outlined},
-      {'label': 'قصيدة', 'icon': Icons.format_align_right},
-      {'label': 'اقتباس', 'icon': Icons.format_quote},
-      {'label': 'قصة', 'icon': Icons.menu_book_outlined},
+      {'label': 'خاطرة', 'icon': Icons.description_outlined, 'filter': 'خواطر'},
+      {'label': 'قصيدة', 'icon': Icons.format_align_right, 'filter': 'قصائد'},
+      {'label': 'اقتباس', 'icon': Icons.format_quote, 'filter': 'اقتباسات'},
+      {'label': 'قصة', 'icon': Icons.menu_book_outlined, 'filter': 'قصص قصيرة'},
     ];
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
       child: Row(
         children: categories.map((cat) {
           return Expanded(
-            child: Container(
-              margin: const EdgeInsets.symmetric(horizontal: 4),
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              decoration: BoxDecoration(
-                color: AppColors.cream,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: AppColors.darkBeige.withValues(alpha: 0.3),
-                  width: 1,
+            child: GestureDetector(
+              onTap: () {
+                setState(() => _selectedFilter = cat['filter'] as String);
+                _loadTexts();
+              },
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 4),
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                decoration: BoxDecoration(
+                  color: AppColors.cream,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: AppColors.darkBeige.withValues(alpha: 0.3)),
                 ),
-              ),
-              child: Column(
-                children: [
-                  Icon(cat['icon'] as IconData, color: AppColors.copper, size: 22),
-                  const SizedBox(height: 4),
-                  Text(
-                    cat['label'] as String,
-                    style: GoogleFonts.tajawal(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.darkBrown,
+                child: Column(
+                  children: [
+                    Icon(cat['icon'] as IconData, color: AppColors.copper, size: 22),
+                    const SizedBox(height: 4),
+                    Text(
+                      cat['label'] as String,
+                      style: GoogleFonts.tajawal(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.darkBrown,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           );
@@ -292,115 +325,21 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  // ============= FEATURED WRITERS =============
-  Widget _buildFeaturedWritersSection() {
-    return Padding(
-      padding: const EdgeInsets.only(top: 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      'الكل',
-                      style: GoogleFonts.tajawal(
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.copper,
-                      ),
-                    ),
-                    Icon(Icons.chevron_left, size: 16, color: AppColors.copper),
-                  ],
-                ),
-                Row(
-                  children: [
-                    Text(
-                      '✦',
-                      style: TextStyle(color: AppColors.copper, fontSize: 14),
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      'كتّاب مميزون',
-                      style: GoogleFonts.amiri(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w900,
-                        color: AppColors.darkBrown,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          // قائمة الكتاب المميزين (فارغة)
-          SizedBox(
-            height: 130,
-            child: Center(
-              child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 20),
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: AppColors.cream,
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(
-                    color: AppColors.darkBeige.withValues(alpha: 0.3),
-                  ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.people_outline, color: AppColors.copper, size: 20),
-                    const SizedBox(width: 8),
-                    Text(
-                      'لا يوجد كتّاب مميزون بعد',
-                      style: GoogleFonts.tajawal(
-                        fontSize: 13,
-                        color: AppColors.mediumBrown,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ============= DIVIDER =============
   Widget _buildOrnamentDivider() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       child: Row(
         children: [
-          Expanded(
-            child: Container(
-              height: 1,
-              color: AppColors.copper.withValues(alpha: 0.2),
-            ),
-          ),
+          Expanded(child: Container(height: 1, color: AppColors.copper.withValues(alpha: 0.2))),
           const SizedBox(width: 8),
-          Text('✦', style: TextStyle(color: AppColors.copper, fontSize: 18)),
+          const Text('✦', style: TextStyle(color: AppColors.copper, fontSize: 18)),
           const SizedBox(width: 8),
-          Expanded(
-            child: Container(
-              height: 1,
-              color: AppColors.copper.withValues(alpha: 0.2),
-            ),
-          ),
+          Expanded(child: Container(height: 1, color: AppColors.copper.withValues(alpha: 0.2))),
         ],
       ),
     );
   }
 
-  // ============= RECENT TEXTS HEADER =============
   Widget _buildRecentTextsSection() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
@@ -420,36 +359,38 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  // ============= FILTER CHIPS =============
   Widget _buildFilterChips() {
-    final filters = ['الكل', 'خواطر', 'قصائد', 'اقتباسات', 'قصص قصيرة', 'مقالات'];
     return SizedBox(
       height: 36,
       child: ListView.separated(
         padding: const EdgeInsets.symmetric(horizontal: 20),
         scrollDirection: Axis.horizontal,
-        itemCount: filters.length,
+        itemCount: _filters.length,
         separatorBuilder: (_, __) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
-          final isActive = index == 0;
-          return Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-            decoration: BoxDecoration(
-              color: isActive ? AppColors.darkBrown : AppColors.cream,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: isActive
-                    ? AppColors.darkBrown
-                    : AppColors.darkBeige.withValues(alpha: 0.3),
+          final isActive = _filters[index] == _selectedFilter;
+          return GestureDetector(
+            onTap: () {
+              setState(() => _selectedFilter = _filters[index]);
+              _loadTexts();
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              decoration: BoxDecoration(
+                color: isActive ? AppColors.darkBrown : AppColors.cream,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: isActive ? AppColors.darkBrown : AppColors.darkBeige.withValues(alpha: 0.3),
+                ),
               ),
-            ),
-            child: Center(
-              child: Text(
-                filters[index],
-                style: GoogleFonts.tajawal(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: isActive ? AppColors.lightBeige : AppColors.mediumBrown,
+              child: Center(
+                child: Text(
+                  _filters[index],
+                  style: GoogleFonts.tajawal(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: isActive ? AppColors.lightBeige : AppColors.mediumBrown,
+                  ),
                 ),
               ),
             ),
@@ -459,7 +400,6 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  // ============= EMPTY PLACEHOLDER =============
   Widget _buildEmptyTextsPlaceholder() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
@@ -473,11 +413,7 @@ class HomeScreen extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Icon(
-              Icons.article_outlined,
-              size: 60,
-              color: AppColors.copper.withValues(alpha: 0.5),
-            ),
+            Icon(Icons.article_outlined, size: 60, color: AppColors.copper.withValues(alpha: 0.5)),
             const SizedBox(height: 12),
             Text(
               'لا توجد نصوص بعد',
@@ -490,14 +426,160 @@ class HomeScreen extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               'كن أول من ينشر نصاً!',
+              style: GoogleFonts.tajawal(fontSize: 13, color: AppColors.copper),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTextCard(Map<String, dynamic> text) {
+    final author = text['author'] ?? {};
+    final fullName = author['full_name'] ?? author['username'] ?? 'مستخدم';
+    final avatarUrl = author['avatar_url'];
+    final textType = text['text_type'] ?? '';
+    final title = text['title'];
+    final content = text['content'] ?? '';
+    final wordCount = text['word_count'] ?? 0;
+    final likesCount = text['likes_count'] ?? 0;
+    final commentsCount = text['comments_count'] ?? 0;
+    final viewsCount = text['views_count'] ?? 0;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.cream,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: AppColors.darkBeige.withValues(alpha: 0.3)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            // الكاتب والنوع
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: AppColors.darkBrown,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    textType,
+                    style: GoogleFonts.tajawal(
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.lightBeige,
+                    ),
+                  ),
+                ),
+                Row(
+                  children: [
+                    Text(
+                      fullName,
+                      style: GoogleFonts.tajawal(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.darkBrown,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    CircleAvatar(
+                      radius: 18,
+                      backgroundColor: AppColors.darkBeige,
+                      backgroundImage: avatarUrl != null ? NetworkImage(avatarUrl) : null,
+                      child: avatarUrl == null
+                          ? const Icon(Icons.person, color: AppColors.copper, size: 20)
+                          : null,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+
+            // العنوان
+            if (title != null && title.toString().isNotEmpty) ...[
+              Text(
+                title,
+                style: GoogleFonts.amiri(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w900,
+                  color: AppColors.darkBrown,
+                ),
+                textAlign: TextAlign.right,
+              ),
+              const SizedBox(height: 8),
+            ],
+
+            // المحتوى
+            Text(
+              content,
               style: GoogleFonts.tajawal(
-                fontSize: 13,
-                color: AppColors.copper,
+                fontSize: 14,
+                color: AppColors.darkBrown,
+                height: 1.7,
+              ),
+              textAlign: TextAlign.right,
+              maxLines: 5,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 12),
+
+            // التاريخ + الإحصائيات
+            Container(
+              padding: const EdgeInsets.only(top: 12),
+              decoration: BoxDecoration(
+                border: Border(
+                  top: BorderSide(color: AppColors.copper.withValues(alpha: 0.2)),
+                ),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      _buildStat(Icons.favorite_border, '$likesCount'),
+                      const SizedBox(width: 12),
+                      _buildStat(Icons.chat_bubble_outline, '$commentsCount'),
+                      const SizedBox(width: 12),
+                      _buildStat(Icons.visibility_outlined, '$viewsCount'),
+                    ],
+                  ),
+                  Text(
+                    '$wordCount كلمة • ${_formatDate(text['created_at'])}',
+                    style: GoogleFonts.tajawal(
+                      fontSize: 11,
+                      color: AppColors.copper,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildStat(IconData icon, String value) {
+    return Row(
+      children: [
+        Icon(icon, size: 14, color: AppColors.copper),
+        const SizedBox(width: 4),
+        Text(
+          value,
+          style: GoogleFonts.tajawal(
+            fontSize: 12,
+            color: AppColors.mediumBrown,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ],
     );
   }
 }

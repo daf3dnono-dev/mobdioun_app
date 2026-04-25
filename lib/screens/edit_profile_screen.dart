@@ -136,43 +136,72 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     try {
       final prefs = await SharedPreferences.getInstance();
       final token = prefs.getString('access_token');
-      if (token == null) return;
+      if (token == null) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('يجب تسجيل الدخول', style: GoogleFonts.tajawal()),
+              backgroundColor: AppColors.error,
+            ),
+          );
+        }
+        return;
+      }
 
       final body = <String, dynamic>{};
       if (_fullNameController.text.trim().isNotEmpty) {
         body['full_name'] = _fullNameController.text.trim();
       }
-      if (_bioController.text.trim().isNotEmpty) {
-        body['bio'] = _bioController.text.trim();
-      }
-      if (_specialtyController.text.trim().isNotEmpty) {
-        body['specialty'] = _specialtyController.text.trim();
-      }
+      body['bio'] = _bioController.text.trim();
+      body['specialty'] = _specialtyController.text.trim();
 
-      // تحديث المستخدم محلياً
-      final userStr = prefs.getString('user');
-      if (userStr != null) {
-        final user = jsonDecode(userStr);
-        if (body.containsKey('full_name')) user['full_name'] = body['full_name'];
-        if (body.containsKey('bio')) user['bio'] = body['bio'];
-        if (body.containsKey('specialty')) user['specialty'] = body['specialty'];
-        await prefs.setString('user', jsonEncode(user));
-      }
+      final response = await http.put(
+        Uri.parse('${AppConstants.apiUrl}/auth/me'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode(body),
+      ).timeout(const Duration(seconds: 15));
 
+      if (mounted) {
+        if (response.statusCode == 200) {
+          final data = jsonDecode(utf8.decode(response.bodyBytes));
+          await prefs.setString('user', jsonEncode(data));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'تم حفظ التعديلات',
+                style: GoogleFonts.tajawal(fontWeight: FontWeight.bold),
+              ),
+              backgroundColor: AppColors.darkBrown,
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              margin: const EdgeInsets.all(16),
+            ),
+          );
+          Navigator.pop(context, true);
+        } else {
+          final data = jsonDecode(utf8.decode(response.bodyBytes));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                data['detail']?.toString() ?? 'حدث خطأ',
+                style: GoogleFonts.tajawal(),
+              ),
+              backgroundColor: AppColors.error,
+            ),
+          );
+        }
+      }
+    } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-              'تم حفظ التعديلات',
-              style: GoogleFonts.tajawal(fontWeight: FontWeight.bold),
-            ),
-            backgroundColor: AppColors.darkBrown,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-            margin: const EdgeInsets.all(16),
+            content: Text('تعذّر الاتصال بالسيرفر', style: GoogleFonts.tajawal()),
+            backgroundColor: AppColors.error,
           ),
         );
-        Navigator.pop(context, true);
       }
     } finally {
       if (mounted) setState(() => _isSaving = false);
@@ -239,7 +268,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               : null,
                         ),
                       ),
-                      // زر تغيير الغلاف
                       Positioned(
                         bottom: 16,
                         left: 16,
@@ -307,7 +335,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 : const Icon(Icons.person, size: 50, color: AppColors.copper),
                           ),
                         ),
-                        // زر تغيير الصورة
                         Positioned(
                           bottom: 0,
                           right: 0,
