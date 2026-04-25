@@ -19,6 +19,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
 
+  String? _selectedGender;
   bool _isLoading = false;
   bool _showPassword = false;
   bool _showConfirmPassword = false;
@@ -36,6 +37,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   Future<void> _register() async {
     if (!_formKey.currentState!.validate()) return;
+
+    if (_selectedGender == null) {
+      setState(() => _errorMessage = 'يرجى اختيار الجنس');
+      return;
+    }
+
     setState(() {
       _isLoading = true;
       _errorMessage = null;
@@ -45,6 +52,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       email: _emailController.text.trim(),
       username: _usernameController.text.trim(),
       password: _passwordController.text,
+      gender: _selectedGender!,
       fullName: _fullNameController.text.trim(),
     );
 
@@ -81,6 +89,44 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
   }
 
+  Widget _buildGenderOption(String label, String value, IconData icon) {
+    final isSelected = _selectedGender == value;
+    return Expanded(
+      child: GestureDetector(
+        onTap: () => setState(() => _selectedGender = value),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          decoration: BoxDecoration(
+            color: isSelected ? AppColors.darkBrown : Colors.white.withValues(alpha: 0.8),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: isSelected ? AppColors.darkBrown : AppColors.darkBeige.withValues(alpha: 0.5),
+              width: 2,
+            ),
+          ),
+          child: Column(
+            children: [
+              Icon(
+                icon,
+                color: isSelected ? AppColors.lightBeige : AppColors.copper,
+                size: 28,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                label,
+                style: GoogleFonts.tajawal(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: isSelected ? AppColors.lightBeige : AppColors.darkBrown,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -100,7 +146,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         ),
         child: SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(32),
+            padding: const EdgeInsets.all(28),
             child: Form(
               key: _formKey,
               child: Column(
@@ -120,7 +166,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     'ابدأ رحلتك الأدبية',
                     style: GoogleFonts.tajawal(fontSize: 14, color: AppColors.copper),
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 24),
 
                   if (_errorMessage != null)
                     Container(
@@ -138,6 +184,37 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         textAlign: TextAlign.center,
                       ),
                     ),
+
+                  // اختيار الجنس
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: AppColors.cream,
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          'الجنس',
+                          style: GoogleFonts.tajawal(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.darkBrown,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            _buildGenderOption('ذكر', 'male', Icons.male),
+                            const SizedBox(width: 12),
+                            _buildGenderOption('أنثى', 'female', Icons.female),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
 
                   TextFormField(
                     controller: _emailController,
@@ -221,7 +298,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       return null;
                     },
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 28),
 
                   SizedBox(
                     width: double.infinity,

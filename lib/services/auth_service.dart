@@ -16,7 +16,7 @@ class AuthService {
         body: jsonEncode({'email': email, 'password': password}),
       ).timeout(const Duration(seconds: 15));
 
-      final data = jsonDecode(response.body);
+      final data = jsonDecode(utf8.decode(response.bodyBytes));
 
       if (response.statusCode == 200) {
         final prefs = await SharedPreferences.getInstance();
@@ -37,6 +37,7 @@ class AuthService {
     required String email,
     required String username,
     required String password,
+    required String gender,
     String? fullName,
   }) async {
     try {
@@ -44,6 +45,7 @@ class AuthService {
         'email': email,
         'username': username,
         'password': password,
+        'gender': gender,
       };
       if (fullName != null && fullName.isNotEmpty) {
         body['full_name'] = fullName;
@@ -55,7 +57,7 @@ class AuthService {
         body: jsonEncode(body),
       ).timeout(const Duration(seconds: 15));
 
-      final data = jsonDecode(response.body);
+      final data = jsonDecode(utf8.decode(response.bodyBytes));
 
       if (response.statusCode == 201 || response.statusCode == 200) {
         final prefs = await SharedPreferences.getInstance();

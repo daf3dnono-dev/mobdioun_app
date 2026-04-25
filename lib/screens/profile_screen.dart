@@ -37,6 +37,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  // النصوص حسب الجنس
+  String get _writerLabel {
+    final gender = _user?['gender'];
+    return gender == 'female' ? 'كاتبة متميزة' : 'كاتب متميز';
+  }
+
+  String get _starLabel {
+    final gender = _user?['gender'];
+    return gender == 'female' ? 'نجمة الشهر' : 'نجم الشهر';
+  }
+
+  bool get _isVerified => _user?['is_verified'] == true;
+  bool get _isFeatured => _user?['is_featured'] == true;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -54,16 +68,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildHeader() {
+    final coverUrl = _user?['cover_url'];
     return Stack(
       children: [
         Container(
           height: 160,
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
               begin: Alignment.topRight,
               end: Alignment.bottomLeft,
               colors: [AppColors.darkBrown, AppColors.mediumBrown],
             ),
+            image: coverUrl != null
+                ? DecorationImage(
+                    image: NetworkImage(coverUrl),
+                    fit: BoxFit.cover,
+                  )
+                : null,
           ),
         ),
         Positioned(
@@ -129,10 +150,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       leading: Icon(icon, color: color),
       title: Text(
         label,
-        style: GoogleFonts.tajawal(
-          color: color,
-          fontWeight: FontWeight.w500,
-        ),
+        style: GoogleFonts.tajawal(color: color, fontWeight: FontWeight.w500),
         textAlign: TextAlign.right,
       ),
       onTap: onTap,
@@ -212,13 +230,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final username = _user?['username'] ?? '';
     final bio = _user?['bio'];
     final specialty = _user?['specialty'];
+    final avatarUrl = _user?['avatar_url'];
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          // الصورة وزر التعديل
           Transform.translate(
             offset: const Offset(0, -56),
             child: Row(
@@ -235,10 +253,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   child: Text(
                     'تعديل الملف',
-                    style: GoogleFonts.tajawal(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w900,
-                    ),
+                    style: GoogleFonts.tajawal(fontSize: 12, fontWeight: FontWeight.w900),
                   ),
                 ),
                 Container(
@@ -262,8 +277,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                     ],
                   ),
-                  child: Center(
-                    child: Icon(Icons.person, size: 50, color: AppColors.copper),
+                  child: ClipOval(
+                    child: avatarUrl != null
+                        ? Image.network(
+                            avatarUrl,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => Center(
+                              child: Icon(Icons.person, size: 50, color: AppColors.copper),
+                            ),
+                          )
+                        : Center(
+                            child: Icon(Icons.person, size: 50, color: AppColors.copper),
+                          ),
                   ),
                 ),
               ],
@@ -275,12 +300,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                // الاسم وعلامة التوثيق
+                // الاسم وعلامة التوثيق - فقط لو is_verified
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.verified, color: AppColors.copper, size: 18),
-                    const SizedBox(width: 4),
+                    if (_isVerified) ...[
+                      Icon(Icons.verified, color: AppColors.copper, size: 18),
+                      const SizedBox(width: 4),
+                    ],
                     Text(
                       fullName,
                       style: GoogleFonts.amiri(
@@ -294,36 +321,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const SizedBox(height: 4),
                 Text(
                   specialty ?? '@$username',
-                  style: GoogleFonts.tajawal(
-                    fontSize: 13,
-                    color: AppColors.copper,
-                  ),
+                  style: GoogleFonts.tajawal(fontSize: 13, color: AppColors.copper),
                 ),
                 const SizedBox(height: 8),
-                if (bio != null && bio.toString().isNotEmpty)
-                  Text(
-                    bio,
-                    style: GoogleFonts.tajawal(
-                      fontSize: 13,
-                      color: AppColors.mediumBrown,
-                      height: 1.6,
-                    ),
-                    textAlign: TextAlign.right,
-                  )
-                else
-                  Text(
-                    '✨ شاركنا شذراتٍ من روحك بالكتابة',
-                    style: GoogleFonts.tajawal(
-                      fontSize: 13,
-                      color: AppColors.mediumBrown,
-                      height: 1.6,
-                    ),
-                    textAlign: TextAlign.right,
+                Text(
+                  bio ?? '✨ شاركنا شذراتٍ من روحك بالكتابة',
+                  style: GoogleFonts.tajawal(
+                    fontSize: 13,
+                    color: AppColors.mediumBrown,
+                    height: 1.6,
                   ),
+                  textAlign: TextAlign.right,
+                ),
 
                 const SizedBox(height: 16),
 
-                // الإحصائيات
                 Row(
                   children: [
                     _buildStat('0', 'قراءة'),
@@ -336,30 +348,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                 const SizedBox(height: 16),
 
-                // الشارات
-                SizedBox(
-                  height: 32,
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    children: [
-                      _buildBadge(Icons.star, 'كاتبة متميزة'),
-                      const SizedBox(width: 8),
-                      _buildBadge(Icons.auto_awesome, 'نجمة الشهر'),
-                      const SizedBox(width: 8),
-                      _buildBadge(Icons.trending_up, 'الأكثر قراءة'),
-                    ],
+                // الشارات - تظهر فقط حسب الحالة
+                if (_isFeatured) ...[
+                  SizedBox(
+                    height: 32,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      children: [
+                        _buildBadge(Icons.star, _writerLabel),
+                      ],
+                    ),
                   ),
-                ),
+                  const SizedBox(height: 16),
+                ],
 
-                const SizedBox(height: 24),
+                const SizedBox(height: 8),
 
                 // التبويبات
                 Container(
                   decoration: BoxDecoration(
                     border: Border(
-                      bottom: BorderSide(
-                        color: AppColors.copper.withValues(alpha: 0.2),
-                      ),
+                      bottom: BorderSide(color: AppColors.copper.withValues(alpha: 0.2)),
                     ),
                   ),
                   child: Row(
@@ -374,8 +383,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
 
                 const SizedBox(height: 24),
-
-                // محتوى التبويب
                 _buildTabContent(),
               ],
             ),
@@ -406,10 +413,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             Text(
               label,
-              style: GoogleFonts.tajawal(
-                fontSize: 10,
-                color: AppColors.copper,
-              ),
+              style: GoogleFonts.tajawal(fontSize: 10, color: AppColors.copper),
             ),
           ],
         ),
@@ -468,10 +472,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 child: Text(
                   count,
-                  style: GoogleFonts.tajawal(
-                    fontSize: 9,
-                    color: AppColors.lightBeige,
-                  ),
+                  style: GoogleFonts.tajawal(fontSize: 9, color: AppColors.lightBeige),
                 ),
               ),
               const SizedBox(width: 6),
@@ -530,10 +531,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 : _selectedTab == 1
                     ? 'احفظ النصوص التي تعجبك'
                     : 'احفظ كتاباتك كمسودات',
-            style: GoogleFonts.tajawal(
-              fontSize: 13,
-              color: AppColors.copper,
-            ),
+            style: GoogleFonts.tajawal(fontSize: 13, color: AppColors.copper),
           ),
         ],
       ),
