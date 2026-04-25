@@ -502,5 +502,3 @@ class HomeScreen extends StatelessWidget {
     );
   }
 }
-ENDOFFILE
-echo "✅ home_screen.dart done"
