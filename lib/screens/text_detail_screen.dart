@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
 import '../services/interactions_service.dart';
+import '../services/text_service.dart';
+import 'user_profile_screen.dart';
 
 class TextDetailScreen extends StatefulWidget {
   final Map<String, dynamic> text;
@@ -17,6 +19,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
   bool _isLiked = false;
   int _likesCount = 0;
   int _commentsCount = 0;
+  int _viewsCount = 0;
   List<dynamic> _comments = [];
   bool _isLoadingComments = true;
   bool _isSubmitting = false;
@@ -26,8 +29,19 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
     super.initState();
     _likesCount = widget.text['likes_count'] ?? 0;
     _commentsCount = widget.text['comments_count'] ?? 0;
+    _viewsCount = widget.text['views_count'] ?? 0;
+    _loadFullText();
     _loadLikeStatus();
     _loadComments();
+  }
+
+  Future<void> _loadFullText() async {
+    final result = await TextService.getTextById(widget.text['id']);
+    if (result['success'] && mounted) {
+      setState(() {
+        _viewsCount = result['text']['views_count'] ?? _viewsCount;
+      });
+    }
   }
 
   @override
@@ -124,7 +138,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
     final title = widget.text['title'];
     final content = widget.text['content'] ?? '';
     final wordCount = widget.text['word_count'] ?? 0;
-    final viewsCount = widget.text['views_count'] ?? 0;
+    // viewsCount uses _viewsCount state
 
     return Scaffold(
       backgroundColor: AppColors.paperWhite,
@@ -206,6 +220,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
                         fontWeight: FontWeight.w900,
                         color: AppColors.darkBrown,
                       ),
+                      textDirection: TextDirection.rtl,
                       textAlign: TextAlign.right,
                     ),
                     const SizedBox(height: 12),
@@ -219,6 +234,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
                       color: AppColors.darkBrown,
                       height: 1.9,
                     ),
+                    textDirection: TextDirection.rtl,
                     textAlign: TextAlign.right,
                   ),
 
@@ -244,7 +260,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
                         Icon(Icons.visibility_outlined, size: 14, color: AppColors.copper),
                         const SizedBox(width: 4),
                         Text(
-                          '$viewsCount مشاهدة',
+                          '$_viewsCount مشاهدة',
                           style: GoogleFonts.cairo(fontSize: 12, color: AppColors.mediumBrown),
                         ),
                       ],
@@ -476,40 +492,58 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (isVerified) ...[
-                        const Icon(Icons.verified, color: AppColors.copper, size: 12),
-                        const SizedBox(width: 4),
-                      ],
-                      Text(
-                        fullName,
-                        style: GoogleFonts.cairo(
-                          fontSize: 13,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.darkBrown,
+              GestureDetector(
+                onTap: () {
+                  if (user['id'] != null) {
+                    Navigator.push(context, MaterialPageRoute(
+                      builder: (_) => UserProfileScreen(userId: user['id'], initialUser: user),
+                    ));
+                  }
+                },
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (isVerified) ...[
+                          const Icon(Icons.verified, color: AppColors.copper, size: 12),
+                          const SizedBox(width: 4),
+                        ],
+                        Text(
+                          fullName,
+                          style: GoogleFonts.cairo(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.darkBrown,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  Text(
-                    _formatDate(comment['created_at']),
-                    style: GoogleFonts.cairo(fontSize: 10, color: AppColors.copper),
-                  ),
-                ],
+                      ],
+                    ),
+                    Text(
+                      _formatDate(comment['created_at']),
+                      style: GoogleFonts.cairo(fontSize: 10, color: AppColors.copper),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(width: 8),
-              CircleAvatar(
-                radius: 16,
-                backgroundColor: AppColors.darkBeige,
-                backgroundImage: avatarUrl != null ? NetworkImage(avatarUrl) : null,
-                child: avatarUrl == null
-                    ? const Icon(Icons.person, color: AppColors.copper, size: 18)
-                    : null,
+              GestureDetector(
+                onTap: () {
+                  if (user['id'] != null) {
+                    Navigator.push(context, MaterialPageRoute(
+                      builder: (_) => UserProfileScreen(userId: user['id'], initialUser: user),
+                    ));
+                  }
+                },
+                child: CircleAvatar(
+                  radius: 16,
+                  backgroundColor: AppColors.darkBeige,
+                  backgroundImage: avatarUrl != null ? NetworkImage(avatarUrl) : null,
+                  child: avatarUrl == null
+                      ? const Icon(Icons.person, color: AppColors.copper, size: 18)
+                      : null,
+                ),
               ),
             ],
           ),
@@ -521,6 +555,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
               color: AppColors.darkBrown,
               height: 1.6,
             ),
+            textDirection: TextDirection.rtl,
             textAlign: TextAlign.right,
           ),
         ],

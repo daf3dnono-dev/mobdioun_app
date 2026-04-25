@@ -231,7 +231,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
             const SizedBox(height: 8),
-            Text('اكتبْ ما يجولُ في خاطرك ✍️', style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.paperWhite, height: 1.4), textAlign: TextAlign.right),
+            Text('اكتبْ ما يجولُ في خاطرك ✍️', style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.paperWhite, height: 1.4), textDirection: TextDirection.rtl, textAlign: TextAlign.right),
             const SizedBox(height: 4),
             Text('قصيدة، خاطرة، اقتباس، أو قصة قصيرة', style: GoogleFonts.cairo(fontSize: 13, color: AppColors.paperWhite.withValues(alpha: 0.75))),
             const SizedBox(height: 16),
@@ -438,10 +438,10 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 12),
               if (title != null && title.toString().isNotEmpty) ...[
-                Text(title, style: GoogleFonts.amiri(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.darkBrown), textAlign: TextAlign.right),
+                Text(title, style: GoogleFonts.amiri(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.darkBrown), textDirection: TextDirection.rtl, textAlign: TextAlign.right),
                 const SizedBox(height: 8),
               ],
-              Text(content, style: GoogleFonts.cairo(fontSize: 14, color: AppColors.darkBrown, height: 1.7), textAlign: TextAlign.right, maxLines: 5, overflow: TextOverflow.ellipsis),
+              Text(content, style: GoogleFonts.cairo(fontSize: 14, color: AppColors.darkBrown, height: 1.7), textDirection: TextDirection.rtl, textAlign: TextAlign.right, maxLines: 5, overflow: TextOverflow.ellipsis),
               const SizedBox(height: 12),
               Container(
                 padding: const EdgeInsets.only(top: 12),

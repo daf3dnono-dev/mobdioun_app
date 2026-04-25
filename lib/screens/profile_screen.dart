@@ -182,7 +182,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final color = isDanger ? AppColors.error : AppColors.darkBrown;
     return ListTile(
       leading: Icon(icon, color: color),
-      title: Text(label, style: GoogleFonts.cairo(color: color, fontWeight: FontWeight.w500), textAlign: TextAlign.right),
+      title: Text(label, style: GoogleFonts.cairo(color: color, fontWeight: FontWeight.w500), textDirection: TextDirection.rtl, textAlign: TextAlign.right),
       onTap: onTap,
     );
   }
@@ -288,7 +288,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const SizedBox(height: 4),
                 Text(specialty ?? '@$username', style: GoogleFonts.cairo(fontSize: 13, color: AppColors.copper)),
                 const SizedBox(height: 8),
-                Text(bio ?? '✨ شاركنا شذراتٍ من روحك بالكتابة', style: GoogleFonts.cairo(fontSize: 13, color: AppColors.mediumBrown, height: 1.6), textAlign: TextAlign.right),
+                Text(bio ?? '✨ شاركنا شذراتٍ من روحك بالكتابة', style: GoogleFonts.cairo(fontSize: 13, color: AppColors.mediumBrown, height: 1.6), textDirection: TextDirection.rtl, textAlign: TextAlign.right),
                 const SizedBox(height: 16),
                 Row(
                   children: [
@@ -453,10 +453,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               const SizedBox(height: 8),
               if (title != null && title.toString().isNotEmpty) ...[
-                Text(title, style: GoogleFonts.amiri(fontSize: 16, fontWeight: FontWeight.w900, color: AppColors.darkBrown), textAlign: TextAlign.right),
+                Text(title, style: GoogleFonts.amiri(fontSize: 16, fontWeight: FontWeight.w900, color: AppColors.darkBrown), textDirection: TextDirection.rtl, textAlign: TextAlign.right),
                 const SizedBox(height: 6),
               ],
-              Text(content, style: GoogleFonts.cairo(fontSize: 13, color: AppColors.darkBrown, height: 1.6), textAlign: TextAlign.right, maxLines: 3, overflow: TextOverflow.ellipsis),
+              Text(content, style: GoogleFonts.cairo(fontSize: 13, color: AppColors.darkBrown, height: 1.6), textDirection: TextDirection.rtl, textAlign: TextAlign.right, maxLines: 3, overflow: TextOverflow.ellipsis),
               const SizedBox(height: 10),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,

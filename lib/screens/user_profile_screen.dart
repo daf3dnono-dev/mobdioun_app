@@ -1,0 +1,338 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
+import '../utils/app_colors.dart';
+import 'text_detail_screen.dart';
+
+class UserProfileScreen extends StatefulWidget {
+  final int userId;
+  final Map<String, dynamic>? initialUser;
+
+  const UserProfileScreen({
+    super.key,
+    required this.userId,
+    this.initialUser,
+  });
+
+  @override
+  State<UserProfileScreen> createState() => _UserProfileScreenState();
+}
+
+class _UserProfileScreenState extends State<UserProfileScreen> {
+  Map<String, dynamic>? _user;
+  List<dynamic> _texts = [];
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _user = widget.initialUser;
+    _loadUserData();
+  }
+
+  Future<void> _loadUserData() async {
+    setState(() => _isLoading = true);
+    try {
+      // جلب نصوص المستخدم
+      final response = await http.get(
+        Uri.parse('${AppConstants.apiUrl}/texts/?author_id=${widget.userId}'),
+      ).timeout(const Duration(seconds: 10));
+
+      if (response.statusCode == 200 && mounted) {
+        final List<dynamic> allTexts = jsonDecode(utf8.decode(response.bodyBytes));
+        // فلترة بنصوص هذا المستخدم
+        final userTexts = allTexts.where((t) {
+          final author = t['author'] ?? {};
+          return author['id'] == widget.userId;
+        }).toList();
+
+        setState(() {
+          _texts = userTexts;
+          if (userTexts.isNotEmpty && _user == null) {
+            _user = userTexts[0]['author'];
+          }
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  String _formatDate(String? dateStr) {
+    if (dateStr == null) return '';
+    try {
+      final date = DateTime.parse(dateStr);
+      final now = DateTime.now();
+      final diff = now.difference(date);
+      if (diff.inMinutes < 60) return 'منذ ${diff.inMinutes} دقيقة';
+      if (diff.inHours < 24) return 'منذ ${diff.inHours} ساعة';
+      if (diff.inDays < 7) return 'منذ ${diff.inDays} يوم';
+      return '${date.day}/${date.month}/${date.year}';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  int get _totalReads => _texts.fold(0, (sum, t) => sum + (t['views_count'] as int? ?? 0));
+
+  @override
+  Widget build(BuildContext context) {
+    final fullName = _user?['full_name'] ?? _user?['username'] ?? 'مستخدم';
+    final username = _user?['username'] ?? '';
+    final bio = _user?['bio'];
+    final specialty = _user?['specialty'];
+    final avatarUrl = _user?['avatar_url'];
+    final coverUrl = _user?['cover_url'];
+    final isVerified = _user?['is_verified'] == true;
+
+    return Scaffold(
+      backgroundColor: AppColors.paperWhite,
+      body: _isLoading && _user == null
+          ? const Center(child: CircularProgressIndicator(color: AppColors.copper))
+          : CustomScrollView(
+              slivers: [
+                SliverAppBar(
+                  expandedHeight: 160,
+                  pinned: true,
+                  backgroundColor: AppColors.darkBrown,
+                  iconTheme: const IconThemeData(color: AppColors.lightBeige),
+                  flexibleSpace: FlexibleSpaceBar(
+                    background: coverUrl != null
+                        ? Image.network(coverUrl, fit: BoxFit.cover)
+                        : Container(
+                            decoration: const BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: [AppColors.darkBrown, AppColors.mediumBrown],
+                              ),
+                            ),
+                          ),
+                  ),
+                ),
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Transform.translate(
+                          offset: const Offset(0, -50),
+                          child: Container(
+                            width: 96,
+                            height: 96,
+                            decoration: BoxDecoration(
+                              color: AppColors.cream,
+                              shape: BoxShape.circle,
+                              border: Border.all(color: AppColors.paperWhite, width: 4),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.darkBrown.withValues(alpha: 0.3),
+                                  blurRadius: 20,
+                                  offset: const Offset(0, 8),
+                                ),
+                              ],
+                            ),
+                            child: ClipOval(
+                              child: avatarUrl != null
+                                  ? Image.network(avatarUrl, fit: BoxFit.cover)
+                                  : const Icon(Icons.person, size: 50, color: AppColors.copper),
+                            ),
+                          ),
+                        ),
+                        Transform.translate(
+                          offset: const Offset(0, -30),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (isVerified) ...[
+                                    const Icon(Icons.verified, color: AppColors.copper, size: 18),
+                                    const SizedBox(width: 4),
+                                  ],
+                                  Text(
+                                    fullName,
+                                    style: GoogleFonts.amiri(
+                                      fontSize: 22,
+                                      fontWeight: FontWeight.w900,
+                                      color: AppColors.darkBrown,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                specialty ?? '@$username',
+                                style: GoogleFonts.cairo(fontSize: 13, color: AppColors.copper),
+                              ),
+                              if (bio != null) ...[
+                                const SizedBox(height: 8),
+                                Text(
+                                  bio,
+                                  style: GoogleFonts.cairo(
+                                    fontSize: 13,
+                                    color: AppColors.mediumBrown,
+                                    height: 1.6,
+                                  ),
+                                  textDirection: TextDirection.rtl,
+                                  textAlign: TextAlign.right,
+                                ),
+                              ],
+                              const SizedBox(height: 16),
+                              Row(
+                                children: [
+                                  _buildStat('$_totalReads', 'قراءة'),
+                                  const SizedBox(width: 8),
+                                  _buildStat('${_texts.length}', 'نصّاً'),
+                                ],
+                              ),
+                              const SizedBox(height: 24),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  Text(
+                                    'نصوص $fullName',
+                                    style: GoogleFonts.amiri(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w900,
+                                      color: AppColors.darkBrown,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                if (_isLoading)
+                  const SliverFillRemaining(
+                    child: Center(child: CircularProgressIndicator(color: AppColors.copper)),
+                  )
+                else if (_texts.isEmpty)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.all(40),
+                      child: Center(
+                        child: Column(
+                          children: [
+                            Icon(Icons.article_outlined, size: 60, color: AppColors.copper.withValues(alpha: 0.5)),
+                            const SizedBox(height: 12),
+                            Text(
+                              'لم ينشر نصوصاً بعد',
+                              style: GoogleFonts.cairo(fontSize: 14, color: AppColors.mediumBrown),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  )
+                else
+                  SliverList(
+                    delegate: SliverChildBuilderDelegate(
+                      (context, index) => _buildTextCard(_texts[index]),
+                      childCount: _texts.length,
+                    ),
+                  ),
+                const SliverToBoxAdapter(child: SizedBox(height: 24)),
+              ],
+            ),
+    );
+  }
+
+  Widget _buildStat(String value, String label) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(
+          color: AppColors.cream,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: AppColors.darkBeige.withValues(alpha: 0.3)),
+        ),
+        child: Column(
+          children: [
+            Text(value, style: GoogleFonts.amiri(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
+            Text(label, style: GoogleFonts.cairo(fontSize: 10, color: AppColors.copper)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTextCard(Map<String, dynamic> text) {
+    final textType = text['text_type'] ?? '';
+    final title = text['title'];
+    final content = text['content'] ?? '';
+    final wordCount = text['word_count'] ?? 0;
+    final likesCount = text['likes_count'] ?? 0;
+    final commentsCount = text['comments_count'] ?? 0;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+      child: GestureDetector(
+        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => TextDetailScreen(text: text))),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppColors.cream,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppColors.darkBeige.withValues(alpha: 0.3)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(color: AppColors.darkBrown, borderRadius: BorderRadius.circular(12)),
+                    child: Text(textType, style: GoogleFonts.cairo(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.lightBeige)),
+                  ),
+                  Text(_formatDate(text['created_at']), style: GoogleFonts.cairo(fontSize: 11, color: AppColors.copper)),
+                ],
+              ),
+              const SizedBox(height: 8),
+              if (title != null && title.toString().isNotEmpty) ...[
+                Text(
+                  title,
+                  style: GoogleFonts.amiri(fontSize: 16, fontWeight: FontWeight.w900, color: AppColors.darkBrown),
+                  textDirection: TextDirection.rtl,
+                  textAlign: TextAlign.right,
+                ),
+                const SizedBox(height: 6),
+              ],
+              Text(
+                content,
+                style: GoogleFonts.cairo(fontSize: 13, color: AppColors.darkBrown, height: 1.6),
+                textDirection: TextDirection.rtl,
+                textAlign: TextAlign.right,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  const Icon(Icons.favorite_border, size: 16, color: AppColors.copper),
+                  const SizedBox(width: 4),
+                  Text('$likesCount', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.mediumBrown, fontWeight: FontWeight.bold)),
+                  const SizedBox(width: 12),
+                  const Icon(Icons.chat_bubble_outline, size: 16, color: AppColors.copper),
+                  const SizedBox(width: 4),
+                  Text('$commentsCount', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.mediumBrown, fontWeight: FontWeight.bold)),
+                  const Spacer(),
+                  Text('$wordCount كلمة', style: GoogleFonts.cairo(fontSize: 10, color: AppColors.copper)),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -126,4 +126,22 @@ class TextService {
       return false;
     }
   }
+
+  // جلب نص واحد (يزيد عداد المشاهدات تلقائياً)
+  static Future<Map<String, dynamic>> getTextById(int textId) async {
+    try {
+      final response = await http.get(
+        Uri.parse('${AppConstants.apiUrl}/texts/$textId'),
+        headers: {'Content-Type': 'application/json'},
+      ).timeout(const Duration(seconds: 10));
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(utf8.decode(response.bodyBytes));
+        return {'success': true, 'text': data};
+      }
+      return {'success': false};
+    } catch (e) {
+      return {'success': false};
+    }
+  }
 }
