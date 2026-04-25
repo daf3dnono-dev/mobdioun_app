@@ -13,6 +13,7 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   Map<String, dynamic>? _user;
+  int _selectedTab = 0;
 
   @override
   void initState() {
@@ -34,6 +35,108 @@ class _ProfileScreenState extends State<ProfileScreen> {
         (route) => false,
       );
     }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.paperWhite,
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.only(bottom: 24),
+        child: Column(
+          children: [
+            _buildHeader(),
+            _buildProfileInfo(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeader() {
+    return Stack(
+      children: [
+        Container(
+          height: 160,
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topRight,
+              end: Alignment.bottomLeft,
+              colors: [AppColors.darkBrown, AppColors.mediumBrown],
+            ),
+          ),
+        ),
+        Positioned(
+          top: 16,
+          left: 16,
+          child: SafeArea(
+            child: Material(
+              color: AppColors.lightBeige.withValues(alpha: 0.2),
+              shape: const CircleBorder(),
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: _showOptionsMenu,
+                child: const SizedBox(
+                  width: 36,
+                  height: 36,
+                  child: Icon(Icons.more_horiz, color: AppColors.paperWhite),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  void _showOptionsMenu() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.paperWhite,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (context) => Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: AppColors.darkBeige,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(height: 20),
+            _menuOption(Icons.settings_outlined, 'الإعدادات', () {}),
+            _menuOption(Icons.lightbulb_outline, 'صندوق المقترحات', () {}),
+            _menuOption(Icons.bookmark_outline, 'المحفوظات', () {}),
+            _menuOption(Icons.logout, 'تسجيل الخروج', () {
+              Navigator.pop(context);
+              _showLogoutDialog();
+            }, isDanger: true),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _menuOption(IconData icon, String label, VoidCallback onTap, {bool isDanger = false}) {
+    final color = isDanger ? AppColors.error : AppColors.darkBrown;
+    return ListTile(
+      leading: Icon(icon, color: color),
+      title: Text(
+        label,
+        style: GoogleFonts.tajawal(
+          color: color,
+          fontWeight: FontWeight.w500,
+        ),
+        textAlign: TextAlign.right,
+      ),
+      onTap: onTap,
+    );
   }
 
   void _showLogoutDialog() {
@@ -104,83 +207,180 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.paperWhite,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Container(
-                    height: 120,
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [AppColors.darkBrown, AppColors.mediumBrown],
-                      ),
+  Widget _buildProfileInfo() {
+    final fullName = _user?['full_name'] ?? _user?['username'] ?? 'مستخدم';
+    final username = _user?['username'] ?? '';
+    final bio = _user?['bio'];
+    final specialty = _user?['specialty'];
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          // الصورة وزر التعديل
+          Transform.translate(
+            offset: const Offset(0, -56),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                ElevatedButton(
+                  onPressed: () {},
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.darkBrown,
+                    foregroundColor: AppColors.lightBeige,
+                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+                    elevation: 4,
+                  ),
+                  child: Text(
+                    'تعديل الملف',
+                    style: GoogleFonts.tajawal(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w900,
                     ),
                   ),
-                  Positioned(
-                    bottom: -40,
-                    right: 20,
-                    child: Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: const BoxDecoration(
-                        color: AppColors.paperWhite,
-                        shape: BoxShape.circle,
+                ),
+                Container(
+                  width: 96,
+                  height: 96,
+                  decoration: BoxDecoration(
+                    color: AppColors.cream,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.paperWhite, width: 4),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.copper,
+                        offset: const Offset(0, 0),
+                        blurRadius: 0,
+                        spreadRadius: 2,
                       ),
-                      child: const CircleAvatar(
-                        radius: 48,
-                        backgroundColor: AppColors.cream,
-                        child: Icon(Icons.person, size: 50, color: AppColors.copper),
+                      BoxShadow(
+                        color: AppColors.darkBrown.withValues(alpha: 0.3),
+                        blurRadius: 20,
+                        offset: const Offset(0, 8),
                       ),
-                    ),
+                    ],
                   ),
-                ],
-              ),
-              const SizedBox(height: 56),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                  child: Center(
+                    child: Icon(Icons.person, size: 50, color: AppColors.copper),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          Transform.translate(
+            offset: const Offset(0, -40),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                // الاسم وعلامة التوثيق
+                Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
+                    Icon(Icons.verified, color: AppColors.copper, size: 18),
+                    const SizedBox(width: 4),
                     Text(
-                      _user?['full_name'] ?? _user?['username'] ?? 'مستخدم',
+                      fullName,
                       style: GoogleFonts.amiri(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w900,
                         color: AppColors.darkBrown,
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '@${_user?['username'] ?? ''}',
-                      style: GoogleFonts.tajawal(fontSize: 14, color: AppColors.copper),
-                    ),
-                    const SizedBox(height: 20),
-                    Row(
-                      children: [
-                        _buildStat('0', 'متابَعين'),
-                        _buildStat('0', 'نصوص'),
-                        _buildStat('0', 'قراءات'),
-                      ],
-                    ),
-                    const SizedBox(height: 24),
-                    _buildMenuItem(Icons.edit_outlined, 'تعديل الملف الشخصي', () {}),
-                    _buildMenuItem(Icons.bookmark_outline, 'المحفوظات', () {}),
-                    _buildMenuItem(Icons.settings_outlined, 'الإعدادات', () {}),
-                    _buildMenuItem(Icons.lightbulb_outline, 'صندوق المقترحات', () {}),
-                    _buildMenuItem(Icons.logout, 'تسجيل الخروج', _showLogoutDialog, isDanger: true),
-                    const SizedBox(height: 20),
                   ],
                 ),
-              ),
-            ],
+                const SizedBox(height: 4),
+                Text(
+                  specialty ?? '@$username',
+                  style: GoogleFonts.tajawal(
+                    fontSize: 13,
+                    color: AppColors.copper,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                if (bio != null && bio.toString().isNotEmpty)
+                  Text(
+                    bio,
+                    style: GoogleFonts.tajawal(
+                      fontSize: 13,
+                      color: AppColors.mediumBrown,
+                      height: 1.6,
+                    ),
+                    textAlign: TextAlign.right,
+                  )
+                else
+                  Text(
+                    '✨ شاركنا شذراتٍ من روحك بالكتابة',
+                    style: GoogleFonts.tajawal(
+                      fontSize: 13,
+                      color: AppColors.mediumBrown,
+                      height: 1.6,
+                    ),
+                    textAlign: TextAlign.right,
+                  ),
+
+                const SizedBox(height: 16),
+
+                // الإحصائيات
+                Row(
+                  children: [
+                    _buildStat('0', 'قراءة'),
+                    const SizedBox(width: 8),
+                    _buildStat('0', 'نصّاً'),
+                    const SizedBox(width: 8),
+                    _buildStat('0', 'متابع'),
+                  ],
+                ),
+
+                const SizedBox(height: 16),
+
+                // الشارات
+                SizedBox(
+                  height: 32,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    children: [
+                      _buildBadge(Icons.star, 'كاتبة متميزة'),
+                      const SizedBox(width: 8),
+                      _buildBadge(Icons.auto_awesome, 'نجمة الشهر'),
+                      const SizedBox(width: 8),
+                      _buildBadge(Icons.trending_up, 'الأكثر قراءة'),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 24),
+
+                // التبويبات
+                Container(
+                  decoration: BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(
+                        color: AppColors.copper.withValues(alpha: 0.2),
+                      ),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      _buildTab('نصوصي', 0, count: '0'),
+                      const SizedBox(width: 24),
+                      _buildTab('المحفوظات', 1),
+                      const SizedBox(width: 24),
+                      _buildTab('المسودات', 2),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 24),
+
+                // محتوى التبويب
+                _buildTabContent(),
+              ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -188,25 +388,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _buildStat(String value, String label) {
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 16),
-        margin: const EdgeInsets.symmetric(horizontal: 4),
+        padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
           color: AppColors.cream,
           borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: AppColors.darkBeige.withValues(alpha: 0.3)),
         ),
         child: Column(
           children: [
             Text(
               value,
               style: GoogleFonts.amiri(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
+                fontSize: 18,
+                fontWeight: FontWeight.w900,
                 color: AppColors.darkBrown,
               ),
             ),
             Text(
               label,
-              style: GoogleFonts.tajawal(fontSize: 12, color: AppColors.copper),
+              style: GoogleFonts.tajawal(
+                fontSize: 10,
+                color: AppColors.copper,
+              ),
             ),
           ],
         ),
@@ -214,36 +417,125 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildMenuItem(IconData icon, String label, VoidCallback onTap, {bool isDanger = false}) {
-    final color = isDanger ? AppColors.error : AppColors.darkBrown;
+  Widget _buildBadge(IconData icon, String label) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      child: Material(
-        color: AppColors.cream,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: AppColors.darkBrown,
         borderRadius: BorderRadius.circular(20),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(20),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            child: Row(
-              children: [
-                const Icon(Icons.chevron_left, color: AppColors.copper),
-                const Spacer(),
-                Text(
-                  label,
-                  style: GoogleFonts.tajawal(
-                    fontSize: 15,
-                    color: color,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Icon(icon, color: color, size: 22),
-              ],
+        border: Border.all(color: AppColors.copper),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 12, color: AppColors.lightBeige),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: GoogleFonts.tajawal(
+              fontSize: 10,
+              fontWeight: FontWeight.bold,
+              color: AppColors.lightBeige,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTab(String label, int index, {String? count}) {
+    final isActive = _selectedTab == index;
+    return GestureDetector(
+      onTap: () => setState(() => _selectedTab = index),
+      child: Container(
+        padding: const EdgeInsets.only(bottom: 8),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: isActive ? AppColors.darkBrown : Colors.transparent,
+              width: 2,
             ),
           ),
         ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (count != null) ...[
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                decoration: BoxDecoration(
+                  color: AppColors.darkBrown,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  count,
+                  style: GoogleFonts.tajawal(
+                    fontSize: 9,
+                    color: AppColors.lightBeige,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+            ],
+            Text(
+              label,
+              style: GoogleFonts.tajawal(
+                fontSize: 13,
+                fontWeight: isActive ? FontWeight.w900 : FontWeight.bold,
+                color: isActive ? AppColors.darkBrown : AppColors.copper,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTabContent() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(40),
+      decoration: BoxDecoration(
+        color: AppColors.cream,
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: AppColors.darkBeige.withValues(alpha: 0.3)),
+      ),
+      child: Column(
+        children: [
+          Icon(
+            _selectedTab == 0
+                ? Icons.article_outlined
+                : _selectedTab == 1
+                    ? Icons.bookmark_border
+                    : Icons.drafts_outlined,
+            size: 60,
+            color: AppColors.copper.withValues(alpha: 0.5),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            _selectedTab == 0
+                ? 'لم تنشر أي نص بعد'
+                : _selectedTab == 1
+                    ? 'لا توجد نصوص محفوظة'
+                    : 'لا توجد مسودات',
+            style: GoogleFonts.tajawal(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: AppColors.mediumBrown,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            _selectedTab == 0
+                ? 'ابدأ بكتابة نصّك الأول!'
+                : _selectedTab == 1
+                    ? 'احفظ النصوص التي تعجبك'
+                    : 'احفظ كتاباتك كمسودات',
+            style: GoogleFonts.tajawal(
+              fontSize: 13,
+              color: AppColors.copper,
+            ),
+          ),
+        ],
       ),
     );
   }
