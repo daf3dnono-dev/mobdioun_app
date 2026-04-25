@@ -21,7 +21,7 @@ class MobdiounApp extends StatelessWidget {
       theme: ThemeData(
         primaryColor: AppColors.darkBrown,
         scaffoldBackgroundColor: AppColors.paperWhite,
-        textTheme: GoogleFonts.tajawalTextTheme(),
+        textTheme: GoogleFonts.cairoTextTheme(),
         useMaterial3: true,
       ),
       localizationsDelegates: const [
@@ -100,7 +100,7 @@ class _SplashScreenState extends State<SplashScreen> {
               const SizedBox(height: 8),
               Text(
                 'حيثُ تولدُ النصوص',
-                style: GoogleFonts.tajawal(
+                style: GoogleFonts.cairo(
                   fontSize: 16,
                   color: AppColors.copper,
                 ),

@@ -94,7 +94,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             SnackBar(
               content: Text(
                 isAvatar ? 'تم تحديث الصورة الشخصية' : 'تم تحديث صورة الغلاف',
-                style: GoogleFonts.tajawal(fontWeight: FontWeight.bold),
+                style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
               ),
               backgroundColor: AppColors.darkBrown,
               behavior: SnackBarBehavior.floating,
@@ -105,7 +105,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(result['message'], style: GoogleFonts.tajawal()),
+              content: Text(result['message'], style: GoogleFonts.cairo()),
               backgroundColor: AppColors.error,
             ),
           );
@@ -115,7 +115,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('فشل اختيار الصورة', style: GoogleFonts.tajawal()),
+            content: Text('فشل اختيار الصورة', style: GoogleFonts.cairo()),
             backgroundColor: AppColors.error,
           ),
         );
@@ -140,7 +140,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('يجب تسجيل الدخول', style: GoogleFonts.tajawal()),
+              content: Text('يجب تسجيل الدخول', style: GoogleFonts.cairo()),
               backgroundColor: AppColors.error,
             ),
           );
@@ -172,7 +172,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             SnackBar(
               content: Text(
                 'تم حفظ التعديلات',
-                style: GoogleFonts.tajawal(fontWeight: FontWeight.bold),
+                style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
               ),
               backgroundColor: AppColors.darkBrown,
               behavior: SnackBarBehavior.floating,
@@ -187,7 +187,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             SnackBar(
               content: Text(
                 data['detail']?.toString() ?? 'حدث خطأ',
-                style: GoogleFonts.tajawal(),
+                style: GoogleFonts.cairo(),
               ),
               backgroundColor: AppColors.error,
             ),
@@ -198,7 +198,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('تعذّر الاتصال بالسيرفر', style: GoogleFonts.tajawal()),
+            content: Text('تعذّر الاتصال بالسيرفر', style: GoogleFonts.cairo()),
             backgroundColor: AppColors.error,
           ),
         );
@@ -211,7 +211,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   InputDecoration _decoration(String label, IconData icon) {
     return InputDecoration(
       labelText: label,
-      labelStyle: GoogleFonts.tajawal(color: AppColors.copper),
+      labelStyle: GoogleFonts.cairo(color: AppColors.copper),
       prefixIcon: Icon(icon, color: AppColors.copper),
       filled: true,
       fillColor: Colors.white.withValues(alpha: 0.8),
@@ -376,7 +376,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         TextField(
                           controller: _fullNameController,
                           textDirection: TextDirection.rtl,
-                          style: GoogleFonts.tajawal(color: AppColors.darkBrown),
+                          style: GoogleFonts.cairo(color: AppColors.darkBrown),
                           decoration: _decoration('الاسم الكامل', Icons.person_outline),
                         ),
                         const SizedBox(height: 16),
@@ -385,14 +385,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           textDirection: TextDirection.rtl,
                           maxLines: 4,
                           maxLength: 200,
-                          style: GoogleFonts.tajawal(color: AppColors.darkBrown),
+                          style: GoogleFonts.cairo(color: AppColors.darkBrown),
                           decoration: _decoration('السيرة الذاتية', Icons.info_outline),
                         ),
                         const SizedBox(height: 16),
                         TextField(
                           controller: _specialtyController,
                           textDirection: TextDirection.rtl,
-                          style: GoogleFonts.tajawal(color: AppColors.darkBrown),
+                          style: GoogleFonts.cairo(color: AppColors.darkBrown),
                           decoration: _decoration('التخصص (مثل: شاعر، روائي)', Icons.work_outline),
                         ),
                         const SizedBox(height: 24),
@@ -411,7 +411,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 ? const CircularProgressIndicator(color: AppColors.lightBeige)
                                 : Text(
                                     'حفظ التعديلات',
-                                    style: GoogleFonts.tajawal(
+                                    style: GoogleFonts.cairo(
                                       fontSize: 18,
                                       fontWeight: FontWeight.bold,
                                     ),

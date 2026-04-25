@@ -49,7 +49,7 @@ class _WriteScreenState extends State<WriteScreen> {
     if (_contentController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('اكتب نصاً قبل النشر', style: GoogleFonts.tajawal()),
+          content: Text('اكتب نصاً قبل النشر', style: GoogleFonts.cairo()),
           backgroundColor: AppColors.error,
         ),
       );
@@ -77,7 +77,7 @@ class _WriteScreenState extends State<WriteScreen> {
           SnackBar(
             content: Text(
               'تم نشر النص بنجاح',
-              style: GoogleFonts.tajawal(fontWeight: FontWeight.bold),
+              style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
             ),
             backgroundColor: AppColors.darkBrown,
             behavior: SnackBarBehavior.floating,
@@ -88,7 +88,7 @@ class _WriteScreenState extends State<WriteScreen> {
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(result['message'], style: GoogleFonts.tajawal()),
+            content: Text(result['message'], style: GoogleFonts.cairo()),
             backgroundColor: AppColors.error,
           ),
         );
@@ -128,7 +128,7 @@ class _WriteScreenState extends State<WriteScreen> {
                           )
                         : Text(
                             'نشر',
-                            style: GoogleFonts.tajawal(
+                            style: GoogleFonts.cairo(
                               fontSize: 14,
                               fontWeight: FontWeight.w900,
                             ),
@@ -179,7 +179,7 @@ class _WriteScreenState extends State<WriteScreen> {
                           const SizedBox(height: 4),
                           Text(
                             type['label'],
-                            style: GoogleFonts.tajawal(
+                            style: GoogleFonts.cairo(
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
                               color: isSelected ? AppColors.lightBeige : AppColors.darkBrown,
@@ -229,14 +229,14 @@ class _WriteScreenState extends State<WriteScreen> {
                   maxLines: null,
                   expands: true,
                   textAlignVertical: TextAlignVertical.top,
-                  style: GoogleFonts.tajawal(
+                  style: GoogleFonts.cairo(
                     fontSize: 16,
                     color: AppColors.darkBrown,
                     height: 1.8,
                   ),
                   decoration: InputDecoration(
                     hintText: 'اكتب ما يجولُ في خاطرك...',
-                    hintStyle: GoogleFonts.tajawal(
+                    hintStyle: GoogleFonts.cairo(
                       fontSize: 16,
                       color: AppColors.copper.withValues(alpha: 0.5),
                     ),
@@ -258,7 +258,7 @@ class _WriteScreenState extends State<WriteScreen> {
                 children: [
                   Text(
                     _selectedType,
-                    style: GoogleFonts.tajawal(
+                    style: GoogleFonts.cairo(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
                       color: AppColors.copper,
@@ -270,7 +270,7 @@ class _WriteScreenState extends State<WriteScreen> {
                       const SizedBox(width: 6),
                       Text(
                         '$_wordCount كلمة',
-                        style: GoogleFonts.tajawal(
+                        style: GoogleFonts.cairo(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
                           color: AppColors.darkBrown,

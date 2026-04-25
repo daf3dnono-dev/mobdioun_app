@@ -84,7 +84,7 @@ class MainNavigationState extends State<MainNavigation> {
             const SizedBox(height: 4),
             Text(
               label,
-              style: GoogleFonts.tajawal(
+              style: GoogleFonts.cairo(
                 fontSize: 11,
                 color: isActive ? AppColors.darkBrown : AppColors.copper.withValues(alpha: 0.5),
                 fontWeight: isActive ? FontWeight.bold : FontWeight.normal,

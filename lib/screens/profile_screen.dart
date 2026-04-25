@@ -161,7 +161,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       leading: Icon(icon, color: color),
       title: Text(
         label,
-        style: GoogleFonts.tajawal(color: color, fontWeight: FontWeight.w500),
+        style: GoogleFonts.cairo(color: color, fontWeight: FontWeight.w500),
         textAlign: TextAlign.right,
       ),
       onTap: onTap,
@@ -189,7 +189,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               const SizedBox(height: 12),
               Text(
                 'هل أنت متأكد من تسجيل الخروج؟',
-                style: GoogleFonts.tajawal(color: AppColors.mediumBrown),
+                style: GoogleFonts.cairo(color: AppColors.mediumBrown),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 24),
@@ -205,7 +205,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                       child: Text(
                         'إلغاء',
-                        style: GoogleFonts.tajawal(color: AppColors.darkBrown),
+                        style: GoogleFonts.cairo(color: AppColors.darkBrown),
                       ),
                     ),
                   ),
@@ -223,7 +223,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                       child: Text(
                         'خروج',
-                        style: GoogleFonts.tajawal(color: Colors.white, fontWeight: FontWeight.bold),
+                        style: GoogleFonts.cairo(color: Colors.white, fontWeight: FontWeight.bold),
                       ),
                     ),
                   ),
@@ -264,7 +264,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   child: Text(
                     'تعديل الملف',
-                    style: GoogleFonts.tajawal(fontSize: 12, fontWeight: FontWeight.w900),
+                    style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.w900),
                   ),
                 ),
                 Container(
@@ -332,12 +332,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const SizedBox(height: 4),
                 Text(
                   specialty ?? '@$username',
-                  style: GoogleFonts.tajawal(fontSize: 13, color: AppColors.copper),
+                  style: GoogleFonts.cairo(fontSize: 13, color: AppColors.copper),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   bio ?? '✨ شاركنا شذراتٍ من روحك بالكتابة',
-                  style: GoogleFonts.tajawal(
+                  style: GoogleFonts.cairo(
                     fontSize: 13,
                     color: AppColors.mediumBrown,
                     height: 1.6,
@@ -424,7 +424,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             Text(
               label,
-              style: GoogleFonts.tajawal(fontSize: 10, color: AppColors.copper),
+              style: GoogleFonts.cairo(fontSize: 10, color: AppColors.copper),
             ),
           ],
         ),
@@ -446,7 +446,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(width: 4),
           Text(
             label,
-            style: GoogleFonts.tajawal(
+            style: GoogleFonts.cairo(
               fontSize: 10,
               fontWeight: FontWeight.bold,
               color: AppColors.lightBeige,
@@ -483,14 +483,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 child: Text(
                   count,
-                  style: GoogleFonts.tajawal(fontSize: 9, color: AppColors.lightBeige),
+                  style: GoogleFonts.cairo(fontSize: 9, color: AppColors.lightBeige),
                 ),
               ),
               const SizedBox(width: 6),
             ],
             Text(
               label,
-              style: GoogleFonts.tajawal(
+              style: GoogleFonts.cairo(
                 fontSize: 13,
                 fontWeight: isActive ? FontWeight.w900 : FontWeight.bold,
                 color: isActive ? AppColors.darkBrown : AppColors.copper,
@@ -529,7 +529,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 : _selectedTab == 1
                     ? 'لا توجد نصوص محفوظة'
                     : 'لا توجد مسودات',
-            style: GoogleFonts.tajawal(
+            style: GoogleFonts.cairo(
               fontSize: 16,
               fontWeight: FontWeight.bold,
               color: AppColors.mediumBrown,
@@ -542,7 +542,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 : _selectedTab == 1
                     ? 'احفظ النصوص التي تعجبك'
                     : 'احفظ كتاباتك كمسودات',
-            style: GoogleFonts.tajawal(fontSize: 13, color: AppColors.copper),
+            style: GoogleFonts.cairo(fontSize: 13, color: AppColors.copper),
           ),
         ],
       ),

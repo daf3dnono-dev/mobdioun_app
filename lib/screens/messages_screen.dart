@@ -56,9 +56,9 @@ class MessagesScreen extends StatelessWidget {
                         decoration: InputDecoration(
                           border: InputBorder.none,
                           hintText: 'ابحث في المحادثات...',
-                          hintStyle: GoogleFonts.tajawal(color: AppColors.copper.withValues(alpha: 0.7)),
+                          hintStyle: GoogleFonts.cairo(color: AppColors.copper.withValues(alpha: 0.7)),
                         ),
-                        style: GoogleFonts.tajawal(color: AppColors.darkBrown),
+                        style: GoogleFonts.cairo(color: AppColors.darkBrown),
                       ),
                     ),
                   ],
@@ -74,7 +74,7 @@ class MessagesScreen extends StatelessWidget {
                     const SizedBox(height: 16),
                     Text(
                       'لا توجد محادثات بعد',
-                      style: GoogleFonts.tajawal(
+                      style: GoogleFonts.cairo(
                         fontSize: 18,
                         color: AppColors.mediumBrown,
                         fontWeight: FontWeight.w500,
@@ -83,7 +83,7 @@ class MessagesScreen extends StatelessWidget {
                     const SizedBox(height: 8),
                     Text(
                       'ابدأ محادثة مع أحد الكتّاب',
-                      style: GoogleFonts.tajawal(
+                      style: GoogleFonts.cairo(
                         fontSize: 14,
                         color: AppColors.copper,
                       ),

@@ -73,7 +73,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   InputDecoration _inputDecoration(String label, IconData icon, {Widget? suffixIcon}) {
     return InputDecoration(
       labelText: label,
-      labelStyle: GoogleFonts.tajawal(color: AppColors.copper),
+      labelStyle: GoogleFonts.cairo(color: AppColors.copper),
       prefixIcon: Icon(icon, color: AppColors.copper),
       suffixIcon: suffixIcon,
       filled: true,
@@ -114,7 +114,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               const SizedBox(height: 8),
               Text(
                 label,
-                style: GoogleFonts.tajawal(
+                style: GoogleFonts.cairo(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
                   color: isSelected ? AppColors.lightBeige : AppColors.darkBrown,
@@ -164,7 +164,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   const SizedBox(height: 8),
                   Text(
                     'ابدأ رحلتك الأدبية',
-                    style: GoogleFonts.tajawal(fontSize: 14, color: AppColors.copper),
+                    style: GoogleFonts.cairo(fontSize: 14, color: AppColors.copper),
                   ),
                   const SizedBox(height: 24),
 
@@ -180,7 +180,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                       child: Text(
                         _errorMessage!,
-                        style: GoogleFonts.tajawal(color: AppColors.error, fontSize: 14),
+                        style: GoogleFonts.cairo(color: AppColors.error, fontSize: 14),
                         textAlign: TextAlign.center,
                       ),
                     ),
@@ -197,7 +197,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       children: [
                         Text(
                           'الجنس',
-                          style: GoogleFonts.tajawal(
+                          style: GoogleFonts.cairo(
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
                             color: AppColors.darkBrown,
@@ -220,7 +220,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
                     textDirection: TextDirection.ltr,
-                    style: GoogleFonts.tajawal(color: AppColors.darkBrown),
+                    style: GoogleFonts.cairo(color: AppColors.darkBrown),
                     decoration: _inputDecoration('البريد الإلكتروني', Icons.email_outlined),
                     validator: (v) {
                       if (v == null || v.isEmpty) return 'أدخل البريد';
@@ -233,7 +233,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   TextFormField(
                     controller: _usernameController,
                     textDirection: TextDirection.ltr,
-                    style: GoogleFonts.tajawal(color: AppColors.darkBrown),
+                    style: GoogleFonts.cairo(color: AppColors.darkBrown),
                     decoration: _inputDecoration('اسم المستخدم', Icons.alternate_email),
                     validator: (v) {
                       if (v == null || v.isEmpty) return 'أدخل اسم المستخدم';
@@ -247,7 +247,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   TextFormField(
                     controller: _fullNameController,
                     textDirection: TextDirection.rtl,
-                    style: GoogleFonts.tajawal(color: AppColors.darkBrown),
+                    style: GoogleFonts.cairo(color: AppColors.darkBrown),
                     decoration: _inputDecoration('الاسم الكامل (اختياري)', Icons.person_outline),
                   ),
                   const SizedBox(height: 16),
@@ -256,7 +256,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     controller: _passwordController,
                     obscureText: !_showPassword,
                     textDirection: TextDirection.ltr,
-                    style: GoogleFonts.tajawal(color: AppColors.darkBrown),
+                    style: GoogleFonts.cairo(color: AppColors.darkBrown),
                     decoration: _inputDecoration(
                       'كلمة السر',
                       Icons.lock_outline,
@@ -280,7 +280,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     controller: _confirmPasswordController,
                     obscureText: !_showConfirmPassword,
                     textDirection: TextDirection.ltr,
-                    style: GoogleFonts.tajawal(color: AppColors.darkBrown),
+                    style: GoogleFonts.cairo(color: AppColors.darkBrown),
                     decoration: _inputDecoration(
                       'تأكيد كلمة السر',
                       Icons.lock_outline,
@@ -315,7 +315,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           ? const CircularProgressIndicator(color: AppColors.lightBeige)
                           : Text(
                               'إنشاء الحساب',
-                              style: GoogleFonts.tajawal(fontSize: 18, fontWeight: FontWeight.bold),
+                              style: GoogleFonts.cairo(fontSize: 18, fontWeight: FontWeight.bold),
                             ),
                     ),
                   ),
@@ -326,13 +326,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     children: [
                       Text(
                         'لديك حساب بالفعل؟ ',
-                        style: GoogleFonts.tajawal(color: AppColors.mediumBrown),
+                        style: GoogleFonts.cairo(color: AppColors.mediumBrown),
                       ),
                       GestureDetector(
                         onTap: () => Navigator.pop(context),
                         child: Text(
                           'تسجيل الدخول',
-                          style: GoogleFonts.tajawal(
+                          style: GoogleFonts.cairo(
                             color: AppColors.copper,
                             fontWeight: FontWeight.bold,
                             decoration: TextDecoration.underline,

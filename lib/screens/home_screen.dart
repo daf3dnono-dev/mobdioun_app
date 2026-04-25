@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
 import '../services/text_service.dart';
+import 'text_detail_screen.dart';
 import 'main_navigation.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -157,7 +158,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   Text(
                     'حيثُ تولدُ النصوص',
-                    style: GoogleFonts.tajawal(fontSize: 10, color: AppColors.copper),
+                    style: GoogleFonts.cairo(fontSize: 10, color: AppColors.copper),
                   ),
                 ],
               ),
@@ -223,7 +224,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(width: 6),
                 Text(
                   'ألهمنا بنصٍّ جديد',
-                  style: GoogleFonts.tajawal(
+                  style: GoogleFonts.cairo(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                     color: AppColors.lightBeige,
@@ -245,7 +246,7 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 4),
             Text(
               'قصيدة، خاطرة، اقتباس، أو قصة قصيرة',
-              style: GoogleFonts.tajawal(
+              style: GoogleFonts.cairo(
                 fontSize: 13,
                 color: AppColors.paperWhite.withValues(alpha: 0.75),
               ),
@@ -258,7 +259,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 icon: const Icon(Icons.edit, size: 16, color: AppColors.darkBrown),
                 label: Text(
                   'ابدأ الكتابة',
-                  style: GoogleFonts.tajawal(
+                  style: GoogleFonts.cairo(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
                     color: AppColors.darkBrown,
@@ -309,7 +310,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     const SizedBox(height: 4),
                     Text(
                       cat['label'] as String,
-                      style: GoogleFonts.tajawal(
+                      style: GoogleFonts.cairo(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                         color: AppColors.darkBrown,
@@ -386,7 +387,7 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Center(
                 child: Text(
                   _filters[index],
-                  style: GoogleFonts.tajawal(
+                  style: GoogleFonts.cairo(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                     color: isActive ? AppColors.lightBeige : AppColors.mediumBrown,
@@ -417,7 +418,7 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 12),
             Text(
               'لا توجد نصوص بعد',
-              style: GoogleFonts.tajawal(
+              style: GoogleFonts.cairo(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
                 color: AppColors.mediumBrown,
@@ -426,7 +427,7 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 4),
             Text(
               'كن أول من ينشر نصاً!',
-              style: GoogleFonts.tajawal(fontSize: 13, color: AppColors.copper),
+              style: GoogleFonts.cairo(fontSize: 13, color: AppColors.copper),
             ),
           ],
         ),
@@ -448,7 +449,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-      child: Container(
+      child: GestureDetector(
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => TextDetailScreen(text: text)),
+        ),
+        child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: AppColors.cream,
@@ -470,7 +476,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   child: Text(
                     textType,
-                    style: GoogleFonts.tajawal(
+                    style: GoogleFonts.cairo(
                       fontSize: 10,
                       fontWeight: FontWeight.bold,
                       color: AppColors.lightBeige,
@@ -481,7 +487,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: [
                     Text(
                       fullName,
-                      style: GoogleFonts.tajawal(
+                      style: GoogleFonts.cairo(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
                         color: AppColors.darkBrown,
@@ -519,7 +525,7 @@ class _HomeScreenState extends State<HomeScreen> {
             // المحتوى
             Text(
               content,
-              style: GoogleFonts.tajawal(
+              style: GoogleFonts.cairo(
                 fontSize: 14,
                 color: AppColors.darkBrown,
                 height: 1.7,
@@ -552,7 +558,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   Text(
                     '$wordCount كلمة • ${_formatDate(text['created_at'])}',
-                    style: GoogleFonts.tajawal(
+                    style: GoogleFonts.cairo(
                       fontSize: 11,
                       color: AppColors.copper,
                     ),
@@ -563,6 +569,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
       ),
+    ),
     );
   }
 
@@ -573,7 +580,7 @@ class _HomeScreenState extends State<HomeScreen> {
         const SizedBox(width: 4),
         Text(
           value,
-          style: GoogleFonts.tajawal(
+          style: GoogleFonts.cairo(
             fontSize: 12,
             color: AppColors.mediumBrown,
             fontWeight: FontWeight.bold,

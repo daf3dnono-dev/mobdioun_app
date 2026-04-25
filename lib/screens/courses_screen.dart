@@ -45,7 +45,7 @@ class CoursesScreen extends StatelessWidget {
                     const SizedBox(height: 16),
                     Text(
                       'لا توجد دورات بعد',
-                      style: GoogleFonts.tajawal(
+                      style: GoogleFonts.cairo(
                         fontSize: 18,
                         color: AppColors.mediumBrown,
                         fontWeight: FontWeight.w500,
@@ -54,7 +54,7 @@ class CoursesScreen extends StatelessWidget {
                     const SizedBox(height: 8),
                     Text(
                       'ستظهر هنا الدورات المتاحة قريباً',
-                      style: GoogleFonts.tajawal(
+                      style: GoogleFonts.cairo(
                         fontSize: 14,
                         color: AppColors.copper,
                       ),

@@ -82,7 +82,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 8),
                   Text(
                     'أهلاً بعودتك',
-                    style: GoogleFonts.tajawal(fontSize: 16, color: AppColors.copper),
+                    style: GoogleFonts.cairo(fontSize: 16, color: AppColors.copper),
                   ),
                   const SizedBox(height: 48),
                   if (_errorMessage != null)
@@ -97,7 +97,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       child: Text(
                         _errorMessage!,
-                        style: GoogleFonts.tajawal(color: AppColors.error, fontSize: 14),
+                        style: GoogleFonts.cairo(color: AppColors.error, fontSize: 14),
                         textAlign: TextAlign.center,
                       ),
                     ),
@@ -105,10 +105,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
                     textDirection: TextDirection.ltr,
-                    style: GoogleFonts.tajawal(color: AppColors.darkBrown),
+                    style: GoogleFonts.cairo(color: AppColors.darkBrown),
                     decoration: InputDecoration(
                       labelText: 'البريد الإلكتروني',
-                      labelStyle: GoogleFonts.tajawal(color: AppColors.copper),
+                      labelStyle: GoogleFonts.cairo(color: AppColors.copper),
                       prefixIcon: const Icon(Icons.email_outlined, color: AppColors.copper),
                       filled: true,
                       fillColor: Colors.white.withValues(alpha: 0.8),
@@ -132,10 +132,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     controller: _passwordController,
                     obscureText: !_showPassword,
                     textDirection: TextDirection.ltr,
-                    style: GoogleFonts.tajawal(color: AppColors.darkBrown),
+                    style: GoogleFonts.cairo(color: AppColors.darkBrown),
                     decoration: InputDecoration(
                       labelText: 'كلمة السر',
-                      labelStyle: GoogleFonts.tajawal(color: AppColors.copper),
+                      labelStyle: GoogleFonts.cairo(color: AppColors.copper),
                       prefixIcon: const Icon(Icons.lock_outline, color: AppColors.copper),
                       suffixIcon: IconButton(
                         icon: Icon(
@@ -179,7 +179,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           ? const CircularProgressIndicator(color: AppColors.lightBeige)
                           : Text(
                               'تسجيل الدخول',
-                              style: GoogleFonts.tajawal(
+                              style: GoogleFonts.cairo(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -192,7 +192,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     children: [
                       Text(
                         'ليس لديك حساب؟ ',
-                        style: GoogleFonts.tajawal(color: AppColors.mediumBrown),
+                        style: GoogleFonts.cairo(color: AppColors.mediumBrown),
                       ),
                       GestureDetector(
                         onTap: () => Navigator.push(
@@ -201,7 +201,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         child: Text(
                           'إنشاء حساب',
-                          style: GoogleFonts.tajawal(
+                          style: GoogleFonts.cairo(
                             color: AppColors.copper,
                             fontWeight: FontWeight.bold,
                             decoration: TextDecoration.underline,
