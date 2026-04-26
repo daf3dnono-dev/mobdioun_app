@@ -72,10 +72,26 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
   }
 
   Future<void> _toggleLike() async {
+    // Optimistic Update - نغير فوراً
+    final wasLiked = _isLiked;
+    final oldCount = _likesCount;
+    
+    setState(() {
+      _isLiked = !wasLiked;
+      _likesCount = wasLiked ? (oldCount > 0 ? oldCount - 1 : 0) : oldCount + 1;
+    });
+
+    // نرسل للسيرفر في الخلفية
     final result = await InteractionsService.toggleLike(widget.text['id']);
-    if (result['success'] && mounted) {
+    
+    if (!result['success'] && mounted) {
+      // لو فشل، نرجع الحالة
       setState(() {
-        _isLiked = result['liked'];
+        _isLiked = wasLiked;
+        _likesCount = oldCount;
+      });
+    } else if (result['success'] && mounted) {
+      setState(() {
         _likesCount = result['likes_count'];
       });
     }

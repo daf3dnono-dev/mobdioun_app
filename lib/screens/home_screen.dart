@@ -57,14 +57,36 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _toggleLike(int textId, int index) async {
+    // Optimistic Update - نغير الحالة فوراً
+    final wasLiked = _likedTexts.contains(textId);
+    final oldCount = _texts[index]['likes_count'] ?? 0;
+    
+    setState(() {
+      if (wasLiked) {
+        _likedTexts.remove(textId);
+        _texts[index]['likes_count'] = oldCount > 0 ? oldCount - 1 : 0;
+      } else {
+        _likedTexts.add(textId);
+        _texts[index]['likes_count'] = oldCount + 1;
+      }
+    });
+
+    // نرسل للسيرفر في الخلفية
     final result = await InteractionsService.toggleLike(textId);
-    if (result['success'] && mounted) {
+    
+    // لو فشل، نرجع الحالة
+    if (!result['success'] && mounted) {
       setState(() {
-        if (result['liked']) {
+        if (wasLiked) {
           _likedTexts.add(textId);
         } else {
           _likedTexts.remove(textId);
         }
+        _texts[index]['likes_count'] = oldCount;
+      });
+    } else if (result['success'] && mounted) {
+      // نحدث العداد بالقيمة الصحيحة من السيرفر
+      setState(() {
         _texts[index]['likes_count'] = result['likes_count'];
       });
     }

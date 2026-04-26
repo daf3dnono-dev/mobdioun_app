@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
 import '../services/auth_service.dart';
 import '../services/text_service.dart';
+import '../services/interactions_service.dart';
 import 'login_screen.dart';
 import 'edit_profile_screen.dart';
 import 'text_detail_screen.dart';
@@ -463,9 +464,36 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.favorite_border, size: 16, color: AppColors.copper),
-                      const SizedBox(width: 4),
-                      Text('$likesCount', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.mediumBrown, fontWeight: FontWeight.bold)),
+                      InkWell(
+                        onTap: () async {
+                          // Optimistic Update
+                          final oldCount = text['likes_count'] ?? 0;
+                          setState(() {
+                            text['likes_count'] = oldCount + 1;
+                          });
+                          final result = await InteractionsService.toggleLike(text['id']);
+                          if (result['success'] && mounted) {
+                            setState(() {
+                              text['likes_count'] = result['likes_count'];
+                            });
+                          } else if (mounted) {
+                            setState(() {
+                              text['likes_count'] = oldCount;
+                            });
+                          }
+                        },
+                        borderRadius: BorderRadius.circular(8),
+                        child: Padding(
+                          padding: const EdgeInsets.all(4),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.favorite_border, size: 18, color: AppColors.copper),
+                              const SizedBox(width: 4),
+                              Text('\$likesCount', style: GoogleFonts.cairo(fontSize: 12, color: AppColors.mediumBrown, fontWeight: FontWeight.bold)),
+                            ],
+                          ),
+                        ),
+                      ),
                       const SizedBox(width: 12),
                       const Icon(Icons.chat_bubble_outline, size: 16, color: AppColors.copper),
                       const SizedBox(width: 4),
