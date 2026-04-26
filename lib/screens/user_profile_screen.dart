@@ -3,6 +3,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../utils/app_colors.dart';
+import '../services/follow_service.dart';
+import '../services/auth_service.dart';
 import 'text_detail_screen.dart';
 
 class UserProfileScreen extends StatefulWidget {
@@ -23,25 +25,120 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   Map<String, dynamic>? _user;
   List<dynamic> _texts = [];
   bool _isLoading = true;
+  bool _isFollowing = false;
+  int _followersCount = 0;
+  int _followingCount = 0;
+  bool _isFollowLoading = false;
+  bool _isOwnProfile = false;
 
   @override
   void initState() {
     super.initState();
     _user = widget.initialUser;
+    _checkOwnProfile();
     _loadUserData();
+    _loadFollowStatus();
+  }
+
+  Future<void> _checkOwnProfile() async {
+    final currentUser = await AuthService.getUser();
+    if (currentUser != null && currentUser['id'] == widget.userId) {
+      setState(() => _isOwnProfile = true);
+    }
+  }
+
+  Future<void> _loadFollowStatus() async {
+    final status = await FollowService.getFollowStatus(widget.userId);
+    if (mounted) {
+      setState(() {
+        _isFollowing = status['is_following'] ?? false;
+        _followersCount = status['followers_count'] ?? 0;
+        _followingCount = status['following_count'] ?? 0;
+      });
+    }
+  }
+
+  Future<void> _toggleFollow() async {
+    setState(() => _isFollowLoading = true);
+    final result = await FollowService.toggleFollow(widget.userId);
+    if (mounted) {
+      setState(() => _isFollowLoading = false);
+      if (result['success']) {
+        setState(() {
+          _isFollowing = result['is_following'];
+          _followersCount = result['followers_count'];
+        });
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(result['message'] ?? 'خطأ', style: GoogleFonts.cairo()),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
+    }
+  }
+
+  void _openMessages() {
+    showDialog(
+      context: context,
+      builder: (context) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.chat_bubble_outline, size: 60, color: AppColors.copper),
+              const SizedBox(height: 16),
+              Text(
+                'قريباً',
+                style: GoogleFonts.amiri(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w900,
+                  color: AppColors.darkBrown,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'نظام المراسلة قيد التطوير\nسيتاح لك قريباً التواصل المباشر مع الكتّاب',
+                style: GoogleFonts.cairo(
+                  fontSize: 13,
+                  color: AppColors.mediumBrown,
+                  height: 1.6,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 20),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () => Navigator.pop(context),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.darkBrown,
+                    foregroundColor: AppColors.lightBeige,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                  ),
+                  child: Text('حسناً', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _loadUserData() async {
     setState(() => _isLoading = true);
     try {
-      // جلب نصوص المستخدم
       final response = await http.get(
-        Uri.parse('${AppConstants.apiUrl}/texts/?author_id=${widget.userId}'),
+        Uri.parse('${AppConstants.apiUrl}/texts/'),
       ).timeout(const Duration(seconds: 10));
 
       if (response.statusCode == 200 && mounted) {
         final List<dynamic> allTexts = jsonDecode(utf8.decode(response.bodyBytes));
-        // فلترة بنصوص هذا المستخدم
         final userTexts = allTexts.where((t) {
           final author = t['author'] ?? {};
           return author['id'] == widget.userId;
@@ -118,26 +215,102 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       children: [
                         Transform.translate(
                           offset: const Offset(0, -50),
-                          child: Container(
-                            width: 96,
-                            height: 96,
-                            decoration: BoxDecoration(
-                              color: AppColors.cream,
-                              shape: BoxShape.circle,
-                              border: Border.all(color: AppColors.paperWhite, width: 4),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: AppColors.darkBrown.withValues(alpha: 0.3),
-                                  blurRadius: 20,
-                                  offset: const Offset(0, 8),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              // الأزرار (متابعة + مراسلة)
+                              if (!_isOwnProfile)
+                                Row(
+                                  children: [
+                                    // زر المراسلة
+                                    Material(
+                                      color: AppColors.cream,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(20),
+                                      ),
+                                      elevation: 2,
+                                      child: InkWell(
+                                        borderRadius: BorderRadius.circular(20),
+                                        onTap: _openMessages,
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                                          decoration: BoxDecoration(
+                                            border: Border.all(color: AppColors.darkBrown),
+                                            borderRadius: BorderRadius.circular(20),
+                                          ),
+                                          child: const Icon(
+                                            Icons.chat_bubble_outline,
+                                            color: AppColors.darkBrown,
+                                            size: 20,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    // زر المتابعة
+                                    ElevatedButton(
+                                      onPressed: _isFollowLoading ? null : _toggleFollow,
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: _isFollowing
+                                            ? AppColors.cream
+                                            : AppColors.darkBrown,
+                                        foregroundColor: _isFollowing
+                                            ? AppColors.darkBrown
+                                            : AppColors.lightBeige,
+                                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(20),
+                                          side: BorderSide(
+                                            color: _isFollowing
+                                                ? AppColors.darkBrown
+                                                : Colors.transparent,
+                                          ),
+                                        ),
+                                        elevation: _isFollowing ? 0 : 4,
+                                      ),
+                                      child: _isFollowLoading
+                                          ? const SizedBox(
+                                              width: 16,
+                                              height: 16,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                                color: AppColors.darkBrown,
+                                              ),
+                                            )
+                                          : Text(
+                                              _isFollowing ? 'متابَع' : 'متابعة',
+                                              style: GoogleFonts.cairo(
+                                                fontSize: 13,
+                                                fontWeight: FontWeight.w900,
+                                              ),
+                                            ),
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
-                            child: ClipOval(
-                              child: avatarUrl != null
-                                  ? Image.network(avatarUrl, fit: BoxFit.cover)
-                                  : const Icon(Icons.person, size: 50, color: AppColors.copper),
-                            ),
+                              // الصورة الشخصية
+                              Container(
+                                width: 96,
+                                height: 96,
+                                decoration: BoxDecoration(
+                                  color: AppColors.cream,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(color: AppColors.paperWhite, width: 4),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: AppColors.darkBrown.withValues(alpha: 0.3),
+                                      blurRadius: 20,
+                                      offset: const Offset(0, 8),
+                                    ),
+                                  ],
+                                ),
+                                child: ClipOval(
+                                  child: avatarUrl != null
+                                      ? Image.network(avatarUrl, fit: BoxFit.cover)
+                                      : const Icon(Icons.person, size: 50, color: AppColors.copper),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                         Transform.translate(
@@ -183,9 +356,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               const SizedBox(height: 16),
                               Row(
                                 children: [
-                                  _buildStat('$_totalReads', 'قراءة'),
+                                  _buildStat('$_followersCount', 'متابع'),
+                                  const SizedBox(width: 8),
+                                  _buildStat('$_followingCount', 'يتابع'),
                                   const SizedBox(width: 8),
                                   _buildStat('${_texts.length}', 'نصّاً'),
+                                  const SizedBox(width: 8),
+                                  _buildStat('$_totalReads', 'قراءة'),
                                 ],
                               ),
                               const SizedBox(height: 24),
@@ -193,7 +370,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 mainAxisAlignment: MainAxisAlignment.end,
                                 children: [
                                   Text(
-                                    'نصوص $fullName',
+                                    'النصوص',
                                     style: GoogleFonts.amiri(
                                       fontSize: 18,
                                       fontWeight: FontWeight.w900,
@@ -248,16 +425,16 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   Widget _buildStat(String value, String label) {
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
         decoration: BoxDecoration(
           color: AppColors.cream,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppColors.darkBeige.withValues(alpha: 0.3)),
         ),
         child: Column(
           children: [
-            Text(value, style: GoogleFonts.amiri(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
-            Text(label, style: GoogleFonts.cairo(fontSize: 10, color: AppColors.copper)),
+            Text(value, style: GoogleFonts.amiri(fontSize: 16, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
+            Text(label, style: GoogleFonts.cairo(fontSize: 9, color: AppColors.copper)),
           ],
         ),
       ),
@@ -275,7 +452,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
       child: GestureDetector(
-        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => TextDetailScreen(text: text))),
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => TextDetailScreen(text: text)),
+        ),
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
