@@ -191,9 +191,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           : CustomScrollView(
               slivers: [
                 SliverAppBar(
-                  expandedHeight: 160,
+                  expandedHeight: 200,
                   pinned: true,
-                  backgroundColor: AppColors.darkBrown,
+                  backgroundColor: Colors.transparent,
+                  surfaceTintColor: Colors.transparent,
+                  scrolledUnderElevation: 0,
                   iconTheme: const IconThemeData(color: AppColors.lightBeige),
                   stretch: true,
                   flexibleSpace: FlexibleSpaceBar(
@@ -531,15 +533,18 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               SizedBox(
                 width: double.infinity,
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      content,
-                      style: GoogleFonts.cairo(fontSize: 13, color: AppColors.darkBrown, height: 1.6),
-                      textDirection: TextDirection.rtl,
-                      textAlign: TextAlign.right,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Text(
+                        content,
+                        style: GoogleFonts.cairo(fontSize: 13, color: AppColors.darkBrown, height: 1.6),
+                        textDirection: TextDirection.rtl,
+                        textAlign: TextAlign.right,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                     if (content.length > 150) ...[
                       const SizedBox(height: 6),

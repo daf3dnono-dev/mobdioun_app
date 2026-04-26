@@ -465,17 +465,19 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
               SizedBox(
                 width: double.infinity,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      content,
-                      style: GoogleFonts.cairo(fontSize: 14, color: AppColors.darkBrown, height: 1.7),
-                      textDirection: TextDirection.rtl,
-                      textAlign: TextAlign.right,
-                      maxLines: 5,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                child: Directionality(
+                  textDirection: TextDirection.rtl,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        content,
+                        style: GoogleFonts.cairo(fontSize: 14, color: AppColors.darkBrown, height: 1.7),
+                        textDirection: TextDirection.rtl,
+                        textAlign: TextAlign.right,
+                        maxLines: 5,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     if (content.length > 200) ...[
                       const SizedBox(height: 6),
                       Text(
@@ -486,8 +488,9 @@ class _HomeScreenState extends State<HomeScreen> {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
