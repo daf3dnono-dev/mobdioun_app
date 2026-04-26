@@ -240,15 +240,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Transform.translate(
-            offset: const Offset(0, -56),
+          Container(
+            transform: Matrix4.translationValues(0, -56, 0),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                ElevatedButton(
-                  onPressed: _openEditProfile,
-                  style: ElevatedButton.styleFrom(backgroundColor: AppColors.darkBrown, foregroundColor: AppColors.lightBeige, padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)), elevation: 4),
-                  child: Text('تعديل الملف', style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.w900)),
+                Material(
+                  color: AppColors.darkBrown,
+                  elevation: 4,
+                  borderRadius: BorderRadius.circular(28),
+                  child: InkWell(
+                    onTap: _openEditProfile,
+                    borderRadius: BorderRadius.circular(28),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                      child: Text('تعديل الملف', style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.w900, color: AppColors.lightBeige)),
+                    ),
+                  ),
                 ),
                 Container(
                   width: 96,
