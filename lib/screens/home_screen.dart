@@ -463,7 +463,33 @@ class _HomeScreenState extends State<HomeScreen> {
                 Text(title, style: GoogleFonts.amiri(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.darkBrown), textDirection: TextDirection.rtl, textAlign: TextAlign.right),
                 const SizedBox(height: 8),
               ],
-              Text(content, style: GoogleFonts.cairo(fontSize: 14, color: AppColors.darkBrown, height: 1.7), textDirection: TextDirection.rtl, textAlign: TextAlign.right, maxLines: 5, overflow: TextOverflow.ellipsis),
+              SizedBox(
+                width: double.infinity,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      content,
+                      style: GoogleFonts.cairo(fontSize: 14, color: AppColors.darkBrown, height: 1.7),
+                      textDirection: TextDirection.rtl,
+                      textAlign: TextAlign.right,
+                      maxLines: 5,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    if (content.length > 200) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        'عرض المزيد...',
+                        style: GoogleFonts.cairo(
+                          fontSize: 12,
+                          color: AppColors.copper,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
               const SizedBox(height: 12),
               Container(
                 padding: const EdgeInsets.only(top: 12),

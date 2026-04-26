@@ -457,7 +457,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 Text(title, style: GoogleFonts.amiri(fontSize: 16, fontWeight: FontWeight.w900, color: AppColors.darkBrown), textDirection: TextDirection.rtl, textAlign: TextAlign.right),
                 const SizedBox(height: 6),
               ],
-              Text(content, style: GoogleFonts.cairo(fontSize: 13, color: AppColors.darkBrown, height: 1.6), textDirection: TextDirection.rtl, textAlign: TextAlign.right, maxLines: 3, overflow: TextOverflow.ellipsis),
+              SizedBox(
+                width: double.infinity,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      content,
+                      style: GoogleFonts.cairo(fontSize: 13, color: AppColors.darkBrown, height: 1.6),
+                      textDirection: TextDirection.rtl,
+                      textAlign: TextAlign.right,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    if (content.length > 150) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        'عرض المزيد...',
+                        style: GoogleFonts.cairo(
+                          fontSize: 12,
+                          color: AppColors.copper,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
               const SizedBox(height: 10),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,

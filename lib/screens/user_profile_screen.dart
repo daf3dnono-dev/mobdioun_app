@@ -195,9 +195,50 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   pinned: true,
                   backgroundColor: AppColors.darkBrown,
                   iconTheme: const IconThemeData(color: AppColors.lightBeige),
+                  stretch: true,
                   flexibleSpace: FlexibleSpaceBar(
+                    collapseMode: CollapseMode.parallax,
+                    stretchModes: const [StretchMode.zoomBackground],
                     background: coverUrl != null
-                        ? Image.network(coverUrl, fit: BoxFit.cover)
+                        ? Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              Image.network(
+                                coverUrl,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => Container(
+                                  decoration: const BoxDecoration(
+                                    gradient: LinearGradient(
+                                      colors: [AppColors.darkBrown, AppColors.mediumBrown],
+                                    ),
+                                  ),
+                                ),
+                                loadingBuilder: (context, child, loadingProgress) {
+                                  if (loadingProgress == null) return child;
+                                  return Container(
+                                    decoration: const BoxDecoration(
+                                      gradient: LinearGradient(
+                                        colors: [AppColors.darkBrown, AppColors.mediumBrown],
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                              // طبقة سوداء خفيفة لتحسين قراءة الأيقونات
+                              Container(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [
+                                      Colors.black.withValues(alpha: 0.3),
+                                      Colors.transparent,
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          )
                         : Container(
                             decoration: const BoxDecoration(
                               gradient: LinearGradient(
@@ -487,13 +528,32 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 ),
                 const SizedBox(height: 6),
               ],
-              Text(
-                content,
-                style: GoogleFonts.cairo(fontSize: 13, color: AppColors.darkBrown, height: 1.6),
-                textDirection: TextDirection.rtl,
-                textAlign: TextAlign.right,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
+              SizedBox(
+                width: double.infinity,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      content,
+                      style: GoogleFonts.cairo(fontSize: 13, color: AppColors.darkBrown, height: 1.6),
+                      textDirection: TextDirection.rtl,
+                      textAlign: TextAlign.right,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    if (content.length > 150) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        'عرض المزيد...',
+                        style: GoogleFonts.cairo(
+                          fontSize: 12,
+                          color: AppColors.copper,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
               ),
               const SizedBox(height: 10),
               Row(
