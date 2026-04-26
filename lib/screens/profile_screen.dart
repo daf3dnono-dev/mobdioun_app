@@ -6,6 +6,7 @@ import '../services/text_service.dart';
 import '../services/interactions_service.dart';
 import 'login_screen.dart';
 import 'edit_profile_screen.dart';
+import 'admin_screen.dart';
 import 'text_detail_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -166,6 +167,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
           children: [
             Container(width: 40, height: 4, decoration: BoxDecoration(color: AppColors.darkBeige, borderRadius: BorderRadius.circular(2))),
             const SizedBox(height: 20),
+            if (_user?['role'] == 'ADMIN')
+              _menuOption(Icons.shield_outlined, 'لوحة الإدارة', () {
+                Navigator.pop(context);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const AdminScreen()),
+                );
+              }),
             _menuOption(Icons.settings_outlined, 'الإعدادات', () {}),
             _menuOption(Icons.lightbulb_outline, 'صندوق المقترحات', () {}),
             _menuOption(Icons.bookmark_outline, 'المحفوظات', () {}),

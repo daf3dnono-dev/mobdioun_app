@@ -1,0 +1,448 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../utils/app_colors.dart';
+import '../services/admin_service.dart';
+
+class AdminScreen extends StatefulWidget {
+  const AdminScreen({super.key});
+
+  @override
+  State<AdminScreen> createState() => _AdminScreenState();
+}
+
+class _AdminScreenState extends State<AdminScreen> {
+  List<dynamic> _users = [];
+  bool _isLoading = true;
+  String _searchQuery = '';
+  String _filter = 'all'; // all, verified, featured, inactive
+
+  final _searchController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUsers();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadUsers() async {
+    setState(() => _isLoading = true);
+
+    bool? isVerified;
+    bool? isFeatured;
+    bool? isActive;
+
+    if (_filter == 'verified') isVerified = true;
+    if (_filter == 'featured') isFeatured = true;
+    if (_filter == 'inactive') isActive = false;
+
+    final users = await AdminService.getUsers(
+      search: _searchQuery.isEmpty ? null : _searchQuery,
+      isVerified: isVerified,
+      isFeatured: isFeatured,
+      isActive: isActive,
+    );
+
+    if (mounted) {
+      setState(() {
+        _users = users;
+        _isLoading = false;
+      });
+    }
+  }
+
+  Future<void> _toggleVerified(int index) async {
+    final user = _users[index];
+    final result = await AdminService.updateUser(
+      user['id'],
+      isVerified: !(user['is_verified'] ?? false),
+    );
+
+    if (mounted) {
+      if (result['success']) {
+        setState(() => _users[index] = result['user']);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              result['user']['is_verified'] ? 'تم التوثيق' : 'تم إلغاء التوثيق',
+              style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+            ),
+            backgroundColor: AppColors.darkBrown,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            margin: const EdgeInsets.all(16),
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(result['message'] ?? 'خطأ', style: GoogleFonts.cairo()),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _toggleFeatured(int index) async {
+    final user = _users[index];
+    final result = await AdminService.updateUser(
+      user['id'],
+      isFeatured: !(user['is_featured'] ?? false),
+    );
+
+    if (mounted && result['success']) {
+      setState(() => _users[index] = result['user']);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            result['user']['is_featured'] ? 'تم تمييز الحساب' : 'تم إلغاء التمييز',
+            style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+          ),
+          backgroundColor: AppColors.darkBrown,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          margin: const EdgeInsets.all(16),
+        ),
+      );
+    }
+  }
+
+  Future<void> _confirmDelete(int index) async {
+    final user = _users[index];
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.warning_amber, size: 50, color: AppColors.error),
+              const SizedBox(height: 16),
+              Text(
+                'حذف المستخدم',
+                style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.darkBrown),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'هل أنت متأكد من حذف "${user['full_name'] ?? user['username']}"؟\nلا يمكن التراجع.',
+                style: GoogleFonts.cairo(color: AppColors.mediumBrown, height: 1.6),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 24),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.pop(context, false),
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                      ),
+                      child: Text('إلغاء', style: GoogleFonts.cairo(color: AppColors.darkBrown)),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () => Navigator.pop(context, true),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.error,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                      ),
+                      child: Text('حذف', style: GoogleFonts.cairo(color: Colors.white, fontWeight: FontWeight.bold)),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    if (confirmed == true && mounted) {
+      final success = await AdminService.deleteUser(user['id']);
+      if (success && mounted) {
+        setState(() => _users.removeAt(index));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('تم الحذف', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+            backgroundColor: AppColors.darkBrown,
+          ),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.paperWhite,
+      appBar: AppBar(
+        backgroundColor: AppColors.paperWhite,
+        elevation: 0,
+        iconTheme: const IconThemeData(color: AppColors.darkBrown),
+        title: Text(
+          'لوحة الإدارة',
+          style: GoogleFonts.amiri(
+            fontSize: 22,
+            fontWeight: FontWeight.w900,
+            color: AppColors.darkBrown,
+          ),
+        ),
+        centerTitle: true,
+      ),
+      body: Column(
+        children: [
+          // البحث
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+            child: Container(
+              decoration: BoxDecoration(
+                color: AppColors.cream,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: TextField(
+                controller: _searchController,
+                textDirection: TextDirection.rtl,
+                style: GoogleFonts.cairo(color: AppColors.darkBrown),
+                onChanged: (value) {
+                  setState(() => _searchQuery = value);
+                  Future.delayed(const Duration(milliseconds: 500), () {
+                    if (_searchQuery == value) _loadUsers();
+                  });
+                },
+                decoration: InputDecoration(
+                  hintText: 'بحث (اسم، إيميل، username)...',
+                  hintStyle: GoogleFonts.cairo(color: AppColors.copper.withValues(alpha: 0.6)),
+                  prefixIcon: const Icon(Icons.search, color: AppColors.copper),
+                  border: InputBorder.none,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+              ),
+            ),
+          ),
+          // الفلاتر
+          SizedBox(
+            height: 40,
+            child: ListView(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              scrollDirection: Axis.horizontal,
+              children: [
+                _filterChip('الكل', 'all'),
+                _filterChip('موثقون', 'verified'),
+                _filterChip('متميزون', 'featured'),
+                _filterChip('معطلون', 'inactive'),
+              ],
+            ),
+          ),
+          const Divider(),
+          // قائمة المستخدمين
+          Expanded(
+            child: _isLoading
+                ? const Center(child: CircularProgressIndicator(color: AppColors.copper))
+                : _users.isEmpty
+                    ? Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.people_outline, size: 60, color: AppColors.copper.withValues(alpha: 0.5)),
+                            const SizedBox(height: 12),
+                            Text('لا يوجد مستخدمون', style: GoogleFonts.cairo(color: AppColors.mediumBrown)),
+                          ],
+                        ),
+                      )
+                    : RefreshIndicator(
+                        onRefresh: _loadUsers,
+                        color: AppColors.copper,
+                        child: ListView.builder(
+                          padding: const EdgeInsets.all(12),
+                          itemCount: _users.length,
+                          itemBuilder: (context, index) => _buildUserCard(_users[index], index),
+                        ),
+                      ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _filterChip(String label, String value) {
+    final isActive = _filter == value;
+    return Padding(
+      padding: const EdgeInsets.only(left: 8),
+      child: GestureDetector(
+        onTap: () {
+          setState(() => _filter = value);
+          _loadUsers();
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          decoration: BoxDecoration(
+            color: isActive ? AppColors.darkBrown : AppColors.cream,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: isActive ? AppColors.darkBrown : AppColors.darkBeige.withValues(alpha: 0.3),
+            ),
+          ),
+          child: Center(
+            child: Text(
+              label,
+              style: GoogleFonts.cairo(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                color: isActive ? AppColors.lightBeige : AppColors.mediumBrown,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildUserCard(Map<String, dynamic> user, int index) {
+    final isVerified = user['is_verified'] == true;
+    final isFeatured = user['is_featured'] == true;
+    final isActive = user['is_active'] == true;
+    final avatarUrl = user['avatar_url'];
+    final isAdmin = user['role'] == 'ADMIN';
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.cream,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.darkBeige.withValues(alpha: 0.3)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 24,
+                backgroundColor: AppColors.darkBeige,
+                backgroundImage: avatarUrl != null ? NetworkImage(avatarUrl) : null,
+                child: avatarUrl == null
+                    ? const Icon(Icons.person, color: AppColors.copper)
+                    : null,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            user['full_name'] ?? user['username'] ?? 'مستخدم',
+                            style: GoogleFonts.cairo(
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.darkBrown,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        if (isVerified) const Icon(Icons.verified, color: AppColors.copper, size: 16),
+                        if (isFeatured) const Padding(
+                          padding: EdgeInsets.only(right: 4),
+                          child: Icon(Icons.star, color: Colors.amber, size: 16),
+                        ),
+                        if (isAdmin) Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: AppColors.darkBrown,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            'ADMIN',
+                            style: GoogleFonts.cairo(
+                              fontSize: 9,
+                              color: AppColors.lightBeige,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    Text(
+                      '@${user['username']}',
+                      style: GoogleFonts.cairo(fontSize: 11, color: AppColors.copper),
+                    ),
+                    Text(
+                      user['email'] ?? '',
+                      style: GoogleFonts.cairo(fontSize: 10, color: AppColors.mediumBrown),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (!isAdmin) ...[
+            const SizedBox(height: 8),
+            const Divider(height: 1),
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                _adminAction(
+                  icon: isVerified ? Icons.verified : Icons.verified_outlined,
+                  label: isVerified ? 'موثق' : 'توثيق',
+                  color: isVerified ? AppColors.copper : AppColors.mediumBrown,
+                  onTap: () => _toggleVerified(index),
+                ),
+                _adminAction(
+                  icon: isFeatured ? Icons.star : Icons.star_outline,
+                  label: isFeatured ? 'متميز' : 'تمييز',
+                  color: isFeatured ? Colors.amber.shade700 : AppColors.mediumBrown,
+                  onTap: () => _toggleFeatured(index),
+                ),
+                _adminAction(
+                  icon: Icons.delete_outline,
+                  label: 'حذف',
+                  color: AppColors.error,
+                  onTap: () => _confirmDelete(index),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _adminAction({
+    required IconData icon,
+    required String label,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: color, size: 22),
+            const SizedBox(height: 2),
+            Text(label, style: GoogleFonts.cairo(fontSize: 10, color: color, fontWeight: FontWeight.bold)),
+          ],
+        ),
+      ),
+    );
+  }
+}

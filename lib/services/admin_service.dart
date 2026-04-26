@@ -1,0 +1,118 @@
+import 'dart:convert';
+import 'dart:developer' as developer;
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
+import '../utils/app_colors.dart';
+
+class AdminService {
+  static Future<String?> _getToken() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString('access_token');
+  }
+
+  // قائمة المستخدمين مع فلاتر
+  static Future<List<dynamic>> getUsers({
+    String? search,
+    bool? isVerified,
+    bool? isFeatured,
+    bool? isActive,
+  }) async {
+    final token = await _getToken();
+    if (token == null) return [];
+
+    try {
+      final params = <String, String>{};
+      if (search != null && search.isNotEmpty) params['search'] = search;
+      if (isVerified != null) params['is_verified'] = isVerified.toString();
+      if (isFeatured != null) params['is_featured'] = isFeatured.toString();
+      if (isActive != null) params['is_active'] = isActive.toString();
+
+      final uri = Uri.parse('${AppConstants.apiUrl}/admin/users')
+          .replace(queryParameters: params.isEmpty ? null : params);
+
+      final response = await http.get(
+        uri,
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 15));
+
+      if (response.statusCode == 200) {
+        return jsonDecode(utf8.decode(response.bodyBytes));
+      }
+    } catch (e) {
+      developer.log('Error: $e', name: 'AdminService');
+    }
+    return [];
+  }
+
+  // تعديل حالة مستخدم
+  static Future<Map<String, dynamic>> updateUser(
+    int userId, {
+    bool? isVerified,
+    bool? isFeatured,
+    bool? isActive,
+  }) async {
+    final token = await _getToken();
+    if (token == null) {
+      return {'success': false, 'message': 'يجب تسجيل الدخول'};
+    }
+
+    try {
+      final body = <String, dynamic>{};
+      if (isVerified != null) body['is_verified'] = isVerified;
+      if (isFeatured != null) body['is_featured'] = isFeatured;
+      if (isActive != null) body['is_active'] = isActive;
+
+      final response = await http.patch(
+        Uri.parse('${AppConstants.apiUrl}/admin/users/$userId'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode(body),
+      ).timeout(const Duration(seconds: 10));
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(utf8.decode(response.bodyBytes));
+        return {'success': true, 'user': data};
+      } else if (response.statusCode == 403) {
+        return {'success': false, 'message': 'ليس لديك صلاحيات إدارية'};
+      }
+      return {'success': false, 'message': 'خطأ في التحديث'};
+    } catch (e) {
+      developer.log('Error: $e', name: 'AdminService');
+      return {'success': false, 'message': 'تعذّر الاتصال'};
+    }
+  }
+
+  // حذف مستخدم
+  static Future<bool> deleteUser(int userId) async {
+    final token = await _getToken();
+    if (token == null) return false;
+
+    try {
+      final response = await http.delete(
+        Uri.parse('${AppConstants.apiUrl}/admin/users/$userId'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 10));
+      return response.statusCode == 204;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // حذف نص
+  static Future<bool> deleteText(int textId) async {
+    final token = await _getToken();
+    if (token == null) return false;
+
+    try {
+      final response = await http.delete(
+        Uri.parse('${AppConstants.apiUrl}/admin/texts/$textId'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 10));
+      return response.statusCode == 204;
+    } catch (e) {
+      return false;
+    }
+  }
+}
