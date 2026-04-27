@@ -181,48 +181,58 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   // الكاتب
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              if (isVerified) ...[
-                                const Icon(Icons.verified, color: AppColors.copper, size: 16),
-                                const SizedBox(width: 4),
-                              ],
-                              Text(
-                                fullName,
-                                style: GoogleFonts.cairo(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.darkBrown,
+                  GestureDetector(
+                    onTap: () {
+                      if (author['id'] != null) {
+                        Navigator.push(context, MaterialPageRoute(
+                          builder: (_) => UserProfileScreen(userId: author['id'], initialUser: author),
+                        ));
+                      }
+                    },
+                    behavior: HitTestBehavior.opaque,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (isVerified) ...[
+                                  const Icon(Icons.verified, color: AppColors.copper, size: 16),
+                                  const SizedBox(width: 4),
+                                ],
+                                Text(
+                                  fullName,
+                                  style: GoogleFonts.cairo(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppColors.darkBrown,
+                                  ),
                                 ),
-                              ),
-                            ],
-                          ),
-                          Text(
-                            _formatDate(widget.text['created_at']),
-                            style: GoogleFonts.cairo(
-                              fontSize: 11,
-                              color: AppColors.copper,
+                              ],
                             ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(width: 12),
-                      CircleAvatar(
-                        radius: 24,
-                        backgroundColor: AppColors.darkBeige,
-                        backgroundImage: avatarUrl != null ? NetworkImage(avatarUrl) : null,
-                        child: avatarUrl == null
-                            ? const Icon(Icons.person, color: AppColors.copper, size: 28)
-                            : null,
-                      ),
-                    ],
+                            Text(
+                              _formatDate(widget.text['created_at']),
+                              style: GoogleFonts.cairo(
+                                fontSize: 11,
+                                color: AppColors.copper,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(width: 12),
+                        CircleAvatar(
+                          radius: 24,
+                          backgroundColor: AppColors.darkBeige,
+                          backgroundImage: avatarUrl != null ? NetworkImage(avatarUrl) : null,
+                          child: avatarUrl == null
+                              ? const Icon(Icons.person, color: AppColors.copper, size: 28)
+                              : null,
+                        ),
+                      ],
+                    ),
                   ),
 
                   const SizedBox(height: 20),

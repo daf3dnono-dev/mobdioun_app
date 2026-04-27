@@ -5,6 +5,7 @@ import '../services/text_service.dart';
 import '../services/interactions_service.dart';
 import 'main_navigation.dart';
 import 'text_detail_screen.dart';
+import 'user_profile_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -440,21 +441,31 @@ class _HomeScreenState extends State<HomeScreen> {
                     decoration: BoxDecoration(color: AppColors.darkBrown, borderRadius: BorderRadius.circular(12)),
                     child: Text(textType, style: GoogleFonts.cairo(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.lightBeige)),
                   ),
-                  Row(
-                    children: [
-                      if (isVerified) ...[
-                        const Icon(Icons.verified, color: AppColors.copper, size: 14),
-                        const SizedBox(width: 4),
+                  GestureDetector(
+                    onTap: () {
+                      if (author['id'] != null) {
+                        Navigator.push(context, MaterialPageRoute(
+                          builder: (_) => UserProfileScreen(userId: author['id'], initialUser: author),
+                        ));
+                      }
+                    },
+                    behavior: HitTestBehavior.opaque,
+                    child: Row(
+                      children: [
+                        if (isVerified) ...[
+                          const Icon(Icons.verified, color: AppColors.copper, size: 14),
+                          const SizedBox(width: 4),
+                        ],
+                        Text(fullName, style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.darkBrown)),
+                        const SizedBox(width: 8),
+                        CircleAvatar(
+                          radius: 18,
+                          backgroundColor: AppColors.darkBeige,
+                          backgroundImage: avatarUrl != null ? NetworkImage(avatarUrl) : null,
+                          child: avatarUrl == null ? const Icon(Icons.person, color: AppColors.copper, size: 20) : null,
+                        ),
                       ],
-                      Text(fullName, style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.darkBrown)),
-                      const SizedBox(width: 8),
-                      CircleAvatar(
-                        radius: 18,
-                        backgroundColor: AppColors.darkBeige,
-                        backgroundImage: avatarUrl != null ? NetworkImage(avatarUrl) : null,
-                        child: avatarUrl == null ? const Icon(Icons.person, color: AppColors.copper, size: 20) : null,
-                      ),
-                    ],
+                    ),
                   ),
                 ],
               ),

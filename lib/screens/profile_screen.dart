@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
@@ -30,8 +33,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _loadUser() async {
-    final user = await AuthService.getUser();
-    if (mounted) setState(() => _user = user);
+    // أولاً: من المحلي (سريع)
+    final localUser = await AuthService.getUser();
+    if (mounted) setState(() => _user = localUser);
+    
+    // ثانياً: من السيرفر (محدّث)
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('access_token');
+      if (token == null) return;
+      
+      final response = await http.get(
+        Uri.parse('${AppConstants.apiUrl}/auth/me'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 10));
+      
+      if (response.statusCode == 200 && mounted) {
+        final freshUser = jsonDecode(utf8.decode(response.bodyBytes));
+        await prefs.setString('user', jsonEncode(freshUser));
+        setState(() => _user = freshUser);
+      }
+    } catch (e) {
+      // تجاهل - عندنا البيانات المحلية
+    }
   }
 
   Future<void> _loadMyTexts() async {

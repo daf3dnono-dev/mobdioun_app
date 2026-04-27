@@ -191,7 +191,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           : CustomScrollView(
               slivers: [
                 SliverAppBar(
-                  expandedHeight: 200,
+                  expandedHeight: coverUrl != null ? 200 : 0,
                   pinned: true,
                   backgroundColor: Colors.transparent,
                   surfaceTintColor: Colors.transparent,
