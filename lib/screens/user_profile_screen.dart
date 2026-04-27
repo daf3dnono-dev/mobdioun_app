@@ -191,7 +191,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           : CustomScrollView(
               slivers: [
                 SliverAppBar(
-                  expandedHeight: coverUrl != null ? 200 : 0,
+                  expandedHeight: coverUrl != null ? 150 : 0,
                   pinned: true,
                   backgroundColor: Colors.transparent,
                   surfaceTintColor: Colors.transparent,
@@ -257,7 +257,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Transform.translate(
-                          offset: const Offset(0, -50),
+                          offset: const Offset(0, -48),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             crossAxisAlignment: CrossAxisAlignment.end,
