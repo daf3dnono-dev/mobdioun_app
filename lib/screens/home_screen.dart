@@ -3,8 +3,10 @@ import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
 import '../services/text_service.dart';
 import '../services/interactions_service.dart';
+import '../services/notification_service.dart';
 import 'main_navigation.dart';
 import 'text_detail_screen.dart';
+import 'notifications_screen.dart';
 import 'user_profile_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -19,6 +21,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _isLoading = true;
   String _selectedFilter = 'الكل';
   final Set<int> _likedTexts = {};
+  int _unreadCount = 0;
 
   final List<String> _filters = ['الكل', 'خواطر', 'قصائد', 'اقتباسات', 'قصص قصيرة', 'مقالات'];
 
@@ -26,6 +29,12 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _loadTexts();
+    _loadUnreadCount();
+  }
+
+  Future<void> _loadUnreadCount() async {
+    final count = await NotificationService.getUnreadCount();
+    if (mounted) setState(() => _unreadCount = count);
   }
 
   Future<void> _loadTexts() async {
@@ -170,20 +179,37 @@ class _HomeScreenState extends State<HomeScreen> {
               Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  _circleButton(Icons.notifications_outlined, () {}),
-                  Positioned(
-                    top: 6,
-                    right: 6,
-                    child: Container(
-                      width: 10,
-                      height: 10,
-                      decoration: BoxDecoration(
-                        color: AppColors.copper,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: AppColors.paperWhite, width: 2),
+                  _circleButton(Icons.notifications_outlined, () async {
+                    await Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const NotificationsScreen()),
+                    );
+                    _loadUnreadCount();
+                  }),
+                  if (_unreadCount > 0)
+                    Positioned(
+                      top: 0,
+                      right: 0,
+                      child: Container(
+                        constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        decoration: BoxDecoration(
+                          color: AppColors.error,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: AppColors.paperWhite, width: 2),
+                        ),
+                        child: Center(
+                          child: Text(
+                            _unreadCount > 9 ? '9+' : '$_unreadCount',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
                 ],
               ),
             ],

@@ -1,0 +1,322 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../utils/app_colors.dart';
+import '../services/notification_service.dart';
+import 'text_detail_screen.dart';
+import 'user_profile_screen.dart';
+
+class NotificationsScreen extends StatefulWidget {
+  const NotificationsScreen({super.key});
+
+  @override
+  State<NotificationsScreen> createState() => _NotificationsScreenState();
+}
+
+class _NotificationsScreenState extends State<NotificationsScreen> {
+  List<dynamic> _notifications = [];
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadNotifications();
+  }
+
+  Future<void> _loadNotifications() async {
+    setState(() => _isLoading = true);
+    final notifs = await NotificationService.getNotifications();
+    if (mounted) {
+      setState(() {
+        _notifications = notifs;
+        _isLoading = false;
+      });
+    }
+  }
+
+  Future<void> _markAllAsRead() async {
+    final success = await NotificationService.markAllAsRead();
+    if (success && mounted) {
+      setState(() {
+        for (var notif in _notifications) {
+          notif['is_read'] = true;
+        }
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('تم تحديد الكل كمقروءة', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+          backgroundColor: AppColors.darkBrown,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          margin: const EdgeInsets.all(16),
+        ),
+      );
+    }
+  }
+
+  Future<void> _onNotificationTap(Map<String, dynamic> notif) async {
+    // تحديد كمقروءة
+    if (notif['is_read'] != true) {
+      await NotificationService.markAsRead(notif['id']);
+      setState(() => notif['is_read'] = true);
+    }
+
+    if (!mounted) return;
+
+    final type = notif['type'];
+    final actor = notif['actor'];
+
+    if (type == 'follow') {
+      // فتح بروفايل المتابِع
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => UserProfileScreen(
+            userId: actor['id'],
+            initialUser: actor,
+          ),
+        ),
+      );
+    } else if (type == 'like' || type == 'comment') {
+      // فتح النص
+      final textId = notif['text_id'];
+      if (textId != null) {
+        // نمرر بيانات وهمية للنص (سيتم تحميل التفاصيل)
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => TextDetailScreen(text: {'id': textId, 'author': actor}),
+          ),
+        );
+      }
+    }
+  }
+
+  String _getMessage(Map<String, dynamic> notif) {
+    final actor = notif['actor'];
+    final name = actor['full_name'] ?? actor['username'] ?? 'مستخدم';
+    final type = notif['type'];
+
+    switch (type) {
+      case 'like':
+        return '$name أعجب بنصك';
+      case 'comment':
+        return '$name علّق على نصك';
+      case 'follow':
+        return '$name بدأ بمتابعتك';
+      default:
+        return 'إشعار جديد';
+    }
+  }
+
+  IconData _getIcon(String type) {
+    switch (type) {
+      case 'like':
+        return Icons.favorite;
+      case 'comment':
+        return Icons.chat_bubble;
+      case 'follow':
+        return Icons.person_add;
+      default:
+        return Icons.notifications;
+    }
+  }
+
+  Color _getIconColor(String type) {
+    switch (type) {
+      case 'like':
+        return AppColors.error;
+      case 'comment':
+        return AppColors.copper;
+      case 'follow':
+        return AppColors.darkBrown;
+      default:
+        return AppColors.copper;
+    }
+  }
+
+  String _formatDate(String? dateStr) {
+    if (dateStr == null) return '';
+    try {
+      final date = DateTime.parse(dateStr);
+      final now = DateTime.now();
+      final diff = now.difference(date);
+      if (diff.inMinutes < 1) return 'الآن';
+      if (diff.inMinutes < 60) return 'منذ ${diff.inMinutes} د';
+      if (diff.inHours < 24) return 'منذ ${diff.inHours} س';
+      if (diff.inDays < 7) return 'منذ ${diff.inDays} يوم';
+      return '${date.day}/${date.month}/${date.year}';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.paperWhite,
+      appBar: AppBar(
+        backgroundColor: AppColors.paperWhite,
+        elevation: 0,
+        iconTheme: const IconThemeData(color: AppColors.darkBrown),
+        title: Text(
+          'الإشعارات',
+          style: GoogleFonts.amiri(
+            fontSize: 22,
+            fontWeight: FontWeight.w900,
+            color: AppColors.darkBrown,
+          ),
+        ),
+        centerTitle: true,
+        actions: [
+          if (_notifications.any((n) => n['is_read'] != true))
+            TextButton(
+              onPressed: _markAllAsRead,
+              child: Text(
+                'قراءة الكل',
+                style: GoogleFonts.cairo(
+                  fontSize: 12,
+                  color: AppColors.copper,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+        ],
+      ),
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator(color: AppColors.copper))
+          : _notifications.isEmpty
+              ? Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.notifications_none, size: 80, color: AppColors.copper.withValues(alpha: 0.5)),
+                      const SizedBox(height: 16),
+                      Text(
+                        'لا توجد إشعارات',
+                        style: GoogleFonts.cairo(
+                          fontSize: 16,
+                          color: AppColors.mediumBrown,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'ستظهر هنا الإشعارات الجديدة',
+                        style: GoogleFonts.cairo(fontSize: 13, color: AppColors.copper),
+                      ),
+                    ],
+                  ),
+                )
+              : RefreshIndicator(
+                  onRefresh: _loadNotifications,
+                  color: AppColors.copper,
+                  child: ListView.builder(
+                    padding: const EdgeInsets.all(12),
+                    itemCount: _notifications.length,
+                    itemBuilder: (context, index) => _buildNotificationCard(_notifications[index]),
+                  ),
+                ),
+    );
+  }
+
+  Widget _buildNotificationCard(Map<String, dynamic> notif) {
+    final actor = notif['actor'];
+    final avatarUrl = actor['avatar_url'];
+    final isVerified = actor['is_verified'] == true;
+    final isRead = notif['is_read'] == true;
+    final type = notif['type'];
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Material(
+        color: isRead ? AppColors.cream : AppColors.lightBeige,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          onTap: () => _onNotificationTap(notif),
+          borderRadius: BorderRadius.circular(16),
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              children: [
+                Stack(
+                  children: [
+                    CircleAvatar(
+                      radius: 24,
+                      backgroundColor: AppColors.darkBeige,
+                      backgroundImage: avatarUrl != null ? NetworkImage(avatarUrl) : null,
+                      child: avatarUrl == null
+                          ? const Icon(Icons.person, color: AppColors.copper)
+                          : null,
+                    ),
+                    Positioned(
+                      bottom: -2,
+                      right: -2,
+                      child: Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: AppColors.paperWhite,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          _getIcon(type),
+                          size: 12,
+                          color: _getIconColor(type),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          if (isVerified) ...[
+                            const Icon(Icons.verified, color: AppColors.copper, size: 14),
+                            const SizedBox(width: 4),
+                          ],
+                          Expanded(
+                            child: Text(
+                              _getMessage(notif),
+                              style: GoogleFonts.cairo(
+                                fontSize: 13,
+                                color: AppColors.darkBrown,
+                                fontWeight: isRead ? FontWeight.normal : FontWeight.bold,
+                              ),
+                              textAlign: TextAlign.right,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        _formatDate(notif['created_at']),
+                        style: GoogleFonts.cairo(
+                          fontSize: 11,
+                          color: AppColors.copper,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (!isRead)
+                  Container(
+                    margin: const EdgeInsets.only(left: 4),
+                    width: 8,
+                    height: 8,
+                    decoration: const BoxDecoration(
+                      color: AppColors.copper,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
