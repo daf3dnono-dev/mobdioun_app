@@ -4,9 +4,17 @@ import 'package:google_fonts/google_fonts.dart';
 import 'utils/app_colors.dart';
 import 'services/auth_service.dart';
 import 'screens/login_screen.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'screens/main_navigation.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  try {
+    await Firebase.initializeApp();
+    // تهيئة الإشعارات بعد تسجيل الدخول
+  } catch (e) {
+    // تجاهل لو فشل (للتطوير)
+  }
   runApp(const MobdiounApp());
 }
 

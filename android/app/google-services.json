@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "749889071408",
+    "project_id": "mobdioun-app-34a5b",
+    "storage_bucket": "mobdioun-app-34a5b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:749889071408:android:60f3846d1e76a274cb00f5",
+        "android_client_info": {
+          "package_name": "com.mobdioun.mobdioun"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCz3lIetAvaSHXymu4P1H_jK76nFza_hek"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

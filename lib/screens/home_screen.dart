@@ -4,6 +4,7 @@ import '../utils/app_colors.dart';
 import '../services/text_service.dart';
 import '../services/interactions_service.dart';
 import '../services/notification_service.dart';
+import '../services/push_service.dart';
 import 'main_navigation.dart';
 import 'text_detail_screen.dart';
 import 'notifications_screen.dart';
@@ -30,6 +31,12 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     _loadTexts();
     _loadUnreadCount();
+    _initPushNotifications();
+  }
+
+  Future<void> _initPushNotifications() async {
+    await Future.delayed(const Duration(seconds: 2));
+    await PushService.initialize();
   }
 
   Future<void> _loadUnreadCount() async {
