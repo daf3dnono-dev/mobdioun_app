@@ -68,13 +68,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           _isFollowing = result['is_following'];
           _followersCount = result['followers_count'];
         });
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(result['message'] ?? 'خطأ', style: GoogleFonts.cairo()),
-            backgroundColor: AppColors.error,
-          ),
-        );
       }
     }
   }
@@ -91,22 +84,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             children: [
               const Icon(Icons.chat_bubble_outline, size: 60, color: AppColors.copper),
               const SizedBox(height: 16),
-              Text(
-                'قريباً',
-                style: GoogleFonts.amiri(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w900,
-                  color: AppColors.darkBrown,
-                ),
-              ),
+              Text('قريباً', style: GoogleFonts.amiri(fontSize: 24, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
               const SizedBox(height: 8),
               Text(
-                'نظام المراسلة قيد التطوير\nسيتاح لك قريباً التواصل المباشر مع الكتّاب',
-                style: GoogleFonts.cairo(
-                  fontSize: 13,
-                  color: AppColors.mediumBrown,
-                  height: 1.6,
-                ),
+                'نظام المراسلة قيد التطوير',
+                style: GoogleFonts.cairo(fontSize: 13, color: AppColors.mediumBrown),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 20),
@@ -176,292 +158,203 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.paperWhite,
+      body: _isLoading && _user == null
+          ? const Center(child: CircularProgressIndicator(color: AppColors.copper))
+          : SingleChildScrollView(
+              padding: const EdgeInsets.only(bottom: 24),
+              child: Column(
+                children: [
+                  _buildHeader(),
+                  _buildProfileInfo(),
+                ],
+              ),
+            ),
+    );
+  }
+
+  Widget _buildHeader() {
+    final coverUrl = _user?['cover_url'];
+    return Stack(
+      children: [
+        Container(
+          height: 160,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topRight,
+              end: Alignment.bottomLeft,
+              colors: [AppColors.darkBrown, AppColors.mediumBrown],
+            ),
+            image: coverUrl != null
+                ? DecorationImage(image: NetworkImage(coverUrl), fit: BoxFit.cover)
+                : null,
+          ),
+        ),
+        Positioned(
+          top: 16,
+          right: 16,
+          child: SafeArea(
+            child: Material(
+              color: AppColors.lightBeige.withValues(alpha: 0.2),
+              shape: const CircleBorder(),
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: () => Navigator.pop(context),
+                child: const SizedBox(
+                  width: 40,
+                  height: 40,
+                  child: Icon(Icons.arrow_forward, color: AppColors.paperWhite),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildProfileInfo() {
     final fullName = _user?['full_name'] ?? _user?['username'] ?? 'مستخدم';
     final username = _user?['username'] ?? '';
     final bio = _user?['bio'];
     final specialty = _user?['specialty'];
     final avatarUrl = _user?['avatar_url'];
-    final coverUrl = _user?['cover_url'];
     final isVerified = _user?['is_verified'] == true;
 
-    return Scaffold(
-      backgroundColor: AppColors.paperWhite,
-      body: _isLoading && _user == null
-          ? const Center(child: CircularProgressIndicator(color: AppColors.copper))
-          : CustomScrollView(
-              slivers: [
-                SliverAppBar(
-                  expandedHeight: coverUrl != null ? 120 : 0,
-                  pinned: true,
-                  backgroundColor: Colors.transparent,
-                  surfaceTintColor: Colors.transparent,
-                  scrolledUnderElevation: 0,
-                  iconTheme: const IconThemeData(color: AppColors.lightBeige),
-                  stretch: true,
-                  flexibleSpace: FlexibleSpaceBar(
-                    collapseMode: CollapseMode.parallax,
-                    stretchModes: const [StretchMode.zoomBackground],
-                    background: coverUrl != null
-                        ? Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              Image.network(
-                                coverUrl,
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => Container(
-                                  decoration: const BoxDecoration(
-                                    gradient: LinearGradient(
-                                      colors: [AppColors.darkBrown, AppColors.mediumBrown],
-                                    ),
-                                  ),
-                                ),
-                                loadingBuilder: (context, child, loadingProgress) {
-                                  if (loadingProgress == null) return child;
-                                  return Container(
-                                    decoration: const BoxDecoration(
-                                      gradient: LinearGradient(
-                                        colors: [AppColors.darkBrown, AppColors.mediumBrown],
-                                      ),
-                                    ),
-                                  );
-                                },
-                              ),
-                              // طبقة سوداء خفيفة لتحسين قراءة الأيقونات
-                              Container(
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    begin: Alignment.topCenter,
-                                    end: Alignment.bottomCenter,
-                                    colors: [
-                                      Colors.black.withValues(alpha: 0.3),
-                                      Colors.transparent,
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ],
-                          )
-                        : Container(
-                            decoration: const BoxDecoration(
-                              gradient: LinearGradient(
-                                colors: [AppColors.darkBrown, AppColors.mediumBrown],
-                              ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: 56),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                if (!_isOwnProfile)
+                  Row(
+                    children: [
+                      Material(
+                        color: AppColors.cream,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                        elevation: 2,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(20),
+                          onTap: _openMessages,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                            decoration: BoxDecoration(
+                              border: Border.all(color: AppColors.darkBrown),
+                              borderRadius: BorderRadius.circular(20),
                             ),
+                            child: const Icon(Icons.chat_bubble_outline, color: AppColors.darkBrown, size: 20),
                           ),
-                  ),
-                ),
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Transform.translate(
-                          offset: const Offset(0, -56),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              // الأزرار (متابعة + مراسلة)
-                              if (!_isOwnProfile)
-                                Row(
-                                  children: [
-                                    // زر المراسلة
-                                    Material(
-                                      color: AppColors.cream,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(20),
-                                      ),
-                                      elevation: 2,
-                                      child: InkWell(
-                                        borderRadius: BorderRadius.circular(20),
-                                        onTap: _openMessages,
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                                          decoration: BoxDecoration(
-                                            border: Border.all(color: AppColors.darkBrown),
-                                            borderRadius: BorderRadius.circular(20),
-                                          ),
-                                          child: const Icon(
-                                            Icons.chat_bubble_outline,
-                                            color: AppColors.darkBrown,
-                                            size: 20,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    // زر المتابعة
-                                    ElevatedButton(
-                                      onPressed: _isFollowLoading ? null : _toggleFollow,
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: _isFollowing
-                                            ? AppColors.cream
-                                            : AppColors.darkBrown,
-                                        foregroundColor: _isFollowing
-                                            ? AppColors.darkBrown
-                                            : AppColors.lightBeige,
-                                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(20),
-                                          side: BorderSide(
-                                            color: _isFollowing
-                                                ? AppColors.darkBrown
-                                                : Colors.transparent,
-                                          ),
-                                        ),
-                                        elevation: _isFollowing ? 0 : 4,
-                                      ),
-                                      child: _isFollowLoading
-                                          ? const SizedBox(
-                                              width: 16,
-                                              height: 16,
-                                              child: CircularProgressIndicator(
-                                                strokeWidth: 2,
-                                                color: AppColors.darkBrown,
-                                              ),
-                                            )
-                                          : Text(
-                                              _isFollowing ? 'متابَع' : 'متابعة',
-                                              style: GoogleFonts.cairo(
-                                                fontSize: 13,
-                                                fontWeight: FontWeight.w900,
-                                              ),
-                                            ),
-                                    ),
-                                  ],
-                                ),
-                              // الصورة الشخصية
-                              Container(
-                                width: 96,
-                                height: 96,
-                                decoration: BoxDecoration(
-                                  color: AppColors.cream,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(color: AppColors.paperWhite, width: 4),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: AppColors.darkBrown.withValues(alpha: 0.3),
-                                      blurRadius: 20,
-                                      offset: const Offset(0, 8),
-                                    ),
-                                  ],
-                                ),
-                                child: ClipOval(
-                                  child: avatarUrl != null
-                                      ? Image.network(avatarUrl, fit: BoxFit.cover)
-                                      : const Icon(Icons.person, size: 50, color: AppColors.copper),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Transform.translate(
-                          offset: const Offset(0, -30),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  if (isVerified) ...[
-                                    const Icon(Icons.verified, color: AppColors.copper, size: 18),
-                                    const SizedBox(width: 4),
-                                  ],
-                                  Text(
-                                    fullName,
-                                    style: GoogleFonts.amiri(
-                                      fontSize: 22,
-                                      fontWeight: FontWeight.w900,
-                                      color: AppColors.darkBrown,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                specialty ?? '@$username',
-                                style: GoogleFonts.cairo(fontSize: 13, color: AppColors.copper),
-                              ),
-                              if (bio != null) ...[
-                                const SizedBox(height: 8),
-                                Text(
-                                  bio,
-                                  style: GoogleFonts.cairo(
-                                    fontSize: 13,
-                                    color: AppColors.mediumBrown,
-                                    height: 1.6,
-                                  ),
-                                  textDirection: TextDirection.rtl,
-                                  textAlign: TextAlign.right,
-                                ),
-                              ],
-                              const SizedBox(height: 16),
-                              Row(
-                                children: [
-                                  _buildStat('$_followersCount', 'متابع'),
-                                  const SizedBox(width: 8),
-                                  _buildStat('$_followingCount', 'يتابع'),
-                                  const SizedBox(width: 8),
-                                  _buildStat('${_texts.length}', 'نصّاً'),
-                                  const SizedBox(width: 8),
-                                  _buildStat('$_totalReads', 'قراءة'),
-                                ],
-                              ),
-                              const SizedBox(height: 24),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: [
-                                  Text(
-                                    'النصوص',
-                                    style: GoogleFonts.amiri(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w900,
-                                      color: AppColors.darkBrown,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 12),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                if (_isLoading)
-                  const SliverFillRemaining(
-                    child: Center(child: CircularProgressIndicator(color: AppColors.copper)),
-                  )
-                else if (_texts.isEmpty)
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.all(40),
-                      child: Center(
-                        child: Column(
-                          children: [
-                            Icon(Icons.article_outlined, size: 60, color: AppColors.copper.withValues(alpha: 0.5)),
-                            const SizedBox(height: 12),
-                            Text(
-                              'لم ينشر نصوصاً بعد',
-                              style: GoogleFonts.cairo(fontSize: 14, color: AppColors.mediumBrown),
-                            ),
-                          ],
                         ),
                       ),
-                    ),
-                  )
-                else
-                  SliverList(
-                    delegate: SliverChildBuilderDelegate(
-                      (context, index) => _buildTextCard(_texts[index]),
-                      childCount: _texts.length,
-                    ),
+                      const SizedBox(width: 8),
+                      ElevatedButton(
+                        onPressed: _isFollowLoading ? null : _toggleFollow,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: _isFollowing ? AppColors.cream : AppColors.darkBrown,
+                          foregroundColor: _isFollowing ? AppColors.darkBrown : AppColors.lightBeige,
+                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20),
+                            side: BorderSide(color: _isFollowing ? AppColors.darkBrown : Colors.transparent),
+                          ),
+                          elevation: _isFollowing ? 0 : 4,
+                        ),
+                        child: _isFollowLoading
+                            ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.darkBrown))
+                            : Text(_isFollowing ? 'متابَع' : 'متابعة', style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.w900)),
+                      ),
+                    ],
                   ),
-                const SliverToBoxAdapter(child: SizedBox(height: 24)),
+                Container(
+                  width: 96,
+                  height: 96,
+                  decoration: BoxDecoration(
+                    color: AppColors.cream,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.paperWhite, width: 4),
+                    boxShadow: [
+                      const BoxShadow(color: AppColors.copper, offset: Offset(0, 0), blurRadius: 0, spreadRadius: 2),
+                      BoxShadow(color: AppColors.darkBrown.withValues(alpha: 0.3), blurRadius: 20, offset: const Offset(0, 8)),
+                    ],
+                  ),
+                  child: ClipOval(
+                    child: avatarUrl != null
+                        ? Image.network(avatarUrl, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const Icon(Icons.person, size: 50, color: AppColors.copper))
+                        : const Icon(Icons.person, size: 50, color: AppColors.copper),
+                  ),
+                ),
               ],
             ),
+          ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (isVerified) ...[
+                const Icon(Icons.verified, color: AppColors.copper, size: 18),
+                const SizedBox(width: 4),
+              ],
+              Text(fullName, style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(specialty ?? '@$username', style: GoogleFonts.cairo(fontSize: 13, color: AppColors.copper)),
+          if (bio != null) ...[
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              child: Text(
+                bio,
+                style: GoogleFonts.cairo(fontSize: 13, color: AppColors.mediumBrown, height: 1.6),
+                textDirection: TextDirection.rtl,
+                textAlign: TextAlign.right,
+              ),
+            ),
+          ],
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              _buildStat('$_followersCount', 'متابع'),
+              const SizedBox(width: 8),
+              _buildStat('$_followingCount', 'يتابع'),
+              const SizedBox(width: 8),
+              _buildStat('${_texts.length}', 'نصّاً'),
+              const SizedBox(width: 8),
+              _buildStat('$_totalReads', 'قراءة'),
+            ],
+          ),
+          const SizedBox(height: 24),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              Text('النصوص', style: GoogleFonts.amiri(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (_isLoading)
+            const Center(child: Padding(padding: EdgeInsets.all(40), child: CircularProgressIndicator(color: AppColors.copper)))
+          else if (_texts.isEmpty)
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.all(40),
+                child: Column(
+                  children: [
+                    Icon(Icons.article_outlined, size: 60, color: AppColors.copper.withValues(alpha: 0.5)),
+                    const SizedBox(height: 12),
+                    Text('لم ينشر نصوصاً بعد', style: GoogleFonts.cairo(fontSize: 14, color: AppColors.mediumBrown)),
+                  ],
+                ),
+              ),
+            )
+          else
+            ..._texts.map((text) => _buildTextCard(text)),
+        ],
+      ),
     );
   }
 
@@ -493,12 +386,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     final commentsCount = text['comments_count'] ?? 0;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+      padding: const EdgeInsets.only(bottom: 12),
       child: GestureDetector(
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => TextDetailScreen(text: text)),
-        ),
+        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => TextDetailScreen(text: text))),
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
@@ -522,12 +412,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               ),
               const SizedBox(height: 8),
               if (title != null && title.toString().isNotEmpty) ...[
-                Text(
-                  title,
-                  style: GoogleFonts.amiri(fontSize: 16, fontWeight: FontWeight.w900, color: AppColors.darkBrown),
-                  textDirection: TextDirection.rtl,
-                  textAlign: TextAlign.right,
-                ),
+                Text(title, style: GoogleFonts.amiri(fontSize: 16, fontWeight: FontWeight.w900, color: AppColors.darkBrown), textDirection: TextDirection.rtl, textAlign: TextAlign.right),
                 const SizedBox(height: 6),
               ],
               SizedBox(
@@ -535,27 +420,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: Text(
-                        content,
-                        style: GoogleFonts.cairo(fontSize: 13, color: AppColors.darkBrown, height: 1.6),
-                        textDirection: TextDirection.rtl,
-                        textAlign: TextAlign.right,
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
+                    Text(content, style: GoogleFonts.cairo(fontSize: 13, color: AppColors.darkBrown, height: 1.6), textDirection: TextDirection.rtl, textAlign: TextAlign.right, maxLines: 3, overflow: TextOverflow.ellipsis),
                     if (content.length > 150) ...[
                       const SizedBox(height: 6),
-                      Text(
-                        'عرض المزيد...',
-                        style: GoogleFonts.cairo(
-                          fontSize: 12,
-                          color: AppColors.copper,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+                      Text('عرض المزيد...', style: GoogleFonts.cairo(fontSize: 12, color: AppColors.copper, fontWeight: FontWeight.bold)),
                     ],
                   ],
                 ),
