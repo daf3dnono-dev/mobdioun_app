@@ -167,7 +167,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           children: [
             Container(width: 40, height: 4, decoration: BoxDecoration(color: AppColors.darkBeige, borderRadius: BorderRadius.circular(2))),
             const SizedBox(height: 20),
-            if (_user?['role'] == 'ADMIN')
+            if ((_user?['role']?.toString().toLowerCase()) == 'admin')
               _menuOption(Icons.shield_outlined, 'لوحة الإدارة', () {
                 Navigator.pop(context);
                 Navigator.push(
@@ -535,7 +535,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             children: [
                               const Icon(Icons.favorite_border, size: 18, color: AppColors.copper),
                               const SizedBox(width: 4),
-                              Text('\$likesCount', style: GoogleFonts.cairo(fontSize: 12, color: AppColors.mediumBrown, fontWeight: FontWeight.bold)),
+                              Text('$likesCount', style: GoogleFonts.cairo(fontSize: 12, color: AppColors.mediumBrown, fontWeight: FontWeight.bold)),
                             ],
                           ),
                         ),

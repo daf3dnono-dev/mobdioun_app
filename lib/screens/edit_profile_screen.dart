@@ -20,13 +20,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   final _fullNameController = TextEditingController();
   final _bioController = TextEditingController();
   final _specialtyController = TextEditingController();
-  
+
   String? _avatarUrl;
-  String? _coverUrl;
   bool _isLoading = false;
   bool _isSaving = false;
   bool _isUploadingAvatar = false;
-  bool _isUploadingCover = false;
 
   final ImagePicker _picker = ImagePicker();
 
@@ -52,48 +50,33 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       _bioController.text = user['bio'] ?? '';
       _specialtyController.text = user['specialty'] ?? '';
       _avatarUrl = user['avatar_url'];
-      _coverUrl = user['cover_url'];
     }
     if (mounted) setState(() => _isLoading = false);
   }
 
-  Future<void> _pickAndUploadImage(bool isAvatar) async {
+  Future<void> _pickAndUploadAvatar() async {
     try {
       final XFile? pickedFile = await _picker.pickImage(
         source: ImageSource.gallery,
-        maxWidth: isAvatar ? 800 : 1920,
-        maxHeight: isAvatar ? 800 : 1080,
+        maxWidth: 800,
+        maxHeight: 800,
         imageQuality: 85,
       );
 
       if (pickedFile == null) return;
 
-      setState(() {
-        if (isAvatar) {
-          _isUploadingAvatar = true;
-        } else {
-          _isUploadingCover = true;
-        }
-      });
+      setState(() => _isUploadingAvatar = true);
 
       final file = File(pickedFile.path);
-      final result = isAvatar
-          ? await ProfileService.uploadAvatar(file)
-          : await ProfileService.uploadCover(file);
+      final result = await ProfileService.uploadAvatar(file);
 
       if (mounted) {
         if (result['success']) {
-          setState(() {
-            if (isAvatar) {
-              _avatarUrl = result['avatar_url'];
-            } else {
-              _coverUrl = result['cover_url'];
-            }
-          });
+          setState(() => _avatarUrl = result['avatar_url']);
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                isAvatar ? 'تم تحديث الصورة الشخصية' : 'تم تحديث صورة الغلاف',
+                'تم تحديث الصورة الشخصية',
                 style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
               ),
               backgroundColor: AppColors.darkBrown,
@@ -121,12 +104,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         );
       }
     } finally {
-      if (mounted) {
-        setState(() {
-          _isUploadingAvatar = false;
-          _isUploadingCover = false;
-        });
-      }
+      if (mounted) setState(() => _isUploadingAvatar = false);
     }
   }
 
@@ -136,17 +114,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     try {
       final prefs = await SharedPreferences.getInstance();
       final token = prefs.getString('access_token');
-      if (token == null) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('يجب تسجيل الدخول', style: GoogleFonts.cairo()),
-              backgroundColor: AppColors.error,
-            ),
-          );
-        }
-        return;
-      }
+      if (token == null) return;
 
       final body = <String, dynamic>{};
       if (_fullNameController.text.trim().isNotEmpty) {
@@ -182,13 +150,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           );
           Navigator.pop(context, true);
         } else {
-          final data = jsonDecode(utf8.decode(response.bodyBytes));
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(
-                data['detail']?.toString() ?? 'حدث خطأ',
-                style: GoogleFonts.cairo(),
-              ),
+              content: Text('حدث خطأ', style: GoogleFonts.cairo()),
               backgroundColor: AppColors.error,
             ),
           );
@@ -248,71 +212,22 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       body: _isLoading
           ? const Center(child: CircularProgressIndicator(color: AppColors.copper))
           : SingleChildScrollView(
+              padding: const EdgeInsets.all(20),
               child: Column(
                 children: [
-                  // صورة الغلاف
-                  Stack(
-                    children: [
-                      Container(
-                        height: 160,
-                        width: double.infinity,
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [AppColors.darkBrown, AppColors.mediumBrown],
-                          ),
-                          image: _coverUrl != null
-                              ? DecorationImage(
-                                  image: NetworkImage(_coverUrl!),
-                                  fit: BoxFit.cover,
-                                )
-                              : null,
-                        ),
-                      ),
-                      Positioned(
-                        bottom: 16,
-                        left: 16,
-                        child: Material(
-                          color: AppColors.darkBrown.withValues(alpha: 0.8),
-                          shape: const CircleBorder(),
-                          child: InkWell(
-                            customBorder: const CircleBorder(),
-                            onTap: _isUploadingCover ? null : () => _pickAndUploadImage(false),
-                            child: SizedBox(
-                              width: 44,
-                              height: 44,
-                              child: _isUploadingCover
-                                  ? const Padding(
-                                      padding: EdgeInsets.all(12),
-                                      child: CircularProgressIndicator(
-                                        color: AppColors.lightBeige,
-                                        strokeWidth: 2,
-                                      ),
-                                    )
-                                  : const Icon(
-                                      Icons.camera_alt,
-                                      color: AppColors.lightBeige,
-                                      size: 22,
-                                    ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-
                   // الصورة الشخصية
-                  Transform.translate(
-                    offset: const Offset(0, -50),
+                  const SizedBox(height: 16),
+                  Center(
                     child: Stack(
                       alignment: Alignment.center,
                       children: [
                         Container(
-                          width: 100,
-                          height: 100,
+                          width: 120,
+                          height: 120,
                           decoration: BoxDecoration(
                             color: AppColors.cream,
                             shape: BoxShape.circle,
-                            border: Border.all(color: AppColors.paperWhite, width: 4),
+                            border: Border.all(color: AppColors.darkBeige, width: 4),
                             boxShadow: [
                               BoxShadow(
                                 color: AppColors.darkBrown.withValues(alpha: 0.3),
@@ -328,11 +243,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                     fit: BoxFit.cover,
                                     errorBuilder: (_, __, ___) => const Icon(
                                       Icons.person,
-                                      size: 50,
+                                      size: 60,
                                       color: AppColors.copper,
                                     ),
                                   )
-                                : const Icon(Icons.person, size: 50, color: AppColors.copper),
+                                : const Icon(Icons.person, size: 60, color: AppColors.copper),
                           ),
                         ),
                         Positioned(
@@ -341,15 +256,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           child: Material(
                             color: AppColors.darkBrown,
                             shape: const CircleBorder(),
+                            elevation: 4,
                             child: InkWell(
                               customBorder: const CircleBorder(),
-                              onTap: _isUploadingAvatar ? null : () => _pickAndUploadImage(true),
+                              onTap: _isUploadingAvatar ? null : _pickAndUploadAvatar,
                               child: SizedBox(
-                                width: 36,
-                                height: 36,
+                                width: 40,
+                                height: 40,
                                 child: _isUploadingAvatar
                                     ? const Padding(
-                                        padding: EdgeInsets.all(8),
+                                        padding: EdgeInsets.all(10),
                                         child: CircularProgressIndicator(
                                           color: AppColors.lightBeige,
                                           strokeWidth: 2,
@@ -358,7 +274,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                     : const Icon(
                                         Icons.camera_alt,
                                         color: AppColors.lightBeige,
-                                        size: 18,
+                                        size: 20,
                                       ),
                               ),
                             ),
@@ -367,58 +283,52 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       ],
                     ),
                   ),
+                  const SizedBox(height: 32),
 
                   // الحقول
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-                    child: Column(
-                      children: [
-                        TextField(
-                          controller: _fullNameController,
-                          textDirection: TextDirection.rtl,
-                          style: GoogleFonts.cairo(color: AppColors.darkBrown),
-                          decoration: _decoration('الاسم الكامل', Icons.person_outline),
-                        ),
-                        const SizedBox(height: 16),
-                        TextField(
-                          controller: _bioController,
-                          textDirection: TextDirection.rtl,
-                          maxLines: 4,
-                          maxLength: 200,
-                          style: GoogleFonts.cairo(color: AppColors.darkBrown),
-                          decoration: _decoration('السيرة الذاتية', Icons.info_outline),
-                        ),
-                        const SizedBox(height: 16),
-                        TextField(
-                          controller: _specialtyController,
-                          textDirection: TextDirection.rtl,
-                          style: GoogleFonts.cairo(color: AppColors.darkBrown),
-                          decoration: _decoration('التخصص (مثل: شاعر، روائي)', Icons.work_outline),
-                        ),
-                        const SizedBox(height: 24),
-                        SizedBox(
-                          width: double.infinity,
-                          height: 56,
-                          child: ElevatedButton(
-                            onPressed: _isSaving ? null : _save,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.darkBrown,
-                              foregroundColor: AppColors.lightBeige,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-                              elevation: 4,
+                  TextField(
+                    controller: _fullNameController,
+                    textDirection: TextDirection.rtl,
+                    style: GoogleFonts.cairo(color: AppColors.darkBrown),
+                    decoration: _decoration('الاسم الكامل', Icons.person_outline),
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: _bioController,
+                    textDirection: TextDirection.rtl,
+                    maxLines: 4,
+                    maxLength: 200,
+                    style: GoogleFonts.cairo(color: AppColors.darkBrown),
+                    decoration: _decoration('السيرة الذاتية', Icons.info_outline),
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: _specialtyController,
+                    textDirection: TextDirection.rtl,
+                    style: GoogleFonts.cairo(color: AppColors.darkBrown),
+                    decoration: _decoration('التخصص (مثل: شاعر، روائي)', Icons.work_outline),
+                  ),
+                  const SizedBox(height: 24),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 56,
+                    child: ElevatedButton(
+                      onPressed: _isSaving ? null : _save,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.darkBrown,
+                        foregroundColor: AppColors.lightBeige,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+                        elevation: 4,
+                      ),
+                      child: _isSaving
+                          ? const CircularProgressIndicator(color: AppColors.lightBeige)
+                          : Text(
+                              'حفظ التعديلات',
+                              style: GoogleFonts.cairo(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
-                            child: _isSaving
-                                ? const CircularProgressIndicator(color: AppColors.lightBeige)
-                                : Text(
-                                    'حفظ التعديلات',
-                                    style: GoogleFonts.cairo(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                          ),
-                        ),
-                      ],
                     ),
                   ),
                 ],

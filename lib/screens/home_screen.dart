@@ -193,7 +193,7 @@ class _HomeScreenState extends State<HomeScreen> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text('مبدعون ✨', style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
+                  Text('مبدعون', style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
                   Text('حيثُ تولدُ النصوص', style: GoogleFonts.cairo(fontSize: 10, color: AppColors.copper)),
                 ],
               ),
