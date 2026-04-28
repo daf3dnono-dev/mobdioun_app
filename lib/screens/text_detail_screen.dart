@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
 import '../services/interactions_service.dart';
+import '../services/bookmark_service.dart';
 import '../services/text_service.dart';
 import 'user_profile_screen.dart';
 
@@ -17,6 +18,7 @@ class TextDetailScreen extends StatefulWidget {
 class _TextDetailScreenState extends State<TextDetailScreen> {
   final _commentController = TextEditingController();
   bool _isLiked = false;
+  bool _isBookmarked = false;
   int _likesCount = 0;
   int _commentsCount = 0;
   int _viewsCount = 0;
@@ -32,6 +34,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
     _viewsCount = widget.text['views_count'] ?? 0;
     _loadFullText();
     _loadLikeStatus();
+    _loadBookmarkStatus();
     _loadComments();
   }
 
@@ -68,6 +71,42 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
         _comments = result['success'] ? result['comments'] : [];
         _isLoadingComments = false;
       });
+    }
+  }
+
+  Future<void> _loadBookmarkStatus() async {
+    final isBookmarked = await BookmarkService.getBookmarkStatus(widget.text['id']);
+    if (mounted) setState(() => _isBookmarked = isBookmarked);
+  }
+
+  Future<void> _toggleBookmark() async {
+    // Optimistic UI
+    setState(() => _isBookmarked = !_isBookmarked);
+
+    final result = await BookmarkService.toggleBookmark(widget.text['id']);
+    if (!result['success'] && mounted) {
+      // عكس التحديث لو فشل
+      setState(() => _isBookmarked = !_isBookmarked);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(result['message'] ?? 'خطأ', style: GoogleFonts.cairo()),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    } else if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            _isBookmarked ? 'تم الحفظ في المحفوظات 🔖' : 'تم الإزالة من المحفوظات',
+            style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+          ),
+          backgroundColor: AppColors.darkBrown,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          margin: const EdgeInsets.all(16),
+          duration: const Duration(seconds: 2),
+        ),
+      );
     }
   }
 
@@ -321,6 +360,17 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
                           label: '$_commentsCount',
                           color: AppColors.copper,
                           onTap: () {},
+                        ),
+                        Container(
+                          width: 1,
+                          height: 30,
+                          color: AppColors.copper.withValues(alpha: 0.2),
+                        ),
+                        _buildActionButton(
+                          icon: _isBookmarked ? Icons.bookmark : Icons.bookmark_border,
+                          label: _isBookmarked ? 'محفوظ' : 'حفظ',
+                          color: _isBookmarked ? AppColors.darkBrown : AppColors.copper,
+                          onTap: _toggleBookmark,
                         ),
                       ],
                     ),

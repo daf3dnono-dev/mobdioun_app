@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
 import '../services/auth_service.dart';
+import '../services/bookmark_service.dart';
 import '../services/text_service.dart';
 import '../services/interactions_service.dart';
 import 'login_screen.dart';
@@ -22,6 +23,8 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   Map<String, dynamic>? _user;
   List<dynamic> _myTexts = [];
+  List<dynamic> _bookmarks = [];
+  bool _isLoadingBookmarks = false;
   bool _isLoadingTexts = true;
   int _selectedTab = 0;
 
@@ -55,6 +58,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
       }
     } catch (e) {
       // تجاهل - عندنا البيانات المحلية
+    }
+  }
+
+  Future<void> _loadBookmarks() async {
+    if (_bookmarks.isNotEmpty) return;
+    setState(() => _isLoadingBookmarks = true);
+    final bookmarks = await BookmarkService.getMyBookmarks();
+    if (mounted) {
+      setState(() {
+        _bookmarks = bookmarks;
+        _isLoadingBookmarks = false;
+      });
     }
   }
 
@@ -407,7 +422,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _buildTab(String label, int index, {String? count}) {
     final isActive = _selectedTab == index;
     return GestureDetector(
-      onTap: () => setState(() => _selectedTab = index),
+      onTap: () {
+        setState(() => _selectedTab = index);
+        if (index == 1) _loadBookmarks();
+      },
       child: Container(
         padding: const EdgeInsets.only(bottom: 8),
         decoration: BoxDecoration(border: Border(bottom: BorderSide(color: isActive ? AppColors.darkBrown : Colors.transparent, width: 2))),
@@ -440,7 +458,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
       }
       return Column(children: _myTexts.map((text) => _buildTextCard(text)).toList());
     } else if (_selectedTab == 1) {
-      return _emptyTab(Icons.bookmark_border, 'لا توجد نصوص محفوظة', 'احفظ النصوص التي تعجبك');
+      if (_isLoadingBookmarks) {
+        return const Center(child: Padding(padding: EdgeInsets.all(40), child: CircularProgressIndicator(color: AppColors.copper)));
+      }
+      if (_bookmarks.isEmpty) {
+        return _emptyTab(Icons.bookmark_border, 'لا توجد نصوص محفوظة', 'احفظ النصوص التي تعجبك');
+      }
+      return Column(children: _bookmarks.map((text) => _buildTextCard(text)).toList());
     } else {
       return _emptyTab(Icons.drafts_outlined, 'لا توجد مسودات', 'احفظ كتاباتك كمسودات');
     }
