@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
 import '../widgets/hashtag_text.dart';
+import '../widgets/text_options_sheet.dart';
 import '../services/interactions_service.dart';
 import '../services/bookmark_service.dart';
 import '../services/text_service.dart';
@@ -211,6 +212,21 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
           ),
         ),
         centerTitle: true,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.more_horiz, color: AppColors.darkBrown),
+            onPressed: () {
+              final author = widget.text['author'] ?? {};
+              final fullName = author['full_name'] ?? author['username'] ?? 'مستخدم';
+              TextOptionsSheet.show(
+                context,
+                textId: widget.text['id'],
+                authorId: author['id'] ?? 0,
+                authorName: fullName,
+              );
+            },
+          ),
+        ],
       ),
       body: Column(
         children: [

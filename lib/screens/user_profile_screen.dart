@@ -5,6 +5,7 @@ import 'dart:convert';
 import '../utils/app_colors.dart';
 import '../services/follow_service.dart';
 import '../services/auth_service.dart';
+import '../services/community_service.dart';
 import 'text_detail_screen.dart';
 
 class UserProfileScreen extends StatefulWidget {
@@ -210,7 +211,199 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             ),
           ),
         ),
+        // زر الخيارات (يسار) - فقط للمستخدمين الآخرين
+        if (!_isOwnProfile)
+          Positioned(
+            top: 16,
+            left: 16,
+            child: SafeArea(
+              child: Material(
+                color: AppColors.lightBeige.withValues(alpha: 0.2),
+                shape: const CircleBorder(),
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: _showUserOptions,
+                  child: const SizedBox(
+                    width: 40,
+                    height: 40,
+                    child: Icon(Icons.more_horiz, color: AppColors.paperWhite),
+                  ),
+                ),
+              ),
+            ),
+          ),
       ],
+    );
+  }
+
+  void _showUserOptions() {
+    final fullName = _user?['full_name'] ?? _user?['username'] ?? 'مستخدم';
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (_) => Container(
+        decoration: const BoxDecoration(
+          color: AppColors.paperWhite,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
+        child: SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                margin: const EdgeInsets.only(top: 12, bottom: 8),
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.darkBeige,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(height: 8),
+              ListTile(
+                leading: const Icon(Icons.flag_outlined, color: AppColors.error),
+                title: Text(
+                  'تبليغ عن المستخدم',
+                  style: GoogleFonts.cairo(fontWeight: FontWeight.bold, color: AppColors.error),
+                  textDirection: TextDirection.rtl,
+                  textAlign: TextAlign.right,
+                ),
+                onTap: () {
+                  Navigator.pop(context);
+                  _reportUser();
+                },
+              ),
+              const Divider(height: 1, color: AppColors.darkBeige),
+              ListTile(
+                leading: const Icon(Icons.block, color: AppColors.error),
+                title: Text(
+                  'حظر $fullName',
+                  style: GoogleFonts.cairo(fontWeight: FontWeight.bold, color: AppColors.error),
+                  textDirection: TextDirection.rtl,
+                  textAlign: TextAlign.right,
+                ),
+                onTap: () {
+                  Navigator.pop(context);
+                  _confirmBlockUser();
+                },
+              ),
+              const SizedBox(height: 16),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _reportUser() {
+    final reasons = [
+      {'value': 'spam', 'label': '📧 رسائل مزعجة'},
+      {'value': 'harassment', 'label': '😡 تحرش'},
+      {'value': 'inappropriate', 'label': '🚫 محتوى غير لائق'},
+      {'value': 'fake_account', 'label': '🎭 حساب وهمي'},
+      {'value': 'other', 'label': '⚠️ سبب آخر'},
+    ];
+
+    showDialog(
+      context: context,
+      builder: (context) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('سبب التبليغ', style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
+              const SizedBox(height: 16),
+              ...reasons.map((r) => InkWell(
+                onTap: () async {
+                  Navigator.pop(context);
+                  final result = await CommunityService.sendReport(
+                    targetType: 'user',
+                    targetId: widget.userId,
+                    reason: r['value']!,
+                  );
+                  if (mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          result['success'] ? 'تم إرسال البلاغ' : 'حدث خطأ',
+                          style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+                        ),
+                        backgroundColor: result['success'] ? AppColors.darkBrown : AppColors.error,
+                      ),
+                    );
+                  }
+                },
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                  margin: const EdgeInsets.only(bottom: 6),
+                  decoration: BoxDecoration(
+                    color: AppColors.cream,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    r['label']!,
+                    style: GoogleFonts.cairo(fontSize: 13, color: AppColors.darkBrown),
+                    textDirection: TextDirection.rtl,
+                    textAlign: TextAlign.right,
+                  ),
+                ),
+              )),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _confirmBlockUser() {
+    final fullName = _user?['full_name'] ?? _user?['username'] ?? 'مستخدم';
+    showDialog(
+      context: context,
+      builder: (context) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.block, size: 50, color: AppColors.error),
+              const SizedBox(height: 12),
+              Text('حظر $fullName؟', style: GoogleFonts.amiri(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.darkBrown), textAlign: TextAlign.center),
+              const SizedBox(height: 8),
+              Text('لن ترى نصوصه أو تعليقاته بعد الحظر.', style: GoogleFonts.cairo(fontSize: 13, color: AppColors.mediumBrown), textAlign: TextAlign.center),
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(context), child: Text('إلغاء', style: GoogleFonts.cairo(color: AppColors.darkBrown)))),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () async {
+                        Navigator.pop(context);
+                        final result = await CommunityService.toggleBlock(widget.userId);
+                        if (mounted && result['success']) {
+                          Navigator.pop(context);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('تم حظر $fullName', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+                              backgroundColor: AppColors.darkBrown,
+                            ),
+                          );
+                        }
+                      },
+                      style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
+                      child: Text('حظر', style: GoogleFonts.cairo(color: Colors.white, fontWeight: FontWeight.bold)),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 

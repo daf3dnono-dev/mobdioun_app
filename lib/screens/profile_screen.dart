@@ -12,6 +12,7 @@ import 'login_screen.dart';
 import 'edit_profile_screen.dart';
 import 'admin_screen.dart';
 import 'settings_screen.dart';
+import 'suggestion_screen.dart';
 import 'text_detail_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -220,8 +221,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Navigator.pop(context);
               Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsScreen()));
             }),
-            _menuOption(Icons.lightbulb_outline, 'صندوق المقترحات', () {}),
-            _menuOption(Icons.bookmark_outline, 'المحفوظات', () {}),
+            _menuOption(Icons.lightbulb_outline, 'صندوق المقترحات', () {
+              Navigator.pop(context);
+              Navigator.push(context, MaterialPageRoute(builder: (_) => const SuggestionScreen()));
+            }),
+            _menuOption(Icons.bookmark_outline, 'المحفوظات', () {
+              Navigator.pop(context);
+              setState(() => _selectedTab = 1);
+              _loadBookmarks();
+            }),
             _menuOption(Icons.logout, 'تسجيل الخروج', () {
               Navigator.pop(context);
               _showLogoutDialog();

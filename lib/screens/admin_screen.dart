@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
 import '../services/admin_service.dart';
+import 'admin_suggestions_screen.dart';
+import 'admin_reports_screen.dart';
 
 class AdminScreen extends StatefulWidget {
   const AdminScreen({super.key});
@@ -200,6 +202,24 @@ class _AdminScreenState extends State<AdminScreen> {
           ),
         ),
         centerTitle: true,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.flag_outlined, color: AppColors.error),
+            tooltip: 'البلاغات',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const AdminReportsScreen()),
+            ),
+          ),
+          IconButton(
+            icon: const Icon(Icons.lightbulb_outline, color: AppColors.copper),
+            tooltip: 'المقترحات',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const AdminSuggestionsScreen()),
+            ),
+          ),
+        ],
       ),
       body: Column(
         children: [

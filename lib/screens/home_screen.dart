@@ -10,6 +10,7 @@ import 'text_detail_screen.dart';
 import 'notifications_screen.dart';
 import 'search_screen.dart';
 import 'trending_tags_screen.dart';
+import '../widgets/text_options_sheet.dart';
 import 'user_profile_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -483,6 +484,22 @@ class _HomeScreenState extends State<HomeScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
+                  // زر الثلاث نقاط
+                  GestureDetector(
+                    onTap: () {
+                      TextOptionsSheet.show(
+                        context,
+                        textId: text['id'],
+                        authorId: author['id'] ?? 0,
+                        authorName: fullName,
+                      );
+                    },
+                    behavior: HitTestBehavior.opaque,
+                    child: const Padding(
+                      padding: EdgeInsets.all(4),
+                      child: Icon(Icons.more_horiz, color: AppColors.copper, size: 22),
+                    ),
+                  ),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(color: AppColors.darkBrown, borderRadius: BorderRadius.circular(12)),
