@@ -154,4 +154,40 @@ class AdminService {
     }
     return [];
   }
+  // تعطيل/تفعيل حساب
+  static Future<Map<String, dynamic>> toggleUserActive(int userId) async {
+    final token = await _getToken();
+    if (token == null) return {'success': false};
+
+    try {
+      final response = await http.patch(
+        Uri.parse('${AppConstants.apiUrl}/admin/users/$userId/toggle-active'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 10));
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(utf8.decode(response.bodyBytes));
+        return {'success': true, 'is_active': data['is_active']};
+      }
+    } catch (e) {
+      developer.log('Error: $e', name: 'AdminService');
+    }
+    return {'success': false};
+  }
+
+  // تعليم البلاغ كمراجَع
+  static Future<bool> resolveReport(int reportId) async {
+    final token = await _getToken();
+    if (token == null) return false;
+
+    try {
+      final response = await http.patch(
+        Uri.parse('${AppConstants.apiUrl}/admin/reports/$reportId/resolve'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 10));
+      return response.statusCode == 200;
+    } catch (e) {
+      return false;
+    }
+  }
 }

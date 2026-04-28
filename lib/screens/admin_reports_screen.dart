@@ -59,6 +59,125 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
     }
   }
 
+  Future<void> _toggleUserActive(int userId, bool currentlyActive) async {
+    final action = currentlyActive ? 'تعطيل' : 'تفعيل';
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(currentlyActive ? Icons.block : Icons.check_circle, size: 50, color: currentlyActive ? AppColors.error : AppColors.copper),
+              const SizedBox(height: 12),
+              Text('تأكيد $action الحساب', style: GoogleFonts.amiri(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
+              const SizedBox(height: 8),
+              Text(
+                currentlyActive ? 'لن يستطيع المستخدم تسجيل الدخول' : 'سيتمكن المستخدم من تسجيل الدخول',
+                style: GoogleFonts.cairo(fontSize: 12, color: AppColors.mediumBrown),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(context, false), child: Text('إلغاء', style: GoogleFonts.cairo(color: AppColors.darkBrown)))),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () => Navigator.pop(context, true),
+                      style: ElevatedButton.styleFrom(backgroundColor: currentlyActive ? AppColors.error : AppColors.darkBrown),
+                      child: Text(action, style: GoogleFonts.cairo(color: Colors.white, fontWeight: FontWeight.bold)),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    if (confirmed == true && mounted) {
+      final result = await AdminService.toggleUserActive(userId);
+      if (mounted) {
+        if (result['success']) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                result['is_active'] ? 'تم تفعيل الحساب' : 'تم تعطيل الحساب',
+                style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+              ),
+              backgroundColor: AppColors.darkBrown,
+            ),
+          );
+          _load();
+        }
+      }
+    }
+  }
+
+  Future<void> _deleteUser(int userId, String name) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.warning, size: 50, color: AppColors.error),
+              const SizedBox(height: 12),
+              Text('حذف الحساب نهائياً', style: GoogleFonts.amiri(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.error)),
+              const SizedBox(height: 8),
+              Text(
+                'سيتم حذف $name وكل نصوصه نهائياً',
+                style: GoogleFonts.cairo(fontSize: 12, color: AppColors.mediumBrown),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(context, false), child: Text('إلغاء', style: GoogleFonts.cairo(color: AppColors.darkBrown)))),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () => Navigator.pop(context, true),
+                      style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
+                      child: Text('حذف', style: GoogleFonts.cairo(color: Colors.white, fontWeight: FontWeight.bold)),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    if (confirmed == true && mounted) {
+      final success = await AdminService.deleteUser(userId);
+      if (success && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('تم الحذف', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)), backgroundColor: AppColors.darkBrown),
+        );
+        _load();
+      }
+    }
+  }
+
+  Future<void> _ignoreReport(int reportId) async {
+    final success = await AdminService.resolveReport(reportId);
+    if (success && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تم تجاهل البلاغ', style: GoogleFonts.cairo()), backgroundColor: AppColors.darkBrown),
+      );
+      _load();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -67,14 +186,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
         backgroundColor: AppColors.paperWhite,
         elevation: 0,
         iconTheme: const IconThemeData(color: AppColors.darkBrown),
-        title: Text(
-          'البلاغات',
-          style: GoogleFonts.amiri(
-            fontSize: 22,
-            fontWeight: FontWeight.w900,
-            color: AppColors.darkBrown,
-          ),
-        ),
+        title: Text('البلاغات', style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
         centerTitle: true,
       ),
       body: _isLoading
@@ -96,105 +208,190 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                   child: ListView.builder(
                     padding: const EdgeInsets.all(12),
                     itemCount: _reports.length,
-                    itemBuilder: (context, index) {
-                      final r = _reports[index];
-                      final reporter = r['reporter'] ?? {};
-                      final isPending = r['status'] == 'pending';
-                      
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Container(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: isPending ? AppColors.lightBeige : AppColors.cream,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: isPending ? AppColors.error.withValues(alpha: 0.3) : AppColors.darkBeige.withValues(alpha: 0.3)),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                    decoration: BoxDecoration(
-                                      color: isPending ? AppColors.error : AppColors.copper,
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: Text(
-                                      isPending ? 'جديد' : 'مراجَع',
-                                      style: GoogleFonts.cairo(fontSize: 10, color: Colors.white, fontWeight: FontWeight.bold),
-                                    ),
-                                  ),
-                                  Text(_formatDate(r['created_at']), style: GoogleFonts.cairo(fontSize: 11, color: AppColors.copper)),
-                                ],
-                              ),
-                              const SizedBox(height: 8),
-                              SizedBox(
-                                width: double.infinity,
-                                child: Text(
-                                  _getReasonLabel(r['reason'] ?? ''),
-                                  style: GoogleFonts.cairo(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.bold,
-                                    color: AppColors.darkBrown,
-                                  ),
-                                  textDirection: TextDirection.rtl,
-                                  textAlign: TextAlign.right,
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              Container(
-                                width: double.infinity,
-                                padding: const EdgeInsets.all(10),
-                                decoration: BoxDecoration(
-                                  color: AppColors.paperWhite,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                      'ID: ${r['target_id']}',
-                                      style: GoogleFonts.cairo(fontSize: 11, color: AppColors.copper),
-                                    ),
-                                    Text(
-                                      r['target_type'] == 'text' ? '📝 نص' : '👤 مستخدم',
-                                      style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.darkBrown),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              if (r['details'] != null && r['details'].toString().isNotEmpty) ...[
-                                SizedBox(
-                                  width: double.infinity,
-                                  child: Text(
-                                    r['details'],
-                                    style: GoogleFonts.cairo(fontSize: 12, color: AppColors.mediumBrown),
-                                    textDirection: TextDirection.rtl,
-                                    textAlign: TextAlign.right,
-                                  ),
-                                ),
-                                const SizedBox(height: 6),
-                              ],
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: [
-                                  Text(
-                                    'بلّغ عنه @${reporter['username'] ?? '...'}',
-                                    style: GoogleFonts.cairo(fontSize: 11, color: AppColors.copper),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
+                    itemBuilder: (context, index) => _buildReportCard(_reports[index]),
                   ),
                 ),
+    );
+  }
+
+  Widget _buildReportCard(Map<String, dynamic> report) {
+    final target = report['target'] ?? {};
+    final reporter = report['reporter'] ?? {};
+    final isResolved = report['status'] == 'resolved';
+    final targetType = report['target_type'];
+    
+    // معلومات الهدف
+    Map<String, dynamic> targetUser = {};
+    String? textTitle;
+    if (targetType == 'user') {
+      targetUser = Map<String, dynamic>.from(target);
+    } else {
+      targetUser = Map<String, dynamic>.from(target['author'] ?? {});
+      textTitle = target['title'];
+    }
+    
+    final targetName = targetUser['full_name'] ?? targetUser['username'] ?? 'محذوف';
+    final targetActive = targetUser['is_active'] ?? true;
+    final avatarUrl = targetUser['avatar_url'];
+    final targetUserId = targetUser['id'];
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: isResolved ? AppColors.cream : AppColors.lightBeige,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: isResolved ? AppColors.darkBeige.withValues(alpha: 0.3) : AppColors.error.withValues(alpha: 0.3)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            // Header
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: isResolved ? AppColors.copper : AppColors.error,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    isResolved ? 'مراجَع' : 'جديد',
+                    style: GoogleFonts.cairo(fontSize: 10, color: Colors.white, fontWeight: FontWeight.bold),
+                  ),
+                ),
+                Text(_formatDate(report['created_at']), style: GoogleFonts.cairo(fontSize: 11, color: AppColors.copper)),
+              ],
+            ),
+            const SizedBox(height: 12),
+            
+            // المستخدم المُبلّغ عنه
+            if (targetUserId != null) ...[
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppColors.paperWhite,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  children: [
+                    if (!targetActive)
+                      const Icon(Icons.block, color: AppColors.error, size: 16),
+                    const Spacer(),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(targetName, style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.darkBrown)),
+                        Text('@${targetUser['username']}', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.copper)),
+                        if (!targetActive)
+                          Text('🚫 معطّل', style: GoogleFonts.cairo(fontSize: 10, color: AppColors.error, fontWeight: FontWeight.bold)),
+                      ],
+                    ),
+                    const SizedBox(width: 12),
+                    CircleAvatar(
+                      radius: 24,
+                      backgroundColor: AppColors.darkBeige,
+                      backgroundImage: avatarUrl != null ? NetworkImage(avatarUrl) : null,
+                      child: avatarUrl == null ? const Icon(Icons.person, color: AppColors.copper) : null,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+            ],
+            
+            // النص المُبلّغ عنه
+            if (textTitle != null) ...[
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: AppColors.paperWhite,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Row(
+                      children: [
+                        const Spacer(),
+                        Text('📝 النص:', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.copper, fontWeight: FontWeight.bold)),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      textTitle,
+                      style: GoogleFonts.cairo(fontSize: 13, color: AppColors.darkBrown, fontWeight: FontWeight.bold),
+                      textDirection: TextDirection.rtl,
+                      textAlign: TextAlign.right,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+            ],
+            
+            // السبب
+            SizedBox(
+              width: double.infinity,
+              child: Text(
+                _getReasonLabel(report['reason'] ?? ''),
+                style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.darkBrown),
+                textDirection: TextDirection.rtl,
+                textAlign: TextAlign.right,
+              ),
+            ),
+            
+            // المُبلّغ
+            const SizedBox(height: 6),
+            SizedBox(
+              width: double.infinity,
+              child: Text(
+                'بلّغ عنه: ${reporter['full_name'] ?? '@${reporter['username']}' ?? '...'}',
+                style: GoogleFonts.cairo(fontSize: 11, color: AppColors.copper),
+                textDirection: TextDirection.rtl,
+                textAlign: TextAlign.right,
+              ),
+            ),
+            
+            // أزرار الإجراءات
+            if (!isResolved && targetUserId != null) ...[
+              const SizedBox(height: 12),
+              const Divider(height: 1, color: AppColors.darkBeige),
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  TextButton.icon(
+                    onPressed: () => _ignoreReport(report['id']),
+                    icon: const Icon(Icons.check, color: AppColors.copper, size: 16),
+                    label: Text('تجاهل', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.copper, fontWeight: FontWeight.bold)),
+                  ),
+                  TextButton.icon(
+                    onPressed: () => _toggleUserActive(targetUserId, targetActive),
+                    icon: Icon(
+                      targetActive ? Icons.block : Icons.check_circle_outline,
+                      color: targetActive ? AppColors.error : AppColors.copper,
+                      size: 16,
+                    ),
+                    label: Text(
+                      targetActive ? 'تعطيل' : 'تفعيل',
+                      style: GoogleFonts.cairo(fontSize: 11, color: targetActive ? AppColors.error : AppColors.copper, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: () => _deleteUser(targetUserId, targetName),
+                    icon: const Icon(Icons.delete_outline, color: AppColors.error, size: 16),
+                    label: Text('حذف', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.error, fontWeight: FontWeight.bold)),
+                  ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }
