@@ -295,6 +295,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
+              if (_user?['is_monthly_star'] == true) ...[
+                const Icon(Icons.star, color: Color(0xFFFFC107), size: 18),
+                const SizedBox(width: 4),
+              ],
               if (isVerified) ...[
                 const Icon(Icons.verified, color: AppColors.copper, size: 18),
                 const SizedBox(width: 4),

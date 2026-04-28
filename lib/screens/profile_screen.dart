@@ -11,6 +11,7 @@ import '../services/interactions_service.dart';
 import 'login_screen.dart';
 import 'edit_profile_screen.dart';
 import 'admin_screen.dart';
+import 'settings_screen.dart';
 import 'text_detail_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -109,6 +110,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   bool get _isVerified => _user?['is_verified'] == true;
+  bool get _isMonthlyStar => _user?['is_monthly_star'] == true;
   bool get _isFeatured => _user?['is_featured'] == true;
 
   // حساب الإحصائيات من النصوص
@@ -214,7 +216,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   MaterialPageRoute(builder: (_) => const AdminScreen()),
                 );
               }),
-            _menuOption(Icons.settings_outlined, 'الإعدادات', () {}),
+            _menuOption(Icons.settings_outlined, 'الإعدادات', () {
+              Navigator.pop(context);
+              Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsScreen()));
+            }),
             _menuOption(Icons.lightbulb_outline, 'صندوق المقترحات', () {}),
             _menuOption(Icons.bookmark_outline, 'المحفوظات', () {}),
             _menuOption(Icons.logout, 'تسجيل الخروج', () {
@@ -335,6 +340,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    if (_isMonthlyStar) ...[
+                      const Icon(Icons.star, color: Color(0xFFFFC107), size: 18),
+                      const SizedBox(width: 4),
+                    ],
                     if (_isVerified) ...[
                       const Icon(Icons.verified, color: AppColors.copper, size: 18),
                       const SizedBox(width: 4),

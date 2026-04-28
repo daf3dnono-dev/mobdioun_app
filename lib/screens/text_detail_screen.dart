@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
+import '../widgets/hashtag_text.dart';
 import '../services/interactions_service.dart';
 import '../services/bookmark_service.dart';
 import '../services/text_service.dart';
@@ -238,6 +239,10 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
                             Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
+                                if (author['is_monthly_star'] == true) ...[
+                                  const Icon(Icons.star, color: Color(0xFFFFC107), size: 16),
+                                  const SizedBox(width: 4),
+                                ],
                                 if (isVerified) ...[
                                   const Icon(Icons.verified, color: AppColors.copper, size: 16),
                                   const SizedBox(width: 4),
@@ -292,15 +297,13 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
                   ],
 
                   // المحتوى
-                  Text(
-                    content,
-                    style: GoogleFonts.cairo(
+                  HashtagText(
+                    text: content,
+                    baseStyle: GoogleFonts.cairo(
                       fontSize: 16,
                       color: AppColors.darkBrown,
                       height: 1.9,
                     ),
-                    textDirection: TextDirection.rtl,
-                    textAlign: TextAlign.right,
                   ),
 
                   const SizedBox(height: 16),

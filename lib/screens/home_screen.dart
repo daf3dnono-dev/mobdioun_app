@@ -8,6 +8,8 @@ import '../services/push_service.dart';
 import 'main_navigation.dart';
 import 'text_detail_screen.dart';
 import 'notifications_screen.dart';
+import 'search_screen.dart';
+import 'trending_tags_screen.dart';
 import 'user_profile_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -181,7 +183,19 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           Row(
             children: [
-              _circleButton(Icons.search, () {}),
+              _circleButton(Icons.search, () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const SearchScreen()),
+                );
+              }),
+              const SizedBox(width: 8),
+              _circleButton(Icons.tag, () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const TrendingTagsScreen()),
+                );
+              }),
               const SizedBox(width: 8),
               Stack(
                 clipBehavior: Clip.none,

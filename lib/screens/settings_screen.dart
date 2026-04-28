@@ -1,0 +1,203 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../utils/app_colors.dart';
+import 'about_screen.dart';
+import 'terms_screen.dart';
+import 'privacy_screen.dart';
+
+class SettingsScreen extends StatelessWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.paperWhite,
+      appBar: AppBar(
+        backgroundColor: AppColors.paperWhite,
+        elevation: 0,
+        iconTheme: const IconThemeData(color: AppColors.darkBrown),
+        title: Text(
+          'الإعدادات',
+          style: GoogleFonts.amiri(
+            fontSize: 22,
+            fontWeight: FontWeight.w900,
+            color: AppColors.darkBrown,
+          ),
+        ),
+        centerTitle: true,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          // قسم: المظهر والتفضيلات
+          _sectionTitle('التفضيلات'),
+          const SizedBox(height: 8),
+          _settingItem(
+            icon: Icons.palette_outlined,
+            title: 'المظهر',
+            subtitle: 'فاتح',
+            onTap: () => _showComingSoon(context, 'الوضع الليلي'),
+          ),
+          const SizedBox(height: 8),
+          _settingItem(
+            icon: Icons.language,
+            title: 'اللغة',
+            subtitle: 'العربية',
+            onTap: () => _showComingSoon(context, 'تغيير اللغة'),
+          ),
+          const SizedBox(height: 8),
+          _settingItem(
+            icon: Icons.notifications_outlined,
+            title: 'الإشعارات',
+            subtitle: 'مفعّلة',
+            onTap: () => _showComingSoon(context, 'إعدادات الإشعارات'),
+          ),
+          
+          const SizedBox(height: 24),
+          
+          // قسم: عن التطبيق
+          _sectionTitle('عن التطبيق'),
+          const SizedBox(height: 8),
+          _settingItem(
+            icon: Icons.info_outline,
+            title: 'حول التطبيق',
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AboutScreen())),
+          ),
+          const SizedBox(height: 8),
+          _settingItem(
+            icon: Icons.description_outlined,
+            title: 'شروط الاستخدام',
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TermsScreen())),
+          ),
+          const SizedBox(height: 8),
+          _settingItem(
+            icon: Icons.privacy_tip_outlined,
+            title: 'سياسة الخصوصية',
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PrivacyScreen())),
+          ),
+          
+          const SizedBox(height: 32),
+          
+          Center(
+            child: Text(
+              'مبدعون - الإصدار 1.0.0',
+              style: GoogleFonts.cairo(
+                fontSize: 11,
+                color: AppColors.copper,
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+        ],
+      ),
+    );
+  }
+
+  Widget _sectionTitle(String title) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 8, bottom: 4),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          Text(
+            title,
+            style: GoogleFonts.cairo(
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+              color: AppColors.copper,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _settingItem({
+    required IconData icon,
+    required String title,
+    String? subtitle,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: AppColors.cream,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              const Icon(Icons.arrow_back_ios, size: 14, color: AppColors.copper),
+              const Spacer(),
+              if (subtitle != null) ...[
+                Text(
+                  subtitle,
+                  style: GoogleFonts.cairo(fontSize: 12, color: AppColors.copper),
+                ),
+                const SizedBox(width: 8),
+              ],
+              Text(
+                title,
+                style: GoogleFonts.cairo(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.darkBrown,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Icon(icon, color: AppColors.copper, size: 22),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showComingSoon(BuildContext context, String feature) {
+    showDialog(
+      context: context,
+      builder: (context) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.access_time, size: 50, color: AppColors.copper),
+              const SizedBox(height: 12),
+              Text(
+                'قريباً',
+                style: GoogleFonts.amiri(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w900,
+                  color: AppColors.darkBrown,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '$feature قيد التطوير',
+                style: GoogleFonts.cairo(fontSize: 13, color: AppColors.mediumBrown),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 20),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () => Navigator.pop(context),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.darkBrown,
+                    foregroundColor: AppColors.lightBeige,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                  ),
+                  child: Text('حسناً', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
