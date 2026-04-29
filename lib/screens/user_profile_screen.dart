@@ -7,6 +7,7 @@ import '../services/follow_service.dart';
 import '../services/auth_service.dart';
 import '../services/community_service.dart';
 import 'text_detail_screen.dart';
+import 'followers_screen.dart';
 
 class UserProfileScreen extends StatefulWidget {
   final int userId;
@@ -516,9 +517,19 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           const SizedBox(height: 16),
           Row(
             children: [
-              _buildStat('$_followersCount', 'متابع'),
+              _buildStat('$_followersCount', 'متابع', onTap: () {
+                final fullName = _user?['full_name'] ?? _user?['username'] ?? 'مستخدم';
+                Navigator.push(context, MaterialPageRoute(
+                  builder: (_) => FollowersScreen(userId: widget.userId, userName: fullName, initialTab: 0),
+                ));
+              }),
               const SizedBox(width: 8),
-              _buildStat('$_followingCount', 'يتابع'),
+              _buildStat('$_followingCount', 'يتابع', onTap: () {
+                final fullName = _user?['full_name'] ?? _user?['username'] ?? 'مستخدم';
+                Navigator.push(context, MaterialPageRoute(
+                  builder: (_) => FollowersScreen(userId: widget.userId, userName: fullName, initialTab: 1),
+                ));
+              }),
               const SizedBox(width: 8),
               _buildStat('${_texts.length}', 'نصّاً'),
               const SizedBox(width: 8),
@@ -555,9 +566,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     );
   }
 
-  Widget _buildStat(String value, String label) {
+  Widget _buildStat(String value, String label, {VoidCallback? onTap}) {
     return Expanded(
-      child: Container(
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
         decoration: BoxDecoration(
           color: AppColors.cream,
@@ -570,6 +583,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             Text(label, style: GoogleFonts.cairo(fontSize: 9, color: AppColors.copper)),
           ],
         ),
+      ),
       ),
     );
   }

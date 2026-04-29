@@ -25,6 +25,10 @@ class AuthService {
         await prefs.setString('user', jsonEncode(data['user']));
         return {'success': true, 'user': data['user']};
       } else {
+        // معالجة خاصة للحساب المعطّل
+        if (response.statusCode == 403 && data['detail'] == 'ACCOUNT_DISABLED') {
+          return {'success': false, 'disabled': true, 'message': 'ACCOUNT_DISABLED'};
+        }
         return {'success': false, 'message': data['detail'] ?? 'خطأ في تسجيل الدخول'};
       }
     } catch (e) {

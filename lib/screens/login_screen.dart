@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
 import '../services/auth_service.dart';
 import 'main_navigation.dart';
+import 'support_screen.dart';
 import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -44,10 +45,88 @@ class _LoginScreenState extends State<LoginScreen> {
           context,
           MaterialPageRoute(builder: (_) => const MainNavigation()),
         );
+      } else if (result['disabled'] == true) {
+        // الحساب معطّل
+        _showDisabledDialog();
       } else {
         setState(() => _errorMessage = result['message']);
       }
     }
+  }
+
+
+  void _showDisabledDialog() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: AppColors.error.withValues(alpha: 0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(Icons.block, size: 60, color: AppColors.error),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'حسابك معطّل',
+                style: GoogleFonts.amiri(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w900,
+                  color: AppColors.darkBrown,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'تم تعطيل حسابك من قبل الإدارة.\nللاستفسار أو معرفة السبب، تواصل مع الدعم.',
+                style: GoogleFonts.cairo(
+                  fontSize: 13,
+                  color: AppColors.mediumBrown,
+                  height: 1.8,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 24),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const SupportScreen()),
+                    );
+                  },
+                  icon: const Icon(Icons.support_agent),
+                  label: Text(
+                    'تواصل مع الدعم',
+                    style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 14),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.darkBrown,
+                    foregroundColor: AppColors.lightBeige,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text('إغلاق', style: GoogleFonts.cairo(color: AppColors.mediumBrown)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   @override

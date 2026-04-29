@@ -407,16 +407,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildStat(String value, String label) {
+  Widget _buildStat(String value, String label, {VoidCallback? onTap}) {
     return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(color: AppColors.cream, borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.darkBeige.withValues(alpha: 0.3))),
-        child: Column(
-          children: [
-            Text(value, style: GoogleFonts.amiri(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
-            Text(label, style: GoogleFonts.cairo(fontSize: 10, color: AppColors.copper)),
-          ],
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          decoration: BoxDecoration(color: AppColors.cream, borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.darkBeige.withValues(alpha: 0.3))),
+          child: Column(
+            children: [
+              Text(value, style: GoogleFonts.amiri(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
+              Text(label, style: GoogleFonts.cairo(fontSize: 10, color: AppColors.copper)),
+            ],
+          ),
         ),
       ),
     );
