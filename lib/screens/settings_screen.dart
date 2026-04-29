@@ -5,6 +5,7 @@ import 'about_screen.dart';
 import 'terms_screen.dart';
 import 'privacy_screen.dart';
 import 'support_screen.dart';
+import 'blocked_users_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -52,6 +53,12 @@ class SettingsScreen extends StatelessWidget {
             title: 'الإشعارات',
             subtitle: 'مفعّلة',
             onTap: () => _showComingSoon(context, 'إعدادات الإشعارات'),
+          ),
+          const SizedBox(height: 8),
+          _settingItem(
+            icon: Icons.block,
+            title: 'المحظورون',
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BlockedUsersScreen())),
           ),
           
           const SizedBox(height: 24),

@@ -481,6 +481,30 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
+              if (text['is_pinned'] == true) ...[
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: AppColors.copper.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: AppColors.copper.withValues(alpha: 0.3)),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text('مثبت', style: GoogleFonts.cairo(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.copper)),
+                          const SizedBox(width: 4),
+                          const Icon(Icons.push_pin, size: 12, color: AppColors.copper),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+              ],
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -492,6 +516,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         textId: text['id'],
                         authorId: author['id'] ?? 0,
                         authorName: fullName,
+                        isPinned: text['is_pinned'] == true,
+                        onChanged: () => _loadTexts(),
                       );
                     },
                     behavior: HitTestBehavior.opaque,

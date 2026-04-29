@@ -190,4 +190,24 @@ class AdminService {
       return false;
     }
   }
+  // تثبيت/إلغاء تثبيت نص
+  static Future<Map<String, dynamic>> togglePinText(int textId) async {
+    final token = await _getToken();
+    if (token == null) return {'success': false};
+
+    try {
+      final response = await http.patch(
+        Uri.parse('${AppConstants.apiUrl}/admin/texts/$textId/toggle-pin'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 10));
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(utf8.decode(response.bodyBytes));
+        return {'success': true, 'is_pinned': data['is_pinned']};
+      }
+    } catch (e) {
+      developer.log('Error: $e', name: 'AdminService');
+    }
+    return {'success': false};
+  }
 }

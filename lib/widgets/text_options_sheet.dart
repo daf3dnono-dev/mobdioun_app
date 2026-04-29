@@ -3,43 +3,75 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
 import '../services/community_service.dart';
+import '../services/admin_service.dart';
+import '../services/auth_service.dart';
 
 class TextOptionsSheet extends StatelessWidget {
   final int textId;
   final int authorId;
   final String authorName;
-  final bool isOwnText;
-  final VoidCallback? onBlocked;
+  final bool isPinned;
+  final VoidCallback? onChanged;
 
   const TextOptionsSheet({
     super.key,
     required this.textId,
     required this.authorId,
     required this.authorName,
-    this.isOwnText = false,
-    this.onBlocked,
+    this.isPinned = false,
+    this.onChanged,
   });
 
-  static void show(
+  static Future<void> show(
     BuildContext context, {
     required int textId,
     required int authorId,
     required String authorName,
-    bool isOwnText = false,
-    VoidCallback? onBlocked,
-  }) {
+    bool isPinned = false,
+    VoidCallback? onChanged,
+  }) async {
+    final user = await AuthService.getUser();
+    final isAdmin = (user?['role']?.toString().toLowerCase()) == 'admin';
+    final isOwnText = user?['id'] == authorId;
+
+    if (!context.mounted) return;
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
-      builder: (_) => TextOptionsSheet(
+      builder: (_) => _OptionsSheet(
         textId: textId,
         authorId: authorId,
         authorName: authorName,
+        isPinned: isPinned,
         isOwnText: isOwnText,
-        onBlocked: onBlocked,
+        isAdmin: isAdmin,
+        onChanged: onChanged,
       ),
     );
   }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+
+class _OptionsSheet extends StatelessWidget {
+  final int textId;
+  final int authorId;
+  final String authorName;
+  final bool isPinned;
+  final bool isOwnText;
+  final bool isAdmin;
+  final VoidCallback? onChanged;
+
+  const _OptionsSheet({
+    required this.textId,
+    required this.authorId,
+    required this.authorName,
+    required this.isPinned,
+    required this.isOwnText,
+    required this.isAdmin,
+    this.onChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -52,19 +84,15 @@ class TextOptionsSheet extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Handle
             Container(
               margin: const EdgeInsets.only(top: 12, bottom: 8),
               width: 40,
               height: 4,
-              decoration: BoxDecoration(
-                color: AppColors.darkBeige,
-                borderRadius: BorderRadius.circular(2),
-              ),
+              decoration: BoxDecoration(color: AppColors.darkBeige, borderRadius: BorderRadius.circular(2)),
             ),
             const SizedBox(height: 8),
-            
-            // نسخ الرابط
+
+            // نسخ الرابط (للجميع)
             _option(
               context,
               icon: Icons.link,
@@ -72,22 +100,43 @@ class TextOptionsSheet extends StatelessWidget {
               onTap: () {
                 Clipboard.setData(ClipboardData(text: 'https://mobdioun.duckdns.org/text/$textId'));
                 Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text('تم نسخ الرابط', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
-                    backgroundColor: AppColors.darkBrown,
-                    behavior: SnackBarBehavior.floating,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                    margin: const EdgeInsets.all(16),
-                  ),
-                );
+                _showSnack(context, 'تم نسخ الرابط');
               },
             ),
-            
-            if (!isOwnText) ...[
+
+            // خيارات الأدمن
+            if (isAdmin) ...[
               const Divider(height: 1, color: AppColors.darkBeige),
-              
-              // تبليغ
+              _option(
+                context,
+                icon: isPinned ? Icons.push_pin : Icons.push_pin_outlined,
+                title: isPinned ? 'إلغاء التثبيت' : 'تثبيت في الأعلى',
+                color: AppColors.copper,
+                onTap: () async {
+                  Navigator.pop(context);
+                  final result = await AdminService.togglePinText(textId);
+                  if (context.mounted && result['success']) {
+                    _showSnack(context, result['is_pinned'] ? 'تم تثبيت النص 📌' : 'تم إلغاء التثبيت');
+                    if (onChanged != null) onChanged!();
+                  }
+                },
+              ),
+              const Divider(height: 1, color: AppColors.darkBeige),
+              _option(
+                context,
+                icon: Icons.delete_outline,
+                title: 'حذف النص (إدارة)',
+                color: AppColors.error,
+                onTap: () {
+                  Navigator.pop(context);
+                  _confirmDeleteText(context);
+                },
+              ),
+            ],
+
+            // خيارات للمستخدمين الآخرين
+            if (!isOwnText && !isAdmin) ...[
+              const Divider(height: 1, color: AppColors.darkBeige),
               _option(
                 context,
                 icon: Icons.flag_outlined,
@@ -95,12 +144,10 @@ class TextOptionsSheet extends StatelessWidget {
                 color: AppColors.error,
                 onTap: () {
                   Navigator.pop(context);
-                  _showReportDialog(context, 'text', textId);
+                  _showReportDialog(context);
                 },
               ),
               const Divider(height: 1, color: AppColors.darkBeige),
-              
-              // حظر
               _option(
                 context,
                 icon: Icons.block,
@@ -112,7 +159,7 @@ class TextOptionsSheet extends StatelessWidget {
                 },
               ),
             ],
-            
+
             const SizedBox(height: 16),
           ],
         ),
@@ -132,11 +179,7 @@ class TextOptionsSheet extends StatelessWidget {
             Expanded(
               child: Text(
                 title,
-                style: GoogleFonts.cairo(
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  color: color ?? AppColors.darkBrown,
-                ),
+                style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold, color: color ?? AppColors.darkBrown),
                 textDirection: TextDirection.rtl,
                 textAlign: TextAlign.right,
               ),
@@ -147,13 +190,25 @@ class TextOptionsSheet extends StatelessWidget {
     );
   }
 
-  void _showReportDialog(BuildContext context, String targetType, int targetId) {
+  void _showSnack(BuildContext context, String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+        backgroundColor: AppColors.darkBrown,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        margin: const EdgeInsets.all(16),
+      ),
+    );
+  }
+
+  void _showReportDialog(BuildContext context) {
     final reasons = [
-      {'value': 'spam', 'label': '📧 رسائل مزعجة (سبام)'},
-      {'value': 'harassment', 'label': '😡 تحرش أو تنمر'},
+      {'value': 'spam', 'label': '📧 رسائل مزعجة'},
+      {'value': 'harassment', 'label': '😡 تحرش'},
       {'value': 'inappropriate', 'label': '🚫 محتوى غير لائق'},
       {'value': 'misinformation', 'label': '❌ معلومات مضللة'},
-      {'value': 'copyright', 'label': '📋 انتهاك حقوق ملكية'},
+      {'value': 'copyright', 'label': '📋 انتهاك حقوق'},
       {'value': 'other', 'label': '⚠️ سبب آخر'},
     ];
 
@@ -166,10 +221,7 @@ class TextOptionsSheet extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                'سبب التبليغ',
-                style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.darkBrown),
-              ),
+              Text('سبب التبليغ', style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
               const SizedBox(height: 16),
               ...reasons.map((r) => Material(
                 color: Colors.transparent,
@@ -177,23 +229,12 @@ class TextOptionsSheet extends StatelessWidget {
                   onTap: () async {
                     Navigator.pop(context);
                     final result = await CommunityService.sendReport(
-                      targetType: targetType,
-                      targetId: targetId,
+                      targetType: 'text',
+                      targetId: textId,
                       reason: r['value']!,
                     );
                     if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            result['success'] ? 'تم إرسال البلاغ، شكراً لك' : 'حدث خطأ',
-                            style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
-                          ),
-                          backgroundColor: result['success'] ? AppColors.darkBrown : AppColors.error,
-                          behavior: SnackBarBehavior.floating,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                          margin: const EdgeInsets.all(16),
-                        ),
-                      );
+                      _showSnack(context, result['success'] ? 'تم إرسال البلاغ' : 'حدث خطأ');
                     }
                   },
                   borderRadius: BorderRadius.circular(12),
@@ -201,10 +242,7 @@ class TextOptionsSheet extends StatelessWidget {
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                     margin: const EdgeInsets.only(bottom: 6),
-                    decoration: BoxDecoration(
-                      color: AppColors.cream,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
+                    decoration: BoxDecoration(color: AppColors.cream, borderRadius: BorderRadius.circular(12)),
                     child: Text(
                       r['label']!,
                       style: GoogleFonts.cairo(fontSize: 13, color: AppColors.darkBrown),
@@ -233,26 +271,13 @@ class TextOptionsSheet extends StatelessWidget {
             children: [
               const Icon(Icons.block, size: 50, color: AppColors.error),
               const SizedBox(height: 12),
-              Text(
-                'حظر $authorName؟',
-                style: GoogleFonts.amiri(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.darkBrown),
-                textAlign: TextAlign.center,
-              ),
+              Text('حظر $authorName؟', style: GoogleFonts.amiri(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.darkBrown), textAlign: TextAlign.center),
               const SizedBox(height: 8),
-              Text(
-                'لن ترى نصوصه أو تعليقاته بعد الحظر.',
-                style: GoogleFonts.cairo(fontSize: 13, color: AppColors.mediumBrown, height: 1.6),
-                textAlign: TextAlign.center,
-              ),
+              Text('لن ترى نصوصه أو تعليقاته.', style: GoogleFonts.cairo(fontSize: 13, color: AppColors.mediumBrown), textAlign: TextAlign.center),
               const SizedBox(height: 20),
               Row(
                 children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: Text('إلغاء', style: GoogleFonts.cairo(color: AppColors.darkBrown)),
-                    ),
-                  ),
+                  Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(context), child: Text('إلغاء', style: GoogleFonts.cairo(color: AppColors.darkBrown)))),
                   const SizedBox(width: 12),
                   Expanded(
                     child: ElevatedButton(
@@ -260,23 +285,55 @@ class TextOptionsSheet extends StatelessWidget {
                         Navigator.pop(context);
                         final result = await CommunityService.toggleBlock(authorId);
                         if (context.mounted && result['success']) {
-                          if (onBlocked != null) onBlocked!();
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                'تم حظر $authorName',
-                                style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
-                              ),
-                              backgroundColor: AppColors.darkBrown,
-                              behavior: SnackBarBehavior.floating,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                              margin: const EdgeInsets.all(16),
-                            ),
-                          );
+                          _showSnack(context, 'تم حظر $authorName');
+                          if (onChanged != null) onChanged!();
                         }
                       },
                       style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
                       child: Text('حظر', style: GoogleFonts.cairo(color: Colors.white, fontWeight: FontWeight.bold)),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _confirmDeleteText(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.warning, size: 50, color: AppColors.error),
+              const SizedBox(height: 12),
+              Text('حذف النص نهائياً؟', style: GoogleFonts.amiri(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.error)),
+              const SizedBox(height: 8),
+              Text('لا يمكن التراجع', style: GoogleFonts.cairo(fontSize: 13, color: AppColors.mediumBrown), textAlign: TextAlign.center),
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(context), child: Text('إلغاء', style: GoogleFonts.cairo(color: AppColors.darkBrown)))),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () async {
+                        Navigator.pop(context);
+                        final success = await AdminService.deleteText(textId);
+                        if (context.mounted && success) {
+                          _showSnack(context, 'تم الحذف');
+                          if (onChanged != null) onChanged!();
+                        }
+                      },
+                      style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
+                      child: Text('حذف', style: GoogleFonts.cairo(color: Colors.white, fontWeight: FontWeight.bold)),
                     ),
                   ),
                 ],
