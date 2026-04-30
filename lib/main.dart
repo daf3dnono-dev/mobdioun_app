@@ -60,11 +60,57 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> {
+class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMixin {
+  late AnimationController _logoController;
+  late AnimationController _textController;
+  late Animation<double> _logoScale;
+  late Animation<double> _logoFade;
+  late Animation<double> _textFade;
+  late Animation<Offset> _textSlide;
   @override
   void initState() {
     super.initState();
+    
+    _logoController = AnimationController(
+      duration: const Duration(milliseconds: 1200),
+      vsync: this,
+    );
+    _textController = AnimationController(
+      duration: const Duration(milliseconds: 800),
+      vsync: this,
+    );
+    
+    _logoScale = TweenSequence<double>([
+      TweenSequenceItem(tween: Tween<double>(begin: 0.5, end: 1.1).chain(CurveTween(curve: Curves.easeOutBack)), weight: 70),
+      TweenSequenceItem(tween: Tween<double>(begin: 1.1, end: 1.0).chain(CurveTween(curve: Curves.easeInOut)), weight: 30),
+    ]).animate(_logoController);
+    
+    _logoFade = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _logoController, curve: Curves.easeIn),
+    );
+    
+    _textFade = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _textController, curve: Curves.easeIn),
+    );
+    
+    _textSlide = Tween<Offset>(
+      begin: const Offset(0, 0.3),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: _textController, curve: Curves.easeOutCubic));
+    
+    _logoController.forward();
+    Future.delayed(const Duration(milliseconds: 600), () {
+      if (mounted) _textController.forward();
+    });
+    
     _checkLogin();
+  }
+
+  @override
+  void dispose() {
+    _logoController.dispose();
+    _textController.dispose();
+    super.dispose();
   }
 
   Future<void> _checkLogin() async {
@@ -95,22 +141,38 @@ class _SplashScreenState extends State<SplashScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Image.asset('assets/images/logo.png', width: 120, height: 120),
-              const SizedBox(height: 24),
-              Text(
-                'مبدعون',
-                style: GoogleFonts.amiri(
-                  fontSize: 42,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.darkBrown,
+              FadeTransition(
+                opacity: _logoFade,
+                child: ScaleTransition(
+                  scale: _logoScale,
+                  child: Image.asset('assets/images/logo.png', width: 120, height: 120),
                 ),
               ),
-              const SizedBox(height: 8),
-              Text(
-                'حيثُ تولدُ النصوص',
-                style: GoogleFonts.cairo(
-                  fontSize: 16,
-                  color: AppColors.copper,
+              const SizedBox(height: 24),
+              FadeTransition(
+                opacity: _textFade,
+                child: SlideTransition(
+                  position: _textSlide,
+                  child: Column(
+                    children: [
+                      Text(
+                        'مبدعون',
+                        style: GoogleFonts.amiri(
+                          fontSize: 42,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.darkBrown,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'حيثُ تولدُ النصوص',
+                        style: GoogleFonts.cairo(
+                          fontSize: 16,
+                          color: AppColors.copper,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 32),

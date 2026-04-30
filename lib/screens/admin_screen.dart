@@ -4,6 +4,7 @@ import '../utils/app_colors.dart';
 import '../services/admin_service.dart';
 import 'admin_suggestions_screen.dart';
 import 'admin_reports_screen.dart';
+import 'admin_stats_screen.dart';
 
 class AdminScreen extends StatefulWidget {
   const AdminScreen({super.key});
@@ -203,6 +204,14 @@ class _AdminScreenState extends State<AdminScreen> {
         ),
         centerTitle: true,
         actions: [
+          IconButton(
+            icon: const Icon(Icons.bar_chart, color: AppColors.darkBrown),
+            tooltip: 'الإحصائيات',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const AdminStatsScreen()),
+            ),
+          ),
           IconButton(
             icon: const Icon(Icons.flag_outlined, color: AppColors.error),
             tooltip: 'البلاغات',

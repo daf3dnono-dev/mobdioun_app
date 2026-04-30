@@ -10,6 +10,7 @@ import 'text_detail_screen.dart';
 import 'notifications_screen.dart';
 import 'search_screen.dart';
 import 'trending_tags_screen.dart';
+import 'explore_screen.dart';
 import '../widgets/text_options_sheet.dart';
 import 'user_profile_screen.dart';
 
@@ -23,6 +24,9 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   List<dynamic> _texts = [];
   bool _isLoading = true;
+  bool _isLoadingMore = false;
+  bool _hasMore = true;
+  final ScrollController _scrollController = ScrollController();
   String _selectedFilter = 'الكل';
   final Set<int> _likedTexts = {};
   int _unreadCount = 0;
@@ -35,6 +39,49 @@ class _HomeScreenState extends State<HomeScreen> {
     _loadTexts();
     _loadUnreadCount();
     _initPushNotifications();
+    _scrollController.addListener(_onScroll);
+  }
+
+  @override
+  void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 300) {
+      if (!_isLoadingMore && _hasMore && !_isLoading) {
+        _loadMoreTexts();
+      }
+    }
+  }
+
+  Future<void> _loadMoreTexts() async {
+    if (_isLoadingMore || !_hasMore) return;
+    setState(() => _isLoadingMore = true);
+
+    String? typeFilter;
+    if (_selectedFilter == 'خواطر') typeFilter = 'خاطرة';
+    else if (_selectedFilter == 'قصائد') typeFilter = 'قصيدة';
+    else if (_selectedFilter == 'اقتباسات') typeFilter = 'اقتباس';
+    else if (_selectedFilter == 'قصص قصيرة') typeFilter = 'قصة قصيرة';
+    else if (_selectedFilter == 'مقالات') typeFilter = 'مقال';
+
+    final result = await TextService.getTexts(
+      skip: _texts.length,
+      limit: 20,
+      textType: typeFilter,
+    );
+
+    if (mounted) {
+      final newTexts = result['success'] ? result['texts'] as List : [];
+      setState(() {
+        _texts.addAll(newTexts);
+        _hasMore = newTexts.length >= 20;
+        _isLoadingMore = false;
+      });
+    }
   }
 
   Future<void> _initPushNotifications() async {
@@ -57,11 +104,12 @@ class _HomeScreenState extends State<HomeScreen> {
     else if (_selectedFilter == 'قصص قصيرة') typeFilter = 'قصة قصيرة';
     else if (_selectedFilter == 'مقالات') typeFilter = 'مقال';
 
-    final result = await TextService.getTexts(textType: typeFilter);
+    final result = await TextService.getTexts(textType: typeFilter, limit: 20);
     if (mounted) {
       setState(() {
         _texts = result['success'] ? result['texts'] : [];
         _isLoading = false;
+        _hasMore = (_texts.length >= 20);
       });
       _checkLikedStatus();
     }
@@ -142,6 +190,7 @@ class _HomeScreenState extends State<HomeScreen> {
           onRefresh: _loadTexts,
           color: AppColors.copper,
           child: CustomScrollView(
+            controller: _scrollController,
             slivers: [
               SliverToBoxAdapter(child: _buildHeader(context)),
               SliverToBoxAdapter(child: _buildBanner(context)),
@@ -161,6 +210,25 @@ class _HomeScreenState extends State<HomeScreen> {
                   delegate: SliverChildBuilderDelegate(
                     (context, index) => _buildTextCard(_texts[index], index),
                     childCount: _texts.length,
+                  ),
+                ),
+              if (_isLoadingMore)
+                const SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.all(20),
+                    child: Center(child: CircularProgressIndicator(color: AppColors.copper)),
+                  ),
+                ),
+              if (!_hasMore && _texts.isNotEmpty)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Center(
+                      child: Text(
+                        '— نهاية القائمة —',
+                        style: GoogleFonts.cairo(fontSize: 12, color: AppColors.copper.withValues(alpha: 0.6)),
+                      ),
+                    ),
                   ),
                 ),
               const SliverToBoxAdapter(child: SizedBox(height: 100)),
@@ -188,6 +256,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(builder: (_) => const SearchScreen()),
+                );
+              }),
+              const SizedBox(width: 8),
+              _circleButton(Icons.explore, () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const ExploreScreen()),
                 );
               }),
               const SizedBox(width: 8),

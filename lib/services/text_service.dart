@@ -109,6 +109,44 @@ class TextService {
     }
   }
 
+
+  // تعديل نص
+  static Future<Map<String, dynamic>> updateText({
+    required int textId,
+    required String content,
+    String? title,
+  }) async {
+    final token = await _getToken();
+    if (token == null) {
+      return {'success': false, 'message': 'يجب تسجيل الدخول'};
+    }
+
+    try {
+      final body = <String, dynamic>{'content': content};
+      if (title != null && title.isNotEmpty) {
+        body['title'] = title;
+      }
+
+      final response = await http.put(
+        Uri.parse('${AppConstants.apiUrl}/texts/$textId'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode(body),
+      ).timeout(const Duration(seconds: 15));
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(utf8.decode(response.bodyBytes));
+        return {'success': true, 'text': data};
+      }
+      return {'success': false, 'message': 'خطأ في التحديث'};
+    } catch (e) {
+      developer.log('Error: $e', name: 'TextService');
+      return {'success': false, 'message': 'تعذّر الاتصال'};
+    }
+  }
+
   // حذف نص
   static Future<bool> deleteText(int textId) async {
     final token = await _getToken();

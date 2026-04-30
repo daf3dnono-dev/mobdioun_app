@@ -5,6 +5,8 @@ import '../utils/app_colors.dart';
 import '../services/community_service.dart';
 import '../services/admin_service.dart';
 import '../services/auth_service.dart';
+import '../services/text_service.dart';
+import '../screens/edit_text_screen.dart';
 
 class TextOptionsSheet extends StatelessWidget {
   final int textId;
@@ -12,6 +14,7 @@ class TextOptionsSheet extends StatelessWidget {
   final String authorName;
   final bool isPinned;
   final VoidCallback? onChanged;
+  final Map<String, dynamic>? textData;
 
   const TextOptionsSheet({
     super.key,
@@ -20,6 +23,7 @@ class TextOptionsSheet extends StatelessWidget {
     required this.authorName,
     this.isPinned = false,
     this.onChanged,
+    this.textData,
   });
 
   static Future<void> show(
@@ -29,6 +33,7 @@ class TextOptionsSheet extends StatelessWidget {
     required String authorName,
     bool isPinned = false,
     VoidCallback? onChanged,
+    Map<String, dynamic>? textData,
   }) async {
     final user = await AuthService.getUser();
     final isAdmin = (user?['role']?.toString().toLowerCase()) == 'admin';
@@ -46,6 +51,7 @@ class TextOptionsSheet extends StatelessWidget {
         isOwnText: isOwnText,
         isAdmin: isAdmin,
         onChanged: onChanged,
+        textData: textData,
       ),
     );
   }
@@ -62,6 +68,7 @@ class _OptionsSheet extends StatelessWidget {
   final bool isOwnText;
   final bool isAdmin;
   final VoidCallback? onChanged;
+  final Map<String, dynamic>? textData;
 
   const _OptionsSheet({
     required this.textId,
@@ -71,6 +78,7 @@ class _OptionsSheet extends StatelessWidget {
     required this.isOwnText,
     required this.isAdmin,
     this.onChanged,
+    this.textData,
   });
 
   @override
@@ -103,6 +111,39 @@ class _OptionsSheet extends StatelessWidget {
                 _showSnack(context, 'تم نسخ الرابط');
               },
             ),
+
+            // خيارات الكاتب نفسه (تعديل + حذف)
+            if (isOwnText) ...[
+              const Divider(height: 1, color: AppColors.darkBeige),
+              _option(
+                context,
+                icon: Icons.edit_outlined,
+                title: 'تعديل النص',
+                color: AppColors.copper,
+                onTap: () {
+                  Navigator.pop(context);
+                  if (textData != null) {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => EditTextScreen(text: textData!)),
+                    ).then((updated) {
+                      if (updated == true && onChanged != null) onChanged!();
+                    });
+                  }
+                },
+              ),
+              const Divider(height: 1, color: AppColors.darkBeige),
+              _option(
+                context,
+                icon: Icons.delete_outline,
+                title: 'حذف النص',
+                color: AppColors.error,
+                onTap: () {
+                  Navigator.pop(context);
+                  _confirmDeleteOwnText(context);
+                },
+              ),
+            ],
 
             // خيارات الأدمن
             if (isAdmin) ...[
@@ -291,6 +332,49 @@ class _OptionsSheet extends StatelessWidget {
                       },
                       style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
                       child: Text('حظر', style: GoogleFonts.cairo(color: Colors.white, fontWeight: FontWeight.bold)),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _confirmDeleteOwnText(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.warning, size: 50, color: AppColors.error),
+              const SizedBox(height: 12),
+              Text('حذف نصك؟', style: GoogleFonts.amiri(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.error)),
+              const SizedBox(height: 8),
+              Text('لا يمكن التراجع', style: GoogleFonts.cairo(fontSize: 13, color: AppColors.mediumBrown), textAlign: TextAlign.center),
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(context), child: Text('إلغاء', style: GoogleFonts.cairo(color: AppColors.darkBrown)))),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () async {
+                        Navigator.pop(context);
+                        final success = await TextService.deleteText(textId);
+                        if (context.mounted && success) {
+                          _showSnack(context, 'تم حذف النص');
+                          if (onChanged != null) onChanged!();
+                        }
+                      },
+                      style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
+                      child: Text('حذف', style: GoogleFonts.cairo(color: Colors.white, fontWeight: FontWeight.bold)),
                     ),
                   ),
                 ],

@@ -210,4 +210,23 @@ class AdminService {
     }
     return {'success': false};
   }
+  // إحصائيات
+  static Future<Map<String, dynamic>?> getStats() async {
+    final token = await _getToken();
+    if (token == null) return null;
+
+    try {
+      final response = await http.get(
+        Uri.parse('${AppConstants.apiUrl}/admin/stats'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 15));
+
+      if (response.statusCode == 200) {
+        return jsonDecode(utf8.decode(response.bodyBytes));
+      }
+    } catch (e) {
+      developer.log('Error: $e', name: 'AdminService');
+    }
+    return null;
+  }
 }

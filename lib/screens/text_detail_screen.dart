@@ -4,6 +4,7 @@ import '../utils/app_colors.dart';
 import '../widgets/hashtag_text.dart';
 import '../widgets/text_options_sheet.dart';
 import '../services/interactions_service.dart';
+import '../services/repost_service.dart';
 import '../services/bookmark_service.dart';
 import '../services/text_service.dart';
 import 'user_profile_screen.dart';
@@ -26,6 +27,13 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
   int _viewsCount = 0;
   List<dynamic> _comments = [];
   bool _isLoadingComments = true;
+  final Map<int, List<dynamic>> _replies = {};
+  final Map<int, bool> _showReplies = {};
+  int? _replyingTo;
+  String? _replyingToName;
+  final TextEditingController _replyController = TextEditingController();
+  bool _isReposted = false;
+  int _repostsCount = 0;
   bool _isSubmitting = false;
 
   @override
@@ -38,6 +46,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
     _loadLikeStatus();
     _loadBookmarkStatus();
     _loadComments();
+    _loadRepostStatus();
   }
 
   Future<void> _loadFullText() async {
@@ -182,6 +191,83 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
       return '${date.day}/${date.month}/${date.year}';
     } catch (e) {
       return '';
+    }
+  }
+
+
+
+  Future<void> _loadRepostStatus() async {
+    final status = await RepostService.getStatus(widget.text['id']);
+    if (mounted) {
+      setState(() {
+        _isReposted = status['is_reposted'] ?? false;
+        _repostsCount = status['reposts_count'] ?? 0;
+      });
+    }
+  }
+
+  Future<void> _toggleRepost() async {
+    setState(() {
+      _isReposted = !_isReposted;
+      _repostsCount += _isReposted ? 1 : -1;
+    });
+    final result = await RepostService.toggleRepost(widget.text['id']);
+    if (mounted && result['success']) {
+      setState(() {
+        _isReposted = result['is_reposted'];
+        _repostsCount = result['reposts_count'];
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(_isReposted ? 'تم إعادة النشر 🔁' : 'تم إلغاء إعادة النشر', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+          backgroundColor: AppColors.darkBrown,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          margin: const EdgeInsets.all(16),
+        ),
+      );
+    }
+  }
+
+  Future<void> _toggleReplies(int commentId) async {
+    setState(() {
+      _showReplies[commentId] = !(_showReplies[commentId] ?? false);
+    });
+    if (_showReplies[commentId] == true && _replies[commentId] == null) {
+      final result = await InteractionsService.getReplies(commentId);
+      final replies = result["success"] == true ? (result["replies"] as List? ?? []) : [];
+      if (mounted) {
+        setState(() => _replies[commentId] = replies);
+      }
+    }
+  }
+
+  Future<void> _sendReply(int commentId) async {
+    final text = _replyController.text.trim();
+    if (text.isEmpty) return;
+
+    final result = await InteractionsService.addComment(
+      textId: widget.text['id'],
+      content: text,
+      parentId: commentId,
+    );
+
+    if (result['success']) {
+      _replyController.clear();
+      if (mounted) {
+        setState(() {
+          _replyingTo = null;
+          _replyingToName = null;
+          _replies.remove(commentId);
+          _showReplies[commentId] = true;
+        });
+      }
+      // أعد تحميل الردود
+      final result = await InteractionsService.getReplies(commentId);
+      final replies = result["success"] == true ? (result["replies"] as List? ?? []) : [];
+      if (mounted) {
+        setState(() => _replies[commentId] = replies);
+      }
     }
   }
 
@@ -379,6 +465,17 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
                           label: '$_commentsCount',
                           color: AppColors.copper,
                           onTap: () {},
+                        ),
+                        Container(
+                          width: 1,
+                          height: 30,
+                          color: AppColors.copper.withValues(alpha: 0.2),
+                        ),
+                        _buildActionButton(
+                          icon: Icons.repeat,
+                          label: '$_repostsCount',
+                          color: _isReposted ? AppColors.copper : AppColors.copper.withValues(alpha: 0.6),
+                          onTap: _toggleRepost,
                         ),
                         Container(
                           width: 1,
@@ -653,6 +750,128 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
             textDirection: TextDirection.rtl,
             textAlign: TextAlign.right,
           ),
+          const SizedBox(height: 6),
+          // أزرار: رد + عرض الردود
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              if ((comment['replies_count'] ?? 0) > 0) ...[
+                TextButton.icon(
+                  onPressed: () => _toggleReplies(comment['id']),
+                  icon: Icon(
+                    _showReplies[comment['id']] == true ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                    color: AppColors.copper, size: 16,
+                  ),
+                  label: Text(
+                    '${comment['replies_count']} رد',
+                    style: GoogleFonts.cairo(fontSize: 11, color: AppColors.copper, fontWeight: FontWeight.bold),
+                  ),
+                  style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0), minimumSize: Size.zero),
+                ),
+                const SizedBox(width: 4),
+              ],
+              TextButton.icon(
+                onPressed: () {
+                  setState(() {
+                    _replyingTo = comment['id'];
+                    _replyingToName = fullName;
+                  });
+                },
+                icon: const Icon(Icons.reply, color: AppColors.copper, size: 16),
+                label: Text('رد', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.copper, fontWeight: FontWeight.bold)),
+                style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0), minimumSize: Size.zero),
+              ),
+            ],
+          ),
+          
+          // عرض حقل الرد لو هذا التعليق محدد
+          if (_replyingTo == comment['id']) ...[
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: AppColors.paperWhite,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.send, color: AppColors.copper, size: 20),
+                    onPressed: () => _sendReply(comment['id']),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: TextField(
+                      controller: _replyController,
+                      textDirection: TextDirection.rtl,
+                      style: GoogleFonts.cairo(fontSize: 13),
+                      decoration: InputDecoration(
+                        hintText: 'رد على $_replyingToName...',
+                        hintStyle: GoogleFonts.cairo(fontSize: 12, color: AppColors.copper.withValues(alpha: 0.6)),
+                        border: InputBorder.none,
+                        isDense: true,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          
+          // عرض الردود
+          if (_showReplies[comment['id']] == true && _replies[comment['id']] != null) ...[
+            const SizedBox(height: 8),
+            Padding(
+              padding: const EdgeInsets.only(right: 24),
+              child: Column(
+                children: [
+                  ..._replies[comment['id']]!.map((reply) {
+                    final replyUser = reply['user'] ?? {};
+                    final replyName = replyUser['full_name'] ?? replyUser['username'] ?? 'مستخدم';
+                    final replyAvatar = replyUser['avatar_url'];
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 6),
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: AppColors.paperWhite,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              Text(replyName, style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.darkBrown)),
+                              const SizedBox(width: 6),
+                              CircleAvatar(
+                                radius: 12,
+                                backgroundColor: AppColors.darkBeige,
+                                backgroundImage: replyAvatar != null ? NetworkImage(replyAvatar) : null,
+                                child: replyAvatar == null ? const Icon(Icons.person, color: AppColors.copper, size: 12) : null,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          SizedBox(
+                            width: double.infinity,
+                            child: Text(
+                              reply['content'] ?? '',
+                              style: GoogleFonts.cairo(fontSize: 12, color: AppColors.darkBrown, height: 1.5),
+                              textDirection: TextDirection.rtl,
+                              textAlign: TextAlign.right,
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );
