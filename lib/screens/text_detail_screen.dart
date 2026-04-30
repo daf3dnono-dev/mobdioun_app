@@ -309,6 +309,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
                 textId: widget.text['id'],
                 authorId: author['id'] ?? 0,
                 authorName: fullName,
+                textData: widget.text,
               );
             },
           ),

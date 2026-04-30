@@ -6,6 +6,7 @@ import 'terms_screen.dart';
 import 'privacy_screen.dart';
 import 'support_screen.dart';
 import 'blocked_users_screen.dart';
+import 'notification_settings_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -51,8 +52,11 @@ class SettingsScreen extends StatelessWidget {
           _settingItem(
             icon: Icons.notifications_outlined,
             title: 'الإشعارات',
-            subtitle: 'مفعّلة',
-            onTap: () => _showComingSoon(context, 'إعدادات الإشعارات'),
+            subtitle: 'تحكم في أنواع الإشعارات',
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const NotificationSettingsScreen()),
+            ),
           ),
           const SizedBox(height: 8),
           _settingItem(

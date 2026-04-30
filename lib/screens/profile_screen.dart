@@ -7,6 +7,7 @@ import '../utils/app_colors.dart';
 import '../services/auth_service.dart';
 import '../services/bookmark_service.dart';
 import '../services/text_service.dart';
+import '../services/repost_service.dart';
 import '../services/interactions_service.dart';
 import 'login_screen.dart';
 import 'edit_profile_screen.dart';
@@ -25,6 +26,7 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   Map<String, dynamic>? _user;
   List<dynamic> _myTexts = [];
+  List<dynamic> _myReposts = [];
   List<dynamic> _bookmarks = [];
   bool _isLoadingBookmarks = false;
   bool _isLoadingTexts = true;
@@ -35,6 +37,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.initState();
     _loadUser();
     _loadMyTexts();
+    _loadReposts();
   }
 
   Future<void> _loadUser() async {
@@ -141,6 +144,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         onRefresh: () async {
           await _loadUser();
           await _loadMyTexts();
+    _loadReposts();
         },
         color: AppColors.copper,
         child: SingleChildScrollView(
@@ -390,9 +394,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   child: Row(
                     children: [
                       _buildTab('نصوصي', 0, count: '${_myTexts.length}'),
-                      const SizedBox(width: 24),
+                      const SizedBox(width: 16),
+                      _buildTab('الإعادات', 3, count: '${_myReposts.length}'),
+                      const SizedBox(width: 16),
                       _buildTab('المحفوظات', 1),
-                      const SizedBox(width: 24),
+                      const SizedBox(width: 16),
                       _buildTab('المسودات', 2),
                     ],
                   ),
@@ -485,9 +491,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
         return _emptyTab(Icons.bookmark_border, 'لا توجد نصوص محفوظة', 'احفظ النصوص التي تعجبك');
       }
       return Column(children: _bookmarks.map((text) => _buildTextCard(text)).toList());
+    } else if (_selectedTab == 3) {
+      // الإعادات
+      if (_myReposts.isEmpty) {
+        return _emptyTab(Icons.repeat, 'لا توجد إعادات نشر', 'النصوص التي تعيد نشرها ستظهر هنا');
+      }
+      return Column(children: _myReposts.map((text) => _buildTextCard(text)).toList());
     } else {
       return _emptyTab(Icons.drafts_outlined, 'لا توجد مسودات', 'احفظ كتاباتك كمسودات');
     }
+  }
+
+  Future<void> _loadReposts() async {
+    if (_user == null) return;
+    final reposts = await RepostService.getUserReposts(_user!['id']);
+    if (mounted) setState(() => _myReposts = reposts);
   }
 
   Widget _emptyTab(IconData icon, String title, String subtitle) {

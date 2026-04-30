@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'utils/app_colors.dart';
@@ -6,6 +7,7 @@ import 'services/auth_service.dart';
 import 'screens/login_screen.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'screens/main_navigation.dart';
+import 'screens/onboarding_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -115,13 +117,21 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
 
   Future<void> _checkLogin() async {
     await Future.delayed(const Duration(seconds: 2));
+    final prefs = await SharedPreferences.getInstance();
+    final onboardingDone = prefs.getBool('onboarding_completed') ?? false;
     final isLoggedIn = await AuthService.isLoggedIn();
     if (mounted) {
+      Widget destination;
+      if (isLoggedIn) {
+        destination = const MainNavigation();
+      } else if (!onboardingDone) {
+        destination = const OnboardingScreen();
+      } else {
+        destination = const LoginScreen();
+      }
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(
-          builder: (_) => isLoggedIn ? const MainNavigation() : const LoginScreen(),
-        ),
+        MaterialPageRoute(builder: (_) => destination),
       );
     }
   }

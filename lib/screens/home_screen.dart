@@ -593,6 +593,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         authorName: fullName,
                         isPinned: text['is_pinned'] == true,
                         onChanged: () => _loadTexts(),
+                        textData: text,
                       );
                     },
                     behavior: HitTestBehavior.opaque,
