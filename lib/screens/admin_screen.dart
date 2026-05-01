@@ -358,7 +358,7 @@ class _AdminScreenState extends State<AdminScreen> {
   Future<void> _toggleAdmin(int index) async {
     final user = _users[index];
     final fullName = user['full_name'] ?? user['username'] ?? 'المستخدم';
-    final isAdmin = user['role'] == 'ADMIN';
+    final isAdmin = (user['role']?.toString().toUpperCase()) == 'ADMIN';
     
     final confirmed = await showDialog<bool>(
       context: context,
@@ -421,7 +421,7 @@ class _AdminScreenState extends State<AdminScreen> {
     final isFeatured = user['is_featured'] == true;
     final isActive = user['is_active'] == true;
     final avatarUrl = user['avatar_url'];
-    final isAdmin = user['role'] == 'ADMIN';
+    final isAdmin = (user['role']?.toString().toUpperCase()) == 'ADMIN';
 
     return Container(
       margin: const EdgeInsets.only(bottom: 8),

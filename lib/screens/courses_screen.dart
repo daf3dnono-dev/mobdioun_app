@@ -4,6 +4,7 @@ import '../utils/app_colors.dart';
 import '../services/course_service.dart';
 import 'support_screen.dart';
 import 'create_course_screen.dart';
+import 'course_detail_screen.dart';
 
 class CoursesScreen extends StatefulWidget {
   const CoursesScreen({super.key});
@@ -160,7 +161,12 @@ class _CoursesScreenState extends State<CoursesScreen> {
   Widget _courseCard(Map<String, dynamic> course) {
     final instructor = course['instructor'] ?? {};
     
-    return Container(
+    return GestureDetector(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => CourseDetailScreen(courseId: course['id'], initialCourse: course)),
+      ),
+      child: Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -243,6 +249,7 @@ class _CoursesScreenState extends State<CoursesScreen> {
           ),
         ],
       ),
+    ),
     );
   }
 }

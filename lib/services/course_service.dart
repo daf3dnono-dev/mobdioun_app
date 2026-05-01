@@ -105,4 +105,132 @@ class CourseService {
     }
     return [];
   }
+  // تفاصيل دورة
+  static Future<Map<String, dynamic>?> getCourse(int courseId) async {
+    final token = await _getToken();
+    try {
+      final response = await http.get(
+        Uri.parse('${AppConstants.apiUrl}/courses/$courseId'),
+        headers: token != null ? {'Authorization': 'Bearer $token'} : {},
+      ).timeout(const Duration(seconds: 10));
+
+      if (response.statusCode == 200) {
+        return jsonDecode(utf8.decode(response.bodyBytes));
+      }
+    } catch (e) {
+      developer.log('Error: $e', name: 'CourseService');
+    }
+    return null;
+  }
+
+  // دروس الدورة
+  static Future<List<dynamic>> getLessons(int courseId) async {
+    final token = await _getToken();
+    try {
+      final response = await http.get(
+        Uri.parse('${AppConstants.apiUrl}/courses/$courseId/lessons'),
+        headers: token != null ? {'Authorization': 'Bearer $token'} : {},
+      ).timeout(const Duration(seconds: 10));
+
+      if (response.statusCode == 200) {
+        return jsonDecode(utf8.decode(response.bodyBytes));
+      }
+    } catch (e) {
+      developer.log('Error: $e', name: 'CourseService');
+    }
+    return [];
+  }
+  // إضافة درس
+  static Future<Map<String, dynamic>> createLesson({
+    required int courseId,
+    required String title,
+    String? description,
+    String? content,
+    String? videoUrl,
+    String? audioUrl,
+    int durationSeconds = 0,
+    int orderIndex = 0,
+    bool hasPractice = true,
+    String? practicePrompt,
+  }) async {
+    final token = await _getToken();
+    if (token == null) return {'success': false, 'message': 'سجل دخول'};
+
+    try {
+      final response = await http.post(
+        Uri.parse('${AppConstants.apiUrl}/courses/$courseId/lessons'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({
+          'title': title,
+          'description': description,
+          'content': content,
+          'video_url': videoUrl,
+          'audio_url': audioUrl,
+          'duration_seconds': durationSeconds,
+          'order_index': orderIndex,
+          'has_practice': hasPractice,
+          'practice_prompt': practicePrompt,
+        }),
+      ).timeout(const Duration(seconds: 15));
+
+      if (response.statusCode == 200) {
+        return {'success': true, 'lesson': jsonDecode(utf8.decode(response.bodyBytes))};
+      }
+      final data = jsonDecode(utf8.decode(response.bodyBytes));
+      return {'success': false, 'message': data['detail'] ?? 'خطأ'};
+    } catch (e) {
+      return {'success': false, 'message': 'تعذّر الاتصال'};
+    }
+  }
+  // تقديم تطبيق على درس
+  static Future<Map<String, dynamic>> submitPractice({
+    required int lessonId,
+    required String content,
+    String? audioUrl,
+  }) async {
+    final token = await _getToken();
+    if (token == null) return {'success': false, 'message': 'سجل دخول'};
+
+    try {
+      final response = await http.post(
+        Uri.parse('${AppConstants.apiUrl}/courses/lessons/$lessonId/submit'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({
+          'content': content,
+          'audio_url': audioUrl,
+        }),
+      ).timeout(const Duration(seconds: 15));
+
+      if (response.statusCode == 200) {
+        return {'success': true};
+      }
+      return {'success': false, 'message': 'خطأ'};
+    } catch (e) {
+      return {'success': false, 'message': 'تعذّر الاتصال'};
+    }
+  }
+
+  // عرض تطبيقات الطلاب
+  static Future<List<dynamic>> getSubmissions(int lessonId) async {
+    final token = await _getToken();
+    try {
+      final response = await http.get(
+        Uri.parse('${AppConstants.apiUrl}/courses/lessons/$lessonId/submissions'),
+        headers: token != null ? {'Authorization': 'Bearer $token'} : {},
+      ).timeout(const Duration(seconds: 10));
+
+      if (response.statusCode == 200) {
+        return jsonDecode(utf8.decode(response.bodyBytes));
+      }
+    } catch (e) {
+      developer.log('Error: $e', name: 'CourseService');
+    }
+    return [];
+  }
 }
