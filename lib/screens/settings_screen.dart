@@ -5,6 +5,7 @@ import 'about_screen.dart';
 import 'terms_screen.dart';
 import 'privacy_screen.dart';
 import 'support_screen.dart';
+import 'my_tickets_screen.dart';
 import 'blocked_users_screen.dart';
 import 'notification_settings_screen.dart';
 
@@ -74,6 +75,13 @@ class SettingsScreen extends StatelessWidget {
             icon: Icons.support_agent,
             title: 'الدعم الفني',
             onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SupportScreen())),
+          ),
+          const SizedBox(height: 8),
+          _settingItem(
+            icon: Icons.confirmation_number_outlined,
+            title: 'تذاكري',
+            subtitle: 'متابعة طلبات الدعم والمقترحات',
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MyTicketsScreen())),
           ),
           const SizedBox(height: 8),
           _settingItem(

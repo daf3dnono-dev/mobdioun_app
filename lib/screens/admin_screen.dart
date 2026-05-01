@@ -338,6 +338,84 @@ class _AdminScreenState extends State<AdminScreen> {
     );
   }
 
+  Future<void> _toggleCoursePermission(int index) async {
+    final user = _users[index];
+    final result = await AdminService.toggleCoursePermission(user['id']);
+    if (mounted && result['success']) {
+      setState(() => _users[index]['can_create_courses'] = result['can_create_courses']);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            result['can_create_courses'] ? 'تم منح صلاحية الدورات' : 'تم سحب صلاحية الدورات',
+            style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+          ),
+          backgroundColor: AppColors.darkBrown,
+        ),
+      );
+    }
+  }
+
+  Future<void> _toggleAdmin(int index) async {
+    final user = _users[index];
+    final fullName = user['full_name'] ?? user['username'] ?? 'المستخدم';
+    final isAdmin = user['role'] == 'ADMIN';
+    
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(isAdmin ? Icons.remove_moderator : Icons.admin_panel_settings, size: 50, color: AppColors.darkBrown),
+              const SizedBox(height: 12),
+              Text(
+                isAdmin ? 'إلغاء أدمنية $fullName؟' : 'منح $fullName أدمنية؟',
+                style: GoogleFonts.amiri(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.darkBrown),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                isAdmin ? 'سيفقد كل صلاحيات الإدارة' : 'سيحصل على كامل صلاحيات الإدارة',
+                style: GoogleFonts.cairo(fontSize: 12, color: AppColors.mediumBrown),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(context, false), child: Text('إلغاء', style: GoogleFonts.cairo(color: AppColors.darkBrown)))),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () => Navigator.pop(context, true),
+                      style: ElevatedButton.styleFrom(backgroundColor: AppColors.darkBrown, foregroundColor: AppColors.lightBeige),
+                      child: Text('تأكيد', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    
+    if (confirmed == true && mounted) {
+      final result = await AdminService.toggleAdmin(user['id']);
+      if (mounted && result['success']) {
+        setState(() => _users[index]['role'] = result['role']);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('تم التحديث', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+            backgroundColor: AppColors.darkBrown,
+          ),
+        );
+      }
+    }
+  }
+
   Widget _buildUserCard(Map<String, dynamic> user, int index) {
     final isVerified = user['is_verified'] == true;
     final isFeatured = user['is_featured'] == true;
@@ -419,10 +497,10 @@ class _AdminScreenState extends State<AdminScreen> {
               ),
             ],
           ),
+          const SizedBox(height: 8),
+          const Divider(height: 1),
+          const SizedBox(height: 8),
           if (!isAdmin) ...[
-            const SizedBox(height: 8),
-            const Divider(height: 1),
-            const SizedBox(height: 8),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
@@ -446,7 +524,25 @@ class _AdminScreenState extends State<AdminScreen> {
                 ),
               ],
             ),
+            const SizedBox(height: 8),
           ],
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              _adminAction(
+                icon: user['can_create_courses'] == true ? Icons.school : Icons.school_outlined,
+                label: user['can_create_courses'] == true ? 'مدرّب' : 'منح صلاحية دورات',
+                color: user['can_create_courses'] == true ? AppColors.copper : AppColors.mediumBrown,
+                onTap: () => _toggleCoursePermission(index),
+              ),
+              _adminAction(
+                icon: isAdmin ? Icons.admin_panel_settings : Icons.admin_panel_settings_outlined,
+                label: isAdmin ? 'إلغاء أدمن' : 'منح أدمن',
+                color: isAdmin ? AppColors.darkBrown : AppColors.mediumBrown,
+                onTap: () => _toggleAdmin(index),
+              ),
+            ],
+          ),
         ],
       ),
     );

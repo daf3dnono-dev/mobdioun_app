@@ -229,4 +229,61 @@ class AdminService {
     }
     return null;
   }
+  // منح/سحب صلاحية إنشاء الدورات
+  static Future<Map<String, dynamic>> toggleCoursePermission(int userId) async {
+    final token = await _getToken();
+    if (token == null) return {'success': false};
+
+    try {
+      final response = await http.patch(
+        Uri.parse('${AppConstants.apiUrl}/admin/users/$userId/toggle-course-permission'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 10));
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(utf8.decode(response.bodyBytes));
+        return {'success': true, 'can_create_courses': data['can_create_courses']};
+      }
+    } catch (e) {
+      developer.log('Error: $e', name: 'AdminService');
+    }
+    return {'success': false};
+  }
+
+  // ترقية إلى أدمن
+  static Future<Map<String, dynamic>> toggleAdmin(int userId) async {
+    final token = await _getToken();
+    if (token == null) return {'success': false};
+
+    try {
+      final response = await http.patch(
+        Uri.parse('${AppConstants.apiUrl}/admin/users/$userId/toggle-admin'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 10));
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(utf8.decode(response.bodyBytes));
+        return {'success': true, 'role': data['role']};
+      }
+    } catch (e) {
+      developer.log('Error: $e', name: 'AdminService');
+    }
+    return {'success': false};
+  }
+
+  // الرد على تذكرة
+  static Future<bool> respondToSuggestion(int suggestionId, String response) async {
+    final token = await _getToken();
+    if (token == null) return false;
+
+    try {
+      final res = await http.patch(
+        Uri.parse('${AppConstants.apiUrl}/admin/suggestions/$suggestionId/respond?response=${Uri.encodeComponent(response)}'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 10));
+      return res.statusCode == 200;
+    } catch (e) {
+      return false;
+    }
+  }
 }

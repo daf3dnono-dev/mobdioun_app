@@ -46,6 +46,69 @@ class _AdminSuggestionsScreenState extends State<AdminSuggestionsScreen> {
     }
   }
 
+  Future<void> _showResponseDialog(Map<String, dynamic> suggestion) async {
+    final controller = TextEditingController(text: suggestion['admin_response'] ?? '');
+    
+    showDialog(
+      context: context,
+      builder: (context) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text('الرد على التذكرة', style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
+              const SizedBox(height: 16),
+              TextField(
+                controller: controller,
+                textDirection: TextDirection.rtl,
+                maxLines: 6,
+                style: GoogleFonts.cairo(color: AppColors.darkBrown),
+                decoration: InputDecoration(
+                  hintText: 'اكتب الرد هنا...',
+                  hintStyle: GoogleFonts.cairo(color: AppColors.copper.withValues(alpha: 0.6)),
+                  filled: true,
+                  fillColor: AppColors.cream,
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(context), child: Text('إلغاء', style: GoogleFonts.cairo(color: AppColors.darkBrown)))),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () async {
+                        final text = controller.text.trim();
+                        if (text.isEmpty) return;
+                        Navigator.pop(context);
+                        final success = await AdminService.respondToSuggestion(suggestion['id'], text);
+                        if (mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(success ? 'تم إرسال الرد ✓' : 'حدث خطأ', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+                              backgroundColor: success ? AppColors.darkBrown : AppColors.error,
+                            ),
+                          );
+                          if (success) _load();
+                        }
+                      },
+                      style: ElevatedButton.styleFrom(backgroundColor: AppColors.darkBrown, foregroundColor: AppColors.lightBeige),
+                      child: Text('إرسال', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -54,29 +117,13 @@ class _AdminSuggestionsScreenState extends State<AdminSuggestionsScreen> {
         backgroundColor: AppColors.paperWhite,
         elevation: 0,
         iconTheme: const IconThemeData(color: AppColors.darkBrown),
-        title: Text(
-          'المقترحات',
-          style: GoogleFonts.amiri(
-            fontSize: 22,
-            fontWeight: FontWeight.w900,
-            color: AppColors.darkBrown,
-          ),
-        ),
+        title: Text('المقترحات والدعم', style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
         centerTitle: true,
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator(color: AppColors.copper))
           : _suggestions.isEmpty
-              ? Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.lightbulb_outline, size: 80, color: AppColors.copper.withValues(alpha: 0.3)),
-                      const SizedBox(height: 16),
-                      Text('لا توجد مقترحات', style: GoogleFonts.cairo(fontSize: 16, color: AppColors.mediumBrown, fontWeight: FontWeight.bold)),
-                    ],
-                  ),
-                )
+              ? Center(child: Text('لا توجد تذاكر', style: GoogleFonts.cairo(fontSize: 16, color: AppColors.mediumBrown)))
               : RefreshIndicator(
                   onRefresh: _load,
                   color: AppColors.copper,
@@ -86,12 +133,14 @@ class _AdminSuggestionsScreenState extends State<AdminSuggestionsScreen> {
                     itemBuilder: (context, index) {
                       final s = _suggestions[index];
                       final user = s['user'] ?? {};
+                      final hasResponse = s['admin_response'] != null;
+                      
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 8),
                         child: Container(
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
-                            color: s['is_read'] == true ? AppColors.cream : AppColors.lightBeige,
+                            color: hasResponse ? AppColors.cream : AppColors.lightBeige,
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(color: AppColors.darkBeige.withValues(alpha: 0.3)),
                           ),
@@ -101,17 +150,18 @@ class _AdminSuggestionsScreenState extends State<AdminSuggestionsScreen> {
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Text(_formatDate(s['created_at']), style: GoogleFonts.cairo(fontSize: 11, color: AppColors.copper)),
-                                  Row(
-                                    children: [
-                                      Text(
-                                        '@${user['username'] ?? '...'}',
-                                        style: GoogleFonts.cairo(fontSize: 12, color: AppColors.mediumBrown),
-                                      ),
-                                      const SizedBox(width: 6),
-                                      const Icon(Icons.person, size: 16, color: AppColors.copper),
-                                    ],
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                    decoration: BoxDecoration(
+                                      color: hasResponse ? AppColors.copper : AppColors.error,
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: Text(
+                                      hasResponse ? 'تم الرد ✓' : 'جديد',
+                                      style: GoogleFonts.cairo(fontSize: 10, color: Colors.white, fontWeight: FontWeight.bold),
+                                    ),
                                   ),
+                                  Text(_formatDate(s['created_at']), style: GoogleFonts.cairo(fontSize: 11, color: AppColors.copper)),
                                 ],
                               ),
                               const SizedBox(height: 8),
@@ -119,11 +169,7 @@ class _AdminSuggestionsScreenState extends State<AdminSuggestionsScreen> {
                                 width: double.infinity,
                                 child: Text(
                                   s['title'] ?? '',
-                                  style: GoogleFonts.amiri(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w900,
-                                    color: AppColors.darkBrown,
-                                  ),
+                                  style: GoogleFonts.amiri(fontSize: 16, fontWeight: FontWeight.w900, color: AppColors.darkBrown),
                                   textDirection: TextDirection.rtl,
                                   textAlign: TextAlign.right,
                                 ),
@@ -136,6 +182,48 @@ class _AdminSuggestionsScreenState extends State<AdminSuggestionsScreen> {
                                   style: GoogleFonts.cairo(fontSize: 13, color: AppColors.darkBrown, height: 1.6),
                                   textDirection: TextDirection.rtl,
                                   textAlign: TextAlign.right,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text('من: @${user['username'] ?? '...'}', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.mediumBrown)),
+                              const SizedBox(height: 8),
+                              if (hasResponse) ...[
+                                Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.all(10),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.paperWhite,
+                                    borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(color: AppColors.copper.withValues(alpha: 0.3)),
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.end,
+                                    children: [
+                                      Text('ردك:', style: GoogleFonts.cairo(fontSize: 10, color: AppColors.copper, fontWeight: FontWeight.bold)),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        s['admin_response'],
+                                        style: GoogleFonts.cairo(fontSize: 12, color: AppColors.darkBrown, height: 1.5),
+                                        textDirection: TextDirection.rtl,
+                                        textAlign: TextAlign.right,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                              ],
+                              SizedBox(
+                                width: double.infinity,
+                                child: ElevatedButton.icon(
+                                  onPressed: () => _showResponseDialog(s),
+                                  icon: const Icon(Icons.reply, size: 16),
+                                  label: Text(hasResponse ? 'تعديل الرد' : 'الرد', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 12)),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: AppColors.darkBrown,
+                                    foregroundColor: AppColors.lightBeige,
+                                    padding: const EdgeInsets.symmetric(vertical: 8),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                                  ),
                                 ),
                               ),
                             ],
