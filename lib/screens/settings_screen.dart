@@ -6,6 +6,7 @@ import 'terms_screen.dart';
 import 'privacy_screen.dart';
 import 'support_screen.dart';
 import 'my_tickets_screen.dart';
+import 'my_courses_screen.dart';
 import 'blocked_users_screen.dart';
 import 'notification_settings_screen.dart';
 
@@ -75,6 +76,13 @@ class SettingsScreen extends StatelessWidget {
             icon: Icons.support_agent,
             title: 'الدعم الفني',
             onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SupportScreen())),
+          ),
+          const SizedBox(height: 8),
+          _settingItem(
+            icon: Icons.school_outlined,
+            title: 'دوراتي',
+            subtitle: 'الدورات المسجّلة والمدرّسة',
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MyCoursesScreen())),
           ),
           const SizedBox(height: 8),
           _settingItem(

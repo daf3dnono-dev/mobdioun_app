@@ -401,7 +401,11 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => LessonScreen(lesson: lesson, lessonNumber: number),
+                    builder: (_) => LessonScreen(
+                      lesson: lesson,
+                      lessonNumber: number,
+                      courseInstructorId: _course?['instructor']?['id'],
+                    ),
                   ),
                 );
               }
