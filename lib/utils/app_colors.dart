@@ -12,6 +12,6 @@ class AppColors {
 }
 
 class AppConstants {
-  static const String baseUrl = 'https://mobdioun.duckdns.org';
+  static const String baseUrl = 'https://kuzan.duckdns.org';
   static const String apiUrl = '$baseUrl/api/v1';
 }
