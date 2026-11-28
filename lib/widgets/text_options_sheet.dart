@@ -106,7 +106,7 @@ class _OptionsSheet extends StatelessWidget {
               icon: Icons.link,
               title: 'نسخ الرابط',
               onTap: () {
-                Clipboard.setData(ClipboardData(text: 'https://mobdioun.duckdns.org/text/$textId'));
+                Clipboard.setData(ClipboardData('https://kuzan.duckdns.org/text/$textId'));
                 Navigator.pop(context);
                 _showSnack(context, 'تم نسخ الرابط');
               },
