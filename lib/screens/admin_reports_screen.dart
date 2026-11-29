@@ -128,7 +128,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.warning, size: 50, color: AppColors.error),
+               Icon(Icons.warning, size: 50, color: AppColors.error),
               const SizedBox(height: 12),
               Text('حذف الحساب نهائياً', style: GoogleFonts.amiri(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.error)),
               const SizedBox(height: 8),
@@ -185,12 +185,12 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.paperWhite,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppColors.darkBrown),
+        iconTheme:  IconThemeData(color: AppColors.darkBrown),
         title: Text('البلاغات', style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
         centerTitle: true,
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: AppColors.copper))
+          ?  Center(child: CircularProgressIndicator(color: AppColors.copper))
           : _reports.isEmpty
               ? Center(
                   child: Column(
@@ -278,7 +278,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                 child: Row(
                   children: [
                     if (!targetActive)
-                      const Icon(Icons.block, color: AppColors.error, size: 16),
+                       Icon(Icons.block, color: AppColors.error, size: 16),
                     const Spacer(),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
@@ -294,7 +294,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                       radius: 24,
                       backgroundColor: AppColors.darkBeige,
                       backgroundImage: avatarUrl != null ? NetworkImage(avatarUrl) : null,
-                      child: avatarUrl == null ? const Icon(Icons.person, color: AppColors.copper) : null,
+                      child: avatarUrl == null ?  Icon(Icons.person, color: AppColors.copper) : null,
                     ),
                   ],
                 ),
@@ -359,14 +359,14 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
             // أزرار الإجراءات
             if (!isResolved && targetUserId != null) ...[
               const SizedBox(height: 12),
-              const Divider(height: 1, color: AppColors.darkBeige),
+               Divider(height: 1, color: AppColors.darkBeige),
               const SizedBox(height: 8),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
                   TextButton.icon(
                     onPressed: () => _ignoreReport(report['id']),
-                    icon: const Icon(Icons.check, color: AppColors.copper, size: 16),
+                    icon:  Icon(Icons.check, color: AppColors.copper, size: 16),
                     label: Text('تجاهل', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.copper, fontWeight: FontWeight.bold)),
                   ),
                   TextButton.icon(
@@ -383,7 +383,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                   ),
                   TextButton.icon(
                     onPressed: () => _deleteUser(targetUserId, targetName),
-                    icon: const Icon(Icons.delete_outline, color: AppColors.error, size: 16),
+                    icon:  Icon(Icons.delete_outline, color: AppColors.error, size: 16),
                     label: Text('حذف', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.error, fontWeight: FontWeight.bold)),
                   ),
                 ],

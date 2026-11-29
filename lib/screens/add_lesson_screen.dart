@@ -94,7 +94,7 @@ class _AddLessonScreenState extends State<AddLessonScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.paperWhite,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppColors.darkBrown),
+        iconTheme:  IconThemeData(color: AppColors.darkBrown),
         title: Text('إضافة درس', style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
         centerTitle: true,
       ),
@@ -122,7 +122,7 @@ class _AddLessonScreenState extends State<AddLessonScreen> {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const Icon(Icons.lightbulb, color: AppColors.copper, size: 32),
+                   Icon(Icons.lightbulb, color: AppColors.copper, size: 32),
                 ],
               ),
             ),
@@ -168,7 +168,7 @@ class _AddLessonScreenState extends State<AddLessonScreen> {
                       Switch(
                         value: _hasPractice,
                         onChanged: (v) => setState(() => _hasPractice = v),
-                        activeColor: AppColors.darkBrown,
+                        activeThumbColor: AppColors.darkBrown,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
@@ -181,7 +181,7 @@ class _AddLessonScreenState extends State<AddLessonScreen> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      const Icon(Icons.edit_note, color: AppColors.copper, size: 28),
+                       Icon(Icons.edit_note, color: AppColors.copper, size: 28),
                     ],
                   ),
                   if (_hasPractice) ...[
@@ -200,7 +200,7 @@ class _AddLessonScreenState extends State<AddLessonScreen> {
               child: ElevatedButton.icon(
                 onPressed: _isSaving ? null : _save,
                 icon: _isSaving
-                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: AppColors.lightBeige, strokeWidth: 2))
+                    ?  SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: AppColors.lightBeige, strokeWidth: 2))
                     : const Icon(Icons.add_circle),
                 label: Text(_isSaving ? 'جارٍ الحفظ...' : 'إضافة الدرس', style: GoogleFonts.cairo(fontSize: 16, fontWeight: FontWeight.bold)),
                 style: ElevatedButton.styleFrom(
@@ -238,7 +238,7 @@ class _AddLessonScreenState extends State<AddLessonScreen> {
         filled: true,
         fillColor: AppColors.cream,
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: AppColors.copper, width: 2)),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide:  BorderSide(color: AppColors.copper, width: 2)),
       ),
     );
   }

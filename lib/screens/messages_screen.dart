@@ -56,7 +56,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
             ),
             Expanded(
               child: _loading
-                  ? const Center(child: CircularProgressIndicator(color: AppColors.copper))
+                  ?  Center(child: CircularProgressIndicator(color: AppColors.copper))
                   : _items.isEmpty
                       ? Center(
                           child: Padding(
@@ -64,7 +64,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.chat_bubble_outline, size: 56, color: AppColors.copper),
+                                 Icon(Icons.chat_bubble_outline, size: 56, color: AppColors.copper),
                                 const SizedBox(height: 12),
                                 Text('لا محادثات بعد',
                                     style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.darkBrown)),
@@ -100,7 +100,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                                       : null,
                                   child: (u['avatar_url'] == null || u['avatar_url'].toString().isEmpty)
                                       ? Text(name.isNotEmpty ? name[0] : '?',
-                                          style: const TextStyle(color: AppColors.lightBeige))
+                                          style:  TextStyle(color: AppColors.lightBeige))
                                       : null,
                                 ),
                                 title: Text(name,

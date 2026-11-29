@@ -65,12 +65,12 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
       appBar: AppBar(
         backgroundColor: AppColors.paperWhite,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppColors.darkBrown),
+        iconTheme:  IconThemeData(color: AppColors.darkBrown),
         title: Text('الإشعارات', style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
         centerTitle: true,
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: AppColors.copper))
+          ?  Center(child: CircularProgressIndicator(color: AppColors.copper))
           : SingleChildScrollView(
               padding: const EdgeInsets.all(20),
               child: Column(
@@ -95,7 +95,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                           ),
                         ),
                         const SizedBox(width: 12),
-                        const Icon(Icons.notifications_outlined, color: AppColors.copper, size: 32),
+                         Icon(Icons.notifications_outlined, color: AppColors.copper, size: 32),
                       ],
                     ),
                   ),
@@ -199,7 +199,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
           Switch(
             value: value,
             onChanged: onChanged,
-            activeColor: AppColors.darkBrown,
+            activeThumbColor: AppColors.darkBrown,
             activeTrackColor: AppColors.copper.withValues(alpha: 0.3),
           ),
           const SizedBox(width: 8),

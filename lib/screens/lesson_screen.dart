@@ -208,7 +208,7 @@ class _LessonScreenState extends State<LessonScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.paperWhite,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppColors.darkBrown),
+        iconTheme:  IconThemeData(color: AppColors.darkBrown),
         title: Text('الدرس ${widget.lessonNumber}', style: GoogleFonts.amiri(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
         centerTitle: true,
       ),
@@ -389,7 +389,7 @@ class _LessonScreenState extends State<LessonScreen> {
                   radius: 14,
                   backgroundColor: AppColors.darkBeige,
                   backgroundImage: user['avatar_url'] != null ? NetworkImage(user['avatar_url']) : null,
-                  child: user['avatar_url'] == null ? const Icon(Icons.person, color: AppColors.copper, size: 14) : null,
+                  child: user['avatar_url'] == null ?  Icon(Icons.person, color: AppColors.copper, size: 14) : null,
                 ),
               ],
             ),
@@ -427,7 +427,7 @@ class _LessonScreenState extends State<LessonScreen> {
                       onTap: () => _showReviewDialog(submissionId),
                       child: Row(
                         children: [
-                          const Icon(Icons.rate_review_outlined, size: 18, color: AppColors.copper),
+                           Icon(Icons.rate_review_outlined, size: 18, color: AppColors.copper),
                           const SizedBox(width: 4),
                           Text('نقد', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.copper, fontWeight: FontWeight.bold)),
                         ],

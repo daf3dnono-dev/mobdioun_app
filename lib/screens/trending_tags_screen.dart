@@ -39,7 +39,7 @@ class _TrendingTagsScreenState extends State<TrendingTagsScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.paperWhite,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppColors.darkBrown),
+        iconTheme:  IconThemeData(color: AppColors.darkBrown),
         title: Text(
           'الأكثر تداولاً',
           style: GoogleFonts.amiri(
@@ -51,7 +51,7 @@ class _TrendingTagsScreenState extends State<TrendingTagsScreen> {
         centerTitle: true,
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: AppColors.copper))
+          ?  Center(child: CircularProgressIndicator(color: AppColors.copper))
           : _tags.isEmpty
               ? Center(
                   child: Column(

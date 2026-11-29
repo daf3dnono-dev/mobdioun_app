@@ -91,7 +91,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
     if (_isLoading && _course == null) {
       return Scaffold(
         backgroundColor: AppColors.paperWhite,
-        body: const Center(child: CircularProgressIndicator(color: AppColors.copper)),
+        body:  Center(child: CircularProgressIndicator(color: AppColors.copper)),
       );
     }
 
@@ -104,7 +104,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.paperWhite,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppColors.darkBrown),
+        iconTheme:  IconThemeData(color: AppColors.darkBrown),
         title: Text('الدورة', style: GoogleFonts.amiri(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
         centerTitle: true,
       ),
@@ -199,7 +199,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                               mainAxisAlignment: MainAxisAlignment.end,
                               children: [
                                 if (instructor['is_verified'] == true) ...[
-                                  const Icon(Icons.verified, color: AppColors.copper, size: 14),
+                                   Icon(Icons.verified, color: AppColors.copper, size: 14),
                                   const SizedBox(width: 4),
                                 ],
                                 Text(instructor['full_name'] ?? instructor['username'] ?? '', style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.darkBrown)),
@@ -213,7 +213,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                         radius: 24,
                         backgroundColor: AppColors.darkBeige,
                         backgroundImage: instructor['avatar_url'] != null ? NetworkImage(instructor['avatar_url']) : null,
-                        child: instructor['avatar_url'] == null ? const Icon(Icons.person, color: AppColors.copper) : null,
+                        child: instructor['avatar_url'] == null ?  Icon(Icons.person, color: AppColors.copper) : null,
                       ),
                     ],
                   ),
@@ -232,7 +232,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.school, color: AppColors.copper),
+                       Icon(Icons.school, color: AppColors.copper),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -282,7 +282,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.check_circle, color: AppColors.copper),
+                       Icon(Icons.check_circle, color: AppColors.copper),
                       const SizedBox(width: 8),
                       Text('أنت مسجّل في هذه الدورة', style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.copper)),
                     ],
@@ -294,7 +294,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                   child: ElevatedButton.icon(
                     onPressed: _isEnrolling ? null : _enroll,
                     icon: _isEnrolling
-                        ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.lightBeige))
+                        ?  SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.lightBeige))
                         : const Icon(Icons.school),
                     label: Text(_isEnrolling ? 'جارٍ التسجيل...' : 'سجّل في الدورة', style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold)),
                     style: ElevatedButton.styleFrom(
@@ -376,7 +376,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
           backgroundColor: canAccess ? AppColors.copper : AppColors.darkBeige,
           child: canAccess
               ? Text('$number', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, color: Colors.white))
-              : const Icon(Icons.lock, color: AppColors.mediumBrown, size: 16),
+              :  Icon(Icons.lock, color: AppColors.mediumBrown, size: 16),
         ),
         title: Text(
           lesson['title'] ?? '',

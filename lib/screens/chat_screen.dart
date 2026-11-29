@@ -117,14 +117,14 @@ class _ChatScreenState extends State<ChatScreen> {
         appBar: AppBar(
           backgroundColor: AppColors.paperWhite,
           elevation: 0,
-          iconTheme: const IconThemeData(color: AppColors.darkBrown),
+          iconTheme:  IconThemeData(color: AppColors.darkBrown),
           title: Text(name, style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.darkBrown)),
         ),
         body: Column(
           children: [
             Expanded(
               child: _loading
-                  ? const Center(child: CircularProgressIndicator(color: AppColors.copper))
+                  ?  Center(child: CircularProgressIndicator(color: AppColors.copper))
                   : _messages.isEmpty
                       ? Center(
                           child: Text('ابدأ المحادثة بكلمة طيبة',
@@ -197,12 +197,12 @@ class _ChatScreenState extends State<ChatScreen> {
                       child: Container(
                         width: 46,
                         height: 46,
-                        decoration: const BoxDecoration(color: AppColors.darkBrown, shape: BoxShape.circle),
+                        decoration:  BoxDecoration(color: AppColors.darkBrown, shape: BoxShape.circle),
                         child: _sending
-                            ? const Padding(
+                            ?  Padding(
                                 padding: EdgeInsets.all(13),
                                 child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.lightBeige))
-                            : const Icon(Icons.send, color: AppColors.lightBeige, size: 20),
+                            :  Icon(Icons.send, color: AppColors.lightBeige, size: 20),
                       ),
                     ),
                   ],

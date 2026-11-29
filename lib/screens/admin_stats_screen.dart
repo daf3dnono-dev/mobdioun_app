@@ -38,12 +38,12 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.paperWhite,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppColors.darkBrown),
+        iconTheme:  IconThemeData(color: AppColors.darkBrown),
         title: Text('الإحصائيات', style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
         centerTitle: true,
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: AppColors.copper))
+          ?  Center(child: CircularProgressIndicator(color: AppColors.copper))
           : _stats == null
               ? Center(child: Text('فشل التحميل', style: GoogleFonts.cairo(color: AppColors.error)))
               : RefreshIndicator(
@@ -199,7 +199,7 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     if (isVerified) ...[
-                      const Icon(Icons.verified, color: AppColors.copper, size: 14),
+                       Icon(Icons.verified, color: AppColors.copper, size: 14),
                       const SizedBox(width: 4),
                     ],
                     Text(title, style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.darkBrown), maxLines: 1, overflow: TextOverflow.ellipsis),

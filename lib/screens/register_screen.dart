@@ -77,14 +77,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
       prefixIcon: Icon(icon, color: AppColors.copper),
       suffixIcon: suffixIcon,
       filled: true,
-      fillColor: Colors.white.withValues(alpha: 0.8),
+      fillColor: AppColors.cream.withValues(alpha: 0.9),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(28),
         borderSide: BorderSide.none,
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(28),
-        borderSide: const BorderSide(color: AppColors.copper, width: 2),
+        borderSide:  BorderSide(color: AppColors.copper, width: 2),
       ),
     );
   }
@@ -97,7 +97,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 16),
           decoration: BoxDecoration(
-            color: isSelected ? AppColors.darkBrown : Colors.white.withValues(alpha: 0.8),
+            color: isSelected ? AppColors.darkBrown : AppColors.cream.withValues(alpha: 0.9),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
               color: isSelected ? AppColors.darkBrown : AppColors.darkBeige.withValues(alpha: 0.5),
@@ -134,10 +134,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppColors.darkBrown),
+        iconTheme:  IconThemeData(color: AppColors.darkBrown),
       ),
       body: Container(
-        decoration: const BoxDecoration(
+        decoration:  BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
@@ -312,7 +312,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         elevation: 4,
                       ),
                       child: _isLoading
-                          ? const CircularProgressIndicator(color: AppColors.lightBeige)
+                          ?  CircularProgressIndicator(color: AppColors.lightBeige)
                           : Text(
                               'إنشاء الحساب',
                               style: GoogleFonts.cairo(fontSize: 18, fontWeight: FontWeight.bold),

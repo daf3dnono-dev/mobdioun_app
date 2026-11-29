@@ -81,7 +81,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.8),
         decoration: BoxDecoration(
-          color: isUser ? AppColors.copper : Colors.white,
+          color: isUser ? AppColors.copper : AppColors.cream,
           borderRadius: BorderRadius.circular(18),
           border: isUser ? null : Border.all(color: AppColors.darkBeige),
         ),
@@ -104,7 +104,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.paperWhite,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppColors.darkBrown),
+        iconTheme:  IconThemeData(color: AppColors.darkBrown),
         title: Text('مرشد مبدعون', style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
         centerTitle: true,
       ),
@@ -131,7 +131,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                     ),
                   ),
                 if (_sending)
-                  const Padding(
+                   Padding(
                     padding: EdgeInsets.all(8),
                     child: Align(
                       alignment: Alignment.centerLeft,
@@ -159,7 +159,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                         hintText: 'اسأل عن أي حاجة في التطبيق...',
                         hintStyle: GoogleFonts.cairo(fontSize: 13),
                         filled: true,
-                        fillColor: Colors.white,
+                        fillColor: AppColors.cream,
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
                       ),
                     ),

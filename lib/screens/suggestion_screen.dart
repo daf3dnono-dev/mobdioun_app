@@ -59,7 +59,7 @@ class _SuggestionScreenState extends State<SuggestionScreen> {
                       color: AppColors.cream,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.check_circle, size: 60, color: AppColors.copper),
+                    child:  Icon(Icons.check_circle, size: 60, color: AppColors.copper),
                   ),
                   const SizedBox(height: 16),
                   Text(
@@ -120,7 +120,7 @@ class _SuggestionScreenState extends State<SuggestionScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.paperWhite,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppColors.darkBrown),
+        iconTheme:  IconThemeData(color: AppColors.darkBrown),
         title: Text(
           'صندوق المقترحات',
           style: GoogleFonts.amiri(
@@ -159,7 +159,7 @@ class _SuggestionScreenState extends State<SuggestionScreen> {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const Icon(Icons.lightbulb_outline, color: AppColors.copper, size: 32),
+                   Icon(Icons.lightbulb_outline, color: AppColors.copper, size: 32),
                 ],
               ),
             ),
@@ -191,7 +191,7 @@ class _SuggestionScreenState extends State<SuggestionScreen> {
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(16),
-                  borderSide: const BorderSide(color: AppColors.copper, width: 2),
+                  borderSide:  BorderSide(color: AppColors.copper, width: 2),
                 ),
               ),
             ),
@@ -225,7 +225,7 @@ class _SuggestionScreenState extends State<SuggestionScreen> {
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(16),
-                  borderSide: const BorderSide(color: AppColors.copper, width: 2),
+                  borderSide:  BorderSide(color: AppColors.copper, width: 2),
                 ),
               ),
             ),
@@ -238,7 +238,7 @@ class _SuggestionScreenState extends State<SuggestionScreen> {
               child: ElevatedButton.icon(
                 onPressed: _isSending ? null : _send,
                 icon: _isSending
-                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: AppColors.lightBeige, strokeWidth: 2))
+                    ?  SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: AppColors.lightBeige, strokeWidth: 2))
                     : const Icon(Icons.send),
                 label: Text(
                   _isSending ? 'جارٍ الإرسال...' : 'إرسال الاقتراح',

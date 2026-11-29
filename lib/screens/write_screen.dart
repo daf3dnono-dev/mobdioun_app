@@ -148,7 +148,7 @@ class _WriteScreenState extends State<WriteScreen> {
                             maxLines: 1, overflow: TextOverflow.ellipsis, style: GoogleFonts.cairo(fontWeight: FontWeight.w700)),
                         subtitle: Text('${d['text_type']} · ${d['word_count']} كلمة', style: GoogleFonts.cairo(fontSize: 11)),
                         trailing: IconButton(
-                          icon: const Icon(Icons.delete_outline, color: AppColors.mediumBrown),
+                          icon:  Icon(Icons.delete_outline, color: AppColors.mediumBrown),
                           onPressed: () async {
                             await DraftService.delete(d['id']);
                             if (_draftId == d['id']) _draftId = null;
@@ -288,7 +288,7 @@ class _WriteScreenState extends State<WriteScreen> {
                       elevation: 4,
                     ),
                     child: _isPublishing
-                        ? const SizedBox(
+                        ?  SizedBox(
                             width: 18,
                             height: 18,
                             child: CircularProgressIndicator(
@@ -305,8 +305,8 @@ class _WriteScreenState extends State<WriteScreen> {
                           ),
                   ),
                   Row(children: [
-                    IconButton(tooltip: 'حفظ كمسودة', onPressed: _saveDraft, icon: const Icon(Icons.bookmark_add_outlined, color: AppColors.darkBrown)),
-                    IconButton(tooltip: 'مسوداتي', onPressed: _openDrafts, icon: const Icon(Icons.folder_open_outlined, color: AppColors.darkBrown)),
+                    IconButton(tooltip: 'حفظ كمسودة', onPressed: _saveDraft, icon:  Icon(Icons.bookmark_add_outlined, color: AppColors.darkBrown)),
+                    IconButton(tooltip: 'مسوداتي', onPressed: _openDrafts, icon:  Icon(Icons.folder_open_outlined, color: AppColors.darkBrown)),
                   ]),
                   Text(
                     'نص جديد',
@@ -441,7 +441,7 @@ class _WriteScreenState extends State<WriteScreen> {
                   ),
                   Row(
                     children: [
-                      const Icon(Icons.text_fields, size: 16, color: AppColors.copper),
+                       Icon(Icons.text_fields, size: 16, color: AppColors.copper),
                       const SizedBox(width: 6),
                       Text(
                         '$_wordCount كلمة',

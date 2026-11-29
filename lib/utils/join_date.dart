@@ -31,7 +31,7 @@ class JoinDateRow extends StatelessWidget {
         children: [
           Text(label, style: GoogleFonts.cairo(fontSize: 12, color: AppColors.mediumBrown)),
           const SizedBox(width: 4),
-          const Icon(Icons.calendar_month_outlined, size: 14, color: AppColors.copper),
+           Icon(Icons.calendar_month_outlined, size: 14, color: AppColors.copper),
         ],
       ),
     );

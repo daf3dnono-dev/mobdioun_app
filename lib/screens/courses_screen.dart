@@ -50,7 +50,7 @@ class _CoursesScreenState extends State<CoursesScreen> {
                   color: AppColors.copper.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.lock_outline, size: 60, color: AppColors.copper),
+                child:  Icon(Icons.lock_outline, size: 60, color: AppColors.copper),
               ),
               const SizedBox(height: 16),
               Text(
@@ -128,7 +128,7 @@ class _CoursesScreenState extends State<CoursesScreen> {
             ),
             Expanded(
               child: _isLoading
-                  ? const Center(child: CircularProgressIndicator(color: AppColors.copper))
+                  ?  Center(child: CircularProgressIndicator(color: AppColors.copper))
                   : _courses.isEmpty
                       ? Center(
                           child: Column(
@@ -241,7 +241,7 @@ class _CoursesScreenState extends State<CoursesScreen> {
                     radius: 12,
                     backgroundColor: AppColors.darkBeige,
                     backgroundImage: instructor['avatar_url'] != null ? NetworkImage(instructor['avatar_url']) : null,
-                    child: instructor['avatar_url'] == null ? const Icon(Icons.person, color: AppColors.copper, size: 12) : null,
+                    child: instructor['avatar_url'] == null ?  Icon(Icons.person, color: AppColors.copper, size: 12) : null,
                   ),
                 ],
               ),

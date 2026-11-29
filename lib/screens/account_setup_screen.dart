@@ -110,7 +110,7 @@ class _AccountSetupScreenState extends State<AccountSetupScreen> {
   Widget build(BuildContext context) {
     Widget body;
     if (_loading) {
-      body = const Center(child: CircularProgressIndicator(color: AppColors.copper));
+      body =  Center(child: CircularProgressIndicator(color: AppColors.copper));
     } else if (_step == 0) {
       body = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         _title('ماذا تحب أن تقرأ؟', 'اختر ما يعجبك لنرتب لك الصفحة الرئيسية ونقترح عليك كتّاباً.'),

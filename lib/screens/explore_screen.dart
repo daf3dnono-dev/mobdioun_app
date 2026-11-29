@@ -55,12 +55,12 @@ class _ExploreScreenState extends State<ExploreScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.paperWhite,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppColors.darkBrown),
+        iconTheme:  IconThemeData(color: AppColors.darkBrown),
         title: Text('استكشف', style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
         centerTitle: true,
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: AppColors.copper))
+          ?  Center(child: CircularProgressIndicator(color: AppColors.copper))
           : RefreshIndicator(
               onRefresh: _load,
               color: AppColors.copper,
@@ -185,7 +185,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   radius: 32,
                   backgroundColor: AppColors.darkBeige,
                   backgroundImage: avatarUrl != null ? NetworkImage(avatarUrl) : null,
-                  child: avatarUrl == null ? const Icon(Icons.person, color: AppColors.copper) : null,
+                  child: avatarUrl == null ?  Icon(Icons.person, color: AppColors.copper) : null,
                 ),
                 if (isMonthlyStar)
                   const Positioned(
@@ -209,7 +209,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 ),
                 if (isVerified) ...[
                   const SizedBox(width: 2),
-                  const Icon(Icons.verified, color: AppColors.copper, size: 10),
+                   Icon(Icons.verified, color: AppColors.copper, size: 10),
                 ],
               ],
             ),
@@ -273,7 +273,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   children: [
                     Text('${text['views_count'] ?? 0}', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.copper, fontWeight: FontWeight.bold)),
                     const SizedBox(width: 3),
-                    const Icon(Icons.visibility, size: 12, color: AppColors.copper),
+                     Icon(Icons.visibility, size: 12, color: AppColors.copper),
                   ],
                 ),
                 Text('— $fullName', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.mediumBrown)),

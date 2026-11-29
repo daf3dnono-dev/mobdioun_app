@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../main.dart' show ThemeController;
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
 import 'about_screen.dart';
@@ -21,7 +22,7 @@ class SettingsScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: AppColors.paperWhite,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppColors.darkBrown),
+        iconTheme:  IconThemeData(color: AppColors.darkBrown),
         title: Text(
           'الإعدادات',
           style: GoogleFonts.amiri(
@@ -41,8 +42,8 @@ class SettingsScreen extends StatelessWidget {
           _settingItem(
             icon: Icons.palette_outlined,
             title: 'المظهر',
-            subtitle: 'فاتح',
-            onTap: () => _showComingSoon(context, 'الوضع الليلي'),
+            subtitle: AppColors.isDark ? 'داكن' : 'فاتح',
+            onTap: () => ThemeController.set(!AppColors.isDark),
           ),
           const SizedBox(height: 8),
           _settingItem(
@@ -170,7 +171,7 @@ class SettingsScreen extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
-              const Icon(Icons.arrow_back_ios, size: 14, color: AppColors.copper),
+               Icon(Icons.arrow_back_ios, size: 14, color: AppColors.copper),
               const Spacer(),
               if (subtitle != null) ...[
                 Text(
@@ -206,7 +207,7 @@ class SettingsScreen extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.access_time, size: 50, color: AppColors.copper),
+               Icon(Icons.access_time, size: 50, color: AppColors.copper),
               const SizedBox(height: 12),
               Text(
                 'قريباً',

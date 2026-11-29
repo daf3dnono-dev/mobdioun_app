@@ -132,7 +132,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     return Scaffold(
       backgroundColor: AppColors.paperWhite,
       body: _isLoading && _user == null
-          ? const Center(child: CircularProgressIndicator(color: AppColors.copper))
+          ?  Center(child: CircularProgressIndicator(color: AppColors.copper))
           : SingleChildScrollView(
               padding: const EdgeInsets.only(bottom: 24),
               child: Column(
@@ -152,7 +152,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         Container(
           height: 160,
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
+            gradient:  LinearGradient(
               begin: Alignment.topRight,
               end: Alignment.bottomLeft,
               colors: [AppColors.darkBrown, AppColors.mediumBrown],
@@ -172,7 +172,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               child: InkWell(
                 customBorder: const CircleBorder(),
                 onTap: () => Navigator.pop(context),
-                child: const SizedBox(
+                child:  SizedBox(
                   width: 40,
                   height: 40,
                   child: Icon(Icons.arrow_forward, color: AppColors.paperWhite),
@@ -193,7 +193,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 child: InkWell(
                   customBorder: const CircleBorder(),
                   onTap: _showUserOptions,
-                  child: const SizedBox(
+                  child:  SizedBox(
                     width: 40,
                     height: 40,
                     child: Icon(Icons.more_horiz, color: AppColors.paperWhite),
@@ -212,7 +212,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       context: context,
       backgroundColor: Colors.transparent,
       builder: (_) => Container(
-        decoration: const BoxDecoration(
+        decoration:  BoxDecoration(
           color: AppColors.paperWhite,
           borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
@@ -231,7 +231,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               ),
               const SizedBox(height: 8),
               ListTile(
-                leading: const Icon(Icons.flag_outlined, color: AppColors.error),
+                leading:  Icon(Icons.flag_outlined, color: AppColors.error),
                 title: Text(
                   'تبليغ عن المستخدم',
                   style: GoogleFonts.cairo(fontWeight: FontWeight.bold, color: AppColors.error),
@@ -243,9 +243,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   _reportUser();
                 },
               ),
-              const Divider(height: 1, color: AppColors.darkBeige),
+               Divider(height: 1, color: AppColors.darkBeige),
               ListTile(
-                leading: const Icon(Icons.block, color: AppColors.error),
+                leading:  Icon(Icons.block, color: AppColors.error),
                 title: Text(
                   'حظر $fullName',
                   style: GoogleFonts.cairo(fontWeight: FontWeight.bold, color: AppColors.error),
@@ -339,7 +339,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.block, size: 50, color: AppColors.error),
+               Icon(Icons.block, size: 50, color: AppColors.error),
               const SizedBox(height: 12),
               Text('حظر $fullName؟', style: GoogleFonts.amiri(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.darkBrown), textAlign: TextAlign.center),
               const SizedBox(height: 8),
@@ -411,7 +411,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               border: Border.all(color: AppColors.darkBrown),
                               borderRadius: BorderRadius.circular(20),
                             ),
-                            child: const Icon(Icons.chat_bubble_outline, color: AppColors.darkBrown, size: 20),
+                            child:  Icon(Icons.chat_bubble_outline, color: AppColors.darkBrown, size: 20),
                           ),
                         ),
                       ),
@@ -429,7 +429,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           elevation: _isFollowing ? 0 : 4,
                         ),
                         child: _isFollowLoading
-                            ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.darkBrown))
+                            ?  SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.darkBrown))
                             : Text(_isFollowing ? 'متابَع' : 'متابعة', style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.w900)),
                       ),
                     ],
@@ -442,14 +442,14 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     shape: BoxShape.circle,
                     border: Border.all(color: AppColors.paperWhite, width: 4),
                     boxShadow: [
-                      const BoxShadow(color: AppColors.copper, offset: Offset(0, 0), blurRadius: 0, spreadRadius: 2),
+                       BoxShadow(color: AppColors.copper, offset: Offset(0, 0), blurRadius: 0, spreadRadius: 2),
                       BoxShadow(color: AppColors.darkBrown.withValues(alpha: 0.3), blurRadius: 20, offset: const Offset(0, 8)),
                     ],
                   ),
                   child: ClipOval(
                     child: avatarUrl != null
-                        ? Image.network(avatarUrl, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const Icon(Icons.person, size: 50, color: AppColors.copper))
-                        : const Icon(Icons.person, size: 50, color: AppColors.copper),
+                        ? Image.network(avatarUrl, fit: BoxFit.cover, errorBuilder: (_, __, ___) =>  Icon(Icons.person, size: 50, color: AppColors.copper))
+                        :  Icon(Icons.person, size: 50, color: AppColors.copper),
                   ),
                 ),
               ],
@@ -463,7 +463,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 const SizedBox(width: 4),
               ],
               if (isVerified) ...[
-                const Icon(Icons.verified, color: AppColors.copper, size: 18),
+                 Icon(Icons.verified, color: AppColors.copper, size: 18),
                 const SizedBox(width: 4),
               ],
               Text(fullName, style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
@@ -515,7 +515,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           ),
           const SizedBox(height: 12),
           if (_isLoading)
-            const Center(child: Padding(padding: EdgeInsets.all(40), child: CircularProgressIndicator(color: AppColors.copper)))
+             Center(child: Padding(padding: EdgeInsets.all(40), child: CircularProgressIndicator(color: AppColors.copper)))
           else if (_texts.isEmpty)
             Center(
               child: Padding(
@@ -612,11 +612,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               const SizedBox(height: 10),
               Row(
                 children: [
-                  const Icon(Icons.favorite_border, size: 16, color: AppColors.copper),
+                   Icon(Icons.favorite_border, size: 16, color: AppColors.copper),
                   const SizedBox(width: 4),
                   Text('$likesCount', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.mediumBrown, fontWeight: FontWeight.bold)),
                   const SizedBox(width: 12),
-                  const Icon(Icons.chat_bubble_outline, size: 16, color: AppColors.copper),
+                   Icon(Icons.chat_bubble_outline, size: 16, color: AppColors.copper),
                   const SizedBox(width: 4),
                   Text('$commentsCount', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.mediumBrown, fontWeight: FontWeight.bold)),
                   const Spacer(),

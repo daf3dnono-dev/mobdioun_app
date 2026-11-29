@@ -116,12 +116,12 @@ class _AdminSuggestionsScreenState extends State<AdminSuggestionsScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.paperWhite,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppColors.darkBrown),
+        iconTheme:  IconThemeData(color: AppColors.darkBrown),
         title: Text('المقترحات والدعم', style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
         centerTitle: true,
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: AppColors.copper))
+          ?  Center(child: CircularProgressIndicator(color: AppColors.copper))
           : _suggestions.isEmpty
               ? Center(child: Text('لا توجد تذاكر', style: GoogleFonts.cairo(fontSize: 16, color: AppColors.mediumBrown)))
               : RefreshIndicator(

@@ -59,7 +59,7 @@ class _FollowersScreenState extends State<FollowersScreen> with SingleTickerProv
       appBar: AppBar(
         backgroundColor: AppColors.paperWhite,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppColors.darkBrown),
+        iconTheme:  IconThemeData(color: AppColors.darkBrown),
         title: Text(
           widget.userName,
           style: GoogleFonts.amiri(
@@ -82,7 +82,7 @@ class _FollowersScreenState extends State<FollowersScreen> with SingleTickerProv
         ),
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: AppColors.copper))
+          ?  Center(child: CircularProgressIndicator(color: AppColors.copper))
           : TabBarView(
               controller: _tabController,
               children: [
@@ -142,7 +142,7 @@ class _FollowersScreenState extends State<FollowersScreen> with SingleTickerProv
                         radius: 28,
                         backgroundColor: AppColors.darkBeige,
                         backgroundImage: avatarUrl != null ? NetworkImage(avatarUrl) : null,
-                        child: avatarUrl == null ? const Icon(Icons.person, color: AppColors.copper) : null,
+                        child: avatarUrl == null ?  Icon(Icons.person, color: AppColors.copper) : null,
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -153,7 +153,7 @@ class _FollowersScreenState extends State<FollowersScreen> with SingleTickerProv
                               mainAxisAlignment: MainAxisAlignment.end,
                               children: [
                                 if (isVerified) ...[
-                                  const Icon(Icons.verified, color: AppColors.copper, size: 14),
+                                   Icon(Icons.verified, color: AppColors.copper, size: 14),
                                   const SizedBox(width: 4),
                                 ],
                                 Text(fullName, style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.darkBrown)),

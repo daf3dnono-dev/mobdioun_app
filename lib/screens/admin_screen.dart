@@ -127,7 +127,7 @@ class _AdminScreenState extends State<AdminScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.warning_amber, size: 50, color: AppColors.error),
+               Icon(Icons.warning_amber, size: 50, color: AppColors.error),
               const SizedBox(height: 16),
               Text(
                 'حذف المستخدم',
@@ -193,7 +193,7 @@ class _AdminScreenState extends State<AdminScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.paperWhite,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppColors.darkBrown),
+        iconTheme:  IconThemeData(color: AppColors.darkBrown),
         title: Text(
           'لوحة الإدارة',
           style: GoogleFonts.amiri(
@@ -205,7 +205,7 @@ class _AdminScreenState extends State<AdminScreen> {
         centerTitle: true,
         actions: [
           IconButton(
-            icon: const Icon(Icons.bar_chart, color: AppColors.darkBrown),
+            icon:  Icon(Icons.bar_chart, color: AppColors.darkBrown),
             tooltip: 'الإحصائيات',
             onPressed: () => Navigator.push(
               context,
@@ -213,7 +213,7 @@ class _AdminScreenState extends State<AdminScreen> {
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.flag_outlined, color: AppColors.error),
+            icon:  Icon(Icons.flag_outlined, color: AppColors.error),
             tooltip: 'البلاغات',
             onPressed: () => Navigator.push(
               context,
@@ -221,7 +221,7 @@ class _AdminScreenState extends State<AdminScreen> {
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.lightbulb_outline, color: AppColors.copper),
+            icon:  Icon(Icons.lightbulb_outline, color: AppColors.copper),
             tooltip: 'المقترحات',
             onPressed: () => Navigator.push(
               context,
@@ -253,7 +253,7 @@ class _AdminScreenState extends State<AdminScreen> {
                 decoration: InputDecoration(
                   hintText: 'بحث (اسم، إيميل، username)...',
                   hintStyle: GoogleFonts.cairo(color: AppColors.copper.withValues(alpha: 0.6)),
-                  prefixIcon: const Icon(Icons.search, color: AppColors.copper),
+                  prefixIcon:  Icon(Icons.search, color: AppColors.copper),
                   border: InputBorder.none,
                   contentPadding: const EdgeInsets.symmetric(vertical: 14),
                 ),
@@ -278,7 +278,7 @@ class _AdminScreenState extends State<AdminScreen> {
           // قائمة المستخدمين
           Expanded(
             child: _isLoading
-                ? const Center(child: CircularProgressIndicator(color: AppColors.copper))
+                ?  Center(child: CircularProgressIndicator(color: AppColors.copper))
                 : _users.isEmpty
                     ? Center(
                         child: Column(
@@ -441,7 +441,7 @@ class _AdminScreenState extends State<AdminScreen> {
                 backgroundColor: AppColors.darkBeige,
                 backgroundImage: avatarUrl != null ? NetworkImage(avatarUrl) : null,
                 child: avatarUrl == null
-                    ? const Icon(Icons.person, color: AppColors.copper)
+                    ?  Icon(Icons.person, color: AppColors.copper)
                     : null,
               ),
               const SizedBox(width: 12),
@@ -461,7 +461,7 @@ class _AdminScreenState extends State<AdminScreen> {
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        if (isVerified) const Icon(Icons.verified, color: AppColors.copper, size: 16),
+                        if (isVerified)  Icon(Icons.verified, color: AppColors.copper, size: 16),
                         if (isFeatured) const Padding(
                           padding: EdgeInsets.only(right: 4),
                           child: Icon(Icons.star, color: Colors.amber, size: 16),

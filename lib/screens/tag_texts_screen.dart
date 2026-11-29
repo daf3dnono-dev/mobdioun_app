@@ -56,7 +56,7 @@ class _TagTextsScreenState extends State<TagTextsScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.paperWhite,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppColors.darkBrown),
+        iconTheme:  IconThemeData(color: AppColors.darkBrown),
         title: Text(
           '#${widget.tagName}',
           style: GoogleFonts.cairo(
@@ -68,7 +68,7 @@ class _TagTextsScreenState extends State<TagTextsScreen> {
         centerTitle: true,
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: AppColors.copper))
+          ?  Center(child: CircularProgressIndicator(color: AppColors.copper))
           : _texts.isEmpty
               ? Center(
                   child: Column(
@@ -137,7 +137,7 @@ class _TagTextsScreenState extends State<TagTextsScreen> {
                                             const SizedBox(width: 4),
                                           ],
                                           if (isVerified) ...[
-                                            const Icon(Icons.verified, color: AppColors.copper, size: 14),
+                                             Icon(Icons.verified, color: AppColors.copper, size: 14),
                                             const SizedBox(width: 4),
                                           ],
                                           Text(
@@ -149,7 +149,7 @@ class _TagTextsScreenState extends State<TagTextsScreen> {
                                             radius: 14,
                                             backgroundColor: AppColors.darkBeige,
                                             backgroundImage: avatarUrl != null ? NetworkImage(avatarUrl) : null,
-                                            child: avatarUrl == null ? const Icon(Icons.person, color: AppColors.copper, size: 14) : null,
+                                            child: avatarUrl == null ?  Icon(Icons.person, color: AppColors.copper, size: 14) : null,
                                           ),
                                         ],
                                       ),
@@ -174,7 +174,7 @@ class _TagTextsScreenState extends State<TagTextsScreen> {
                                   const SizedBox(height: 6),
                                   Row(
                                     children: [
-                                      const Icon(Icons.favorite, size: 12, color: AppColors.error),
+                                       Icon(Icons.favorite, size: 12, color: AppColors.error),
                                       const SizedBox(width: 4),
                                       Text('$likesCount', style: GoogleFonts.cairo(fontSize: 10, color: AppColors.copper)),
                                       const Spacer(),

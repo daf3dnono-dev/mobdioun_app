@@ -171,7 +171,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         Container(
           height: 160,
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
+            gradient:  LinearGradient(
               begin: Alignment.topRight,
               end: Alignment.bottomLeft,
               colors: [AppColors.darkBrown, AppColors.mediumBrown],
@@ -191,7 +191,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: InkWell(
                 customBorder: const CircleBorder(),
                 onTap: _showOptionsMenu,
-                child: const SizedBox(
+                child:  SizedBox(
                   width: 36,
                   height: 36,
                   child: Icon(Icons.more_horiz, color: AppColors.paperWhite),
@@ -275,7 +275,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Expanded(
                     child: OutlinedButton(
                       onPressed: () => Navigator.pop(context),
-                      style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)), side: const BorderSide(color: AppColors.copper)),
+                      style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)), side:  BorderSide(color: AppColors.copper)),
                       child: Text('إلغاء', style: GoogleFonts.cairo(color: AppColors.darkBrown)),
                     ),
                   ),
@@ -334,14 +334,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     shape: BoxShape.circle,
                     border: Border.all(color: AppColors.paperWhite, width: 4),
                     boxShadow: [
-                      const BoxShadow(color: AppColors.copper, offset: Offset(0, 0), blurRadius: 0, spreadRadius: 2),
+                       BoxShadow(color: AppColors.copper, offset: Offset(0, 0), blurRadius: 0, spreadRadius: 2),
                       BoxShadow(color: AppColors.darkBrown.withValues(alpha: 0.3), blurRadius: 20, offset: const Offset(0, 8)),
                     ],
                   ),
                   child: ClipOval(
                     child: avatarUrl != null
-                        ? Image.network(avatarUrl, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const Icon(Icons.person, size: 50, color: AppColors.copper))
-                        : const Icon(Icons.person, size: 50, color: AppColors.copper),
+                        ? Image.network(avatarUrl, fit: BoxFit.cover, errorBuilder: (_, __, ___) =>  Icon(Icons.person, size: 50, color: AppColors.copper))
+                        :  Icon(Icons.person, size: 50, color: AppColors.copper),
                   ),
                 ),
               ],
@@ -360,7 +360,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       const SizedBox(width: 4),
                     ],
                     if (_isVerified) ...[
-                      const Icon(Icons.verified, color: AppColors.copper, size: 18),
+                       Icon(Icons.verified, color: AppColors.copper, size: 18),
                       const SizedBox(width: 4),
                     ],
                     Text(fullName, style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
@@ -481,7 +481,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (_selectedTab == 0) {
       // نصوصي
       if (_isLoadingTexts) {
-        return const Center(child: Padding(padding: EdgeInsets.all(40), child: CircularProgressIndicator(color: AppColors.copper)));
+        return  Center(child: Padding(padding: EdgeInsets.all(40), child: CircularProgressIndicator(color: AppColors.copper)));
       }
       if (_myTexts.isEmpty) {
         return _emptyTab(Icons.article_outlined, 'لم تنشر أي نص بعد', 'ابدأ بكتابة نصّك الأول!');
@@ -489,7 +489,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       return Column(children: _myTexts.map((text) => _buildTextCard(text)).toList());
     } else if (_selectedTab == 1) {
       if (_isLoadingBookmarks) {
-        return const Center(child: Padding(padding: EdgeInsets.all(40), child: CircularProgressIndicator(color: AppColors.copper)));
+        return  Center(child: Padding(padding: EdgeInsets.all(40), child: CircularProgressIndicator(color: AppColors.copper)));
       }
       if (_bookmarks.isEmpty) {
         return _emptyTab(Icons.bookmark_border, 'لا توجد نصوص محفوظة', 'احفظ النصوص التي تعجبك');
@@ -627,7 +627,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           padding: const EdgeInsets.all(4),
                           child: Row(
                             children: [
-                              const Icon(Icons.favorite_border, size: 18, color: AppColors.copper),
+                               Icon(Icons.favorite_border, size: 18, color: AppColors.copper),
                               const SizedBox(width: 4),
                               Text('$likesCount', style: GoogleFonts.cairo(fontSize: 12, color: AppColors.mediumBrown, fontWeight: FontWeight.bold)),
                             ],
@@ -635,11 +635,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                       ),
                       const SizedBox(width: 12),
-                      const Icon(Icons.chat_bubble_outline, size: 16, color: AppColors.copper),
+                       Icon(Icons.chat_bubble_outline, size: 16, color: AppColors.copper),
                       const SizedBox(width: 4),
                       Text('$commentsCount', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.mediumBrown, fontWeight: FontWeight.bold)),
                       const SizedBox(width: 12),
-                      const Icon(Icons.visibility_outlined, size: 16, color: AppColors.copper),
+                       Icon(Icons.visibility_outlined, size: 16, color: AppColors.copper),
                       const SizedBox(width: 4),
                       Text('$viewsCount', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.mediumBrown, fontWeight: FontWeight.bold)),
                     ],

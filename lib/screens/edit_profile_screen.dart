@@ -178,7 +178,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       labelStyle: GoogleFonts.cairo(color: AppColors.copper),
       prefixIcon: Icon(icon, color: AppColors.copper),
       filled: true,
-      fillColor: Colors.white.withValues(alpha: 0.8),
+      fillColor: AppColors.cream.withValues(alpha: 0.9),
       alignLabelWithHint: true,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(20),
@@ -186,7 +186,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(20),
-        borderSide: const BorderSide(color: AppColors.copper, width: 2),
+        borderSide:  BorderSide(color: AppColors.copper, width: 2),
       ),
     );
   }
@@ -198,7 +198,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.paperWhite,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppColors.darkBrown),
+        iconTheme:  IconThemeData(color: AppColors.darkBrown),
         title: Text(
           'تعديل الملف',
           style: GoogleFonts.amiri(
@@ -210,7 +210,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         centerTitle: true,
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: AppColors.copper))
+          ?  Center(child: CircularProgressIndicator(color: AppColors.copper))
           : SingleChildScrollView(
               padding: const EdgeInsets.all(20),
               child: Column(
@@ -241,13 +241,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 ? Image.network(
                                     _avatarUrl!,
                                     fit: BoxFit.cover,
-                                    errorBuilder: (_, __, ___) => const Icon(
+                                    errorBuilder: (_, __, ___) =>  Icon(
                                       Icons.person,
                                       size: 60,
                                       color: AppColors.copper,
                                     ),
                                   )
-                                : const Icon(Icons.person, size: 60, color: AppColors.copper),
+                                :  Icon(Icons.person, size: 60, color: AppColors.copper),
                           ),
                         ),
                         Positioned(
@@ -264,14 +264,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 width: 40,
                                 height: 40,
                                 child: _isUploadingAvatar
-                                    ? const Padding(
+                                    ?  Padding(
                                         padding: EdgeInsets.all(10),
                                         child: CircularProgressIndicator(
                                           color: AppColors.lightBeige,
                                           strokeWidth: 2,
                                         ),
                                       )
-                                    : const Icon(
+                                    :  Icon(
                                         Icons.camera_alt,
                                         color: AppColors.lightBeige,
                                         size: 20,
@@ -321,7 +321,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         elevation: 4,
                       ),
                       child: _isSaving
-                          ? const CircularProgressIndicator(color: AppColors.lightBeige)
+                          ?  CircularProgressIndicator(color: AppColors.lightBeige)
                           : Text(
                               'حفظ التعديلات',
                               style: GoogleFonts.cairo(

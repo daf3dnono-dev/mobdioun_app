@@ -65,8 +65,8 @@ class _CreateCourseScreenState extends State<CreateCourseScreen> {
                 children: [
                   Container(
                     padding: const EdgeInsets.all(20),
-                    decoration: const BoxDecoration(color: AppColors.cream, shape: BoxShape.circle),
-                    child: const Icon(Icons.school, size: 60, color: AppColors.copper),
+                    decoration:  BoxDecoration(color: AppColors.cream, shape: BoxShape.circle),
+                    child:  Icon(Icons.school, size: 60, color: AppColors.copper),
                   ),
                   const SizedBox(height: 16),
                   Text('تم إنشاء الدورة!', style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
@@ -115,7 +115,7 @@ class _CreateCourseScreenState extends State<CreateCourseScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.paperWhite,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppColors.darkBrown),
+        iconTheme:  IconThemeData(color: AppColors.darkBrown),
         title: Text('إنشاء دورة', style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
         centerTitle: true,
       ),
@@ -143,7 +143,7 @@ class _CreateCourseScreenState extends State<CreateCourseScreen> {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const Icon(Icons.school, color: AppColors.copper, size: 32),
+                   Icon(Icons.school, color: AppColors.copper, size: 32),
                 ],
               ),
             ),
@@ -247,7 +247,7 @@ class _CreateCourseScreenState extends State<CreateCourseScreen> {
               child: ElevatedButton.icon(
                 onPressed: _isCreating ? null : _create,
                 icon: _isCreating
-                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: AppColors.lightBeige, strokeWidth: 2))
+                    ?  SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: AppColors.lightBeige, strokeWidth: 2))
                     : const Icon(Icons.add_circle),
                 label: Text(_isCreating ? 'جارٍ الإنشاء...' : 'إنشاء الدورة', style: GoogleFonts.cairo(fontSize: 16, fontWeight: FontWeight.bold)),
                 style: ElevatedButton.styleFrom(

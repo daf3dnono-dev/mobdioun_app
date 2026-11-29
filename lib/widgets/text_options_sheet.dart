@@ -84,7 +84,7 @@ class _OptionsSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
+      decoration:  BoxDecoration(
         color: AppColors.paperWhite,
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
@@ -114,7 +114,7 @@ class _OptionsSheet extends StatelessWidget {
 
             // خيارات الكاتب نفسه (تعديل + حذف)
             if (isOwnText) ...[
-              const Divider(height: 1, color: AppColors.darkBeige),
+               Divider(height: 1, color: AppColors.darkBeige),
               _option(
                 context,
                 icon: Icons.edit_outlined,
@@ -134,7 +134,7 @@ class _OptionsSheet extends StatelessWidget {
                   }
                 },
               ),
-              const Divider(height: 1, color: AppColors.darkBeige),
+               Divider(height: 1, color: AppColors.darkBeige),
               _option(
                 context,
                 icon: Icons.delete_outline,
@@ -149,7 +149,7 @@ class _OptionsSheet extends StatelessWidget {
 
             // خيارات الأدمن
             if (isAdmin) ...[
-              const Divider(height: 1, color: AppColors.darkBeige),
+               Divider(height: 1, color: AppColors.darkBeige),
               _option(
                 context,
                 icon: isPinned ? Icons.push_pin : Icons.push_pin_outlined,
@@ -164,7 +164,7 @@ class _OptionsSheet extends StatelessWidget {
                   }
                 },
               ),
-              const Divider(height: 1, color: AppColors.darkBeige),
+               Divider(height: 1, color: AppColors.darkBeige),
               _option(
                 context,
                 icon: Icons.delete_outline,
@@ -179,7 +179,7 @@ class _OptionsSheet extends StatelessWidget {
 
             // خيارات للمستخدمين الآخرين
             if (!isOwnText && !isAdmin) ...[
-              const Divider(height: 1, color: AppColors.darkBeige),
+               Divider(height: 1, color: AppColors.darkBeige),
               _option(
                 context,
                 icon: Icons.flag_outlined,
@@ -190,7 +190,7 @@ class _OptionsSheet extends StatelessWidget {
                   _showReportDialog(context);
                 },
               ),
-              const Divider(height: 1, color: AppColors.darkBeige),
+               Divider(height: 1, color: AppColors.darkBeige),
               _option(
                 context,
                 icon: Icons.block,
@@ -312,7 +312,7 @@ class _OptionsSheet extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.block, size: 50, color: AppColors.error),
+               Icon(Icons.block, size: 50, color: AppColors.error),
               const SizedBox(height: 12),
               Text('حظر $authorName؟', style: GoogleFonts.amiri(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.darkBrown), textAlign: TextAlign.center),
               const SizedBox(height: 8),
@@ -355,7 +355,7 @@ class _OptionsSheet extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.warning, size: 50, color: AppColors.error),
+               Icon(Icons.warning, size: 50, color: AppColors.error),
               const SizedBox(height: 12),
               Text('حذف نصك؟', style: GoogleFonts.amiri(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.error)),
               const SizedBox(height: 8),
@@ -400,7 +400,7 @@ class _OptionsSheet extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.warning, size: 50, color: AppColors.error),
+               Icon(Icons.warning, size: 50, color: AppColors.error),
               const SizedBox(height: 12),
               Text('حذف النص نهائياً؟', style: GoogleFonts.amiri(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.error)),
               const SizedBox(height: 8),

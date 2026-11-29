@@ -12,7 +12,7 @@ class AboutScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: AppColors.paperWhite,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppColors.darkBrown),
+        iconTheme:  IconThemeData(color: AppColors.darkBrown),
         title: Text(
           'حول التطبيق',
           style: GoogleFonts.amiri(
@@ -48,7 +48,7 @@ class AboutScreen extends StatelessWidget {
                 child: Image.asset(
                   'assets/icon/icon.png',
                   fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => const Icon(Icons.menu_book, size: 50, color: AppColors.copper),
+                  errorBuilder: (_, __, ___) =>  Icon(Icons.menu_book, size: 50, color: AppColors.copper),
                 ),
               ),
             ),

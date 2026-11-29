@@ -169,7 +169,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.paperWhite,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppColors.darkBrown),
+        iconTheme:  IconThemeData(color: AppColors.darkBrown),
         title: Text(
           'الإشعارات',
           style: GoogleFonts.amiri(
@@ -195,7 +195,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         ],
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: AppColors.copper))
+          ?  Center(child: CircularProgressIndicator(color: AppColors.copper))
           : _notifications.isEmpty
               ? Center(
                   child: Column(
@@ -257,7 +257,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       backgroundColor: AppColors.darkBeige,
                       backgroundImage: avatarUrl != null ? NetworkImage(avatarUrl) : null,
                       child: avatarUrl == null
-                          ? const Icon(Icons.person, color: AppColors.copper)
+                          ?  Icon(Icons.person, color: AppColors.copper)
                           : null,
                     ),
                     Positioned(
@@ -287,7 +287,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [
                           if (isVerified) ...[
-                            const Icon(Icons.verified, color: AppColors.copper, size: 14),
+                             Icon(Icons.verified, color: AppColors.copper, size: 14),
                             const SizedBox(width: 4),
                           ],
                           Expanded(
@@ -319,7 +319,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     margin: const EdgeInsets.only(left: 4),
                     width: 8,
                     height: 8,
-                    decoration: const BoxDecoration(
+                    decoration:  BoxDecoration(
                       color: AppColors.copper,
                       shape: BoxShape.circle,
                     ),

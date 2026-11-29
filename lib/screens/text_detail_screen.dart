@@ -254,7 +254,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(Icons.repeat, color: AppColors.copper),
+              leading:  Icon(Icons.repeat, color: AppColors.copper),
               title: Text(_isReposted ? 'إلغاء إعادة النشر' : 'إعادة نشر', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
               onTap: () {
                 Navigator.pop(sheetContext);
@@ -262,7 +262,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.format_quote, color: AppColors.copper),
+              leading:  Icon(Icons.format_quote, color: AppColors.copper),
               title: Text('اقتباس مع تعليق', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
               onTap: () {
                 Navigator.pop(sheetContext);
@@ -391,7 +391,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.paperWhite,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppColors.darkBrown),
+        iconTheme:  IconThemeData(color: AppColors.darkBrown),
         title: Text(
           textType,
           style: GoogleFonts.amiri(
@@ -404,11 +404,11 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
         actions: [
           IconButton(
             tooltip: 'وضع القراءة',
-            icon: const Icon(Icons.text_fields, color: AppColors.darkBrown),
+            icon:  Icon(Icons.text_fields, color: AppColors.darkBrown),
             onPressed: _showReadingSettings,
           ),
           IconButton(
-            icon: const Icon(Icons.more_horiz, color: AppColors.darkBrown),
+            icon:  Icon(Icons.more_horiz, color: AppColors.darkBrown),
             onPressed: () {
               final author = widget.text['author'] ?? {};
               final fullName = author['full_name'] ?? author['username'] ?? 'مستخدم';
@@ -455,7 +455,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
                                   const SizedBox(width: 4),
                                 ],
                                 if (isVerified) ...[
-                                  const Icon(Icons.verified, color: AppColors.copper, size: 16),
+                                   Icon(Icons.verified, color: AppColors.copper, size: 16),
                                   const SizedBox(width: 4),
                                 ],
                                 Text(
@@ -483,7 +483,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
                           backgroundColor: AppColors.darkBeige,
                           backgroundImage: avatarUrl != null ? NetworkImage(avatarUrl) : null,
                           child: avatarUrl == null
-                              ? const Icon(Icons.person, color: AppColors.copper, size: 28)
+                              ?  Icon(Icons.person, color: AppColors.copper, size: 28)
                               : null,
                         ),
                       ],
@@ -632,7 +632,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
 
                   // قائمة التعليقات
                   if (_isLoadingComments)
-                    const Center(
+                     Center(
                       child: Padding(
                         padding: EdgeInsets.all(20),
                         child: CircularProgressIndicator(color: AppColors.copper),
@@ -700,14 +700,14 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
                         width: 44,
                         height: 44,
                         child: _isSubmitting
-                            ? const Padding(
+                            ?  Padding(
                                 padding: EdgeInsets.all(12),
                                 child: CircularProgressIndicator(
                                   color: AppColors.lightBeige,
                                   strokeWidth: 2,
                                 ),
                               )
-                            : const Icon(
+                            :  Icon(
                                 Icons.send,
                                 color: AppColors.lightBeige,
                                 size: 20,
@@ -811,7 +811,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (isVerified) ...[
-                          const Icon(Icons.verified, color: AppColors.copper, size: 12),
+                           Icon(Icons.verified, color: AppColors.copper, size: 12),
                           const SizedBox(width: 4),
                         ],
                         Text(
@@ -845,7 +845,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
                   backgroundColor: AppColors.darkBeige,
                   backgroundImage: avatarUrl != null ? NetworkImage(avatarUrl) : null,
                   child: avatarUrl == null
-                      ? const Icon(Icons.person, color: AppColors.copper, size: 18)
+                      ?  Icon(Icons.person, color: AppColors.copper, size: 18)
                       : null,
                 ),
               ),
@@ -889,7 +889,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
                     _replyingToName = fullName;
                   });
                 },
-                icon: const Icon(Icons.reply, color: AppColors.copper, size: 16),
+                icon:  Icon(Icons.reply, color: AppColors.copper, size: 16),
                 label: Text('رد', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.copper, fontWeight: FontWeight.bold)),
                 style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0), minimumSize: Size.zero),
               ),
@@ -908,7 +908,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
               child: Row(
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.send, color: AppColors.copper, size: 20),
+                    icon:  Icon(Icons.send, color: AppColors.copper, size: 20),
                     onPressed: () => _sendReply(comment['id']),
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
@@ -962,7 +962,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
                                 radius: 12,
                                 backgroundColor: AppColors.darkBeige,
                                 backgroundImage: replyAvatar != null ? NetworkImage(replyAvatar) : null,
-                                child: replyAvatar == null ? const Icon(Icons.person, color: AppColors.copper, size: 12) : null,
+                                child: replyAvatar == null ?  Icon(Icons.person, color: AppColors.copper, size: 12) : null,
                               ),
                             ],
                           ),

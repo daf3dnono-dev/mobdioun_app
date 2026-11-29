@@ -12,7 +12,7 @@ class TermsScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: AppColors.paperWhite,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppColors.darkBrown),
+        iconTheme:  IconThemeData(color: AppColors.darkBrown),
         title: Text(
           'شروط الاستخدام',
           style: GoogleFonts.amiri(

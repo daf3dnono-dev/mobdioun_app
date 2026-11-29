@@ -72,7 +72,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   color: AppColors.error.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.block, size: 60, color: AppColors.error),
+                child:  Icon(Icons.block, size: 60, color: AppColors.error),
               ),
               const SizedBox(height: 16),
               Text(
@@ -133,7 +133,7 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
+        decoration:  BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
@@ -188,16 +188,16 @@ class _LoginScreenState extends State<LoginScreen> {
                     decoration: InputDecoration(
                       labelText: 'البريد الإلكتروني',
                       labelStyle: GoogleFonts.cairo(color: AppColors.copper),
-                      prefixIcon: const Icon(Icons.email_outlined, color: AppColors.copper),
+                      prefixIcon:  Icon(Icons.email_outlined, color: AppColors.copper),
                       filled: true,
-                      fillColor: Colors.white.withValues(alpha: 0.8),
+                      fillColor: AppColors.cream.withValues(alpha: 0.9),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(28),
                         borderSide: BorderSide.none,
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(28),
-                        borderSide: const BorderSide(color: AppColors.copper, width: 2),
+                        borderSide:  BorderSide(color: AppColors.copper, width: 2),
                       ),
                     ),
                     validator: (value) {
@@ -215,7 +215,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     decoration: InputDecoration(
                       labelText: 'كلمة السر',
                       labelStyle: GoogleFonts.cairo(color: AppColors.copper),
-                      prefixIcon: const Icon(Icons.lock_outline, color: AppColors.copper),
+                      prefixIcon:  Icon(Icons.lock_outline, color: AppColors.copper),
                       suffixIcon: IconButton(
                         icon: Icon(
                           _showPassword ? Icons.visibility_off : Icons.visibility,
@@ -224,14 +224,14 @@ class _LoginScreenState extends State<LoginScreen> {
                         onPressed: () => setState(() => _showPassword = !_showPassword),
                       ),
                       filled: true,
-                      fillColor: Colors.white.withValues(alpha: 0.8),
+                      fillColor: AppColors.cream.withValues(alpha: 0.9),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(28),
                         borderSide: BorderSide.none,
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(28),
-                        borderSide: const BorderSide(color: AppColors.copper, width: 2),
+                        borderSide:  BorderSide(color: AppColors.copper, width: 2),
                       ),
                     ),
                     validator: (value) {
@@ -255,7 +255,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         elevation: 4,
                       ),
                       child: _isLoading
-                          ? const CircularProgressIndicator(color: AppColors.lightBeige)
+                          ?  CircularProgressIndicator(color: AppColors.lightBeige)
                           : Text(
                               'تسجيل الدخول',
                               style: GoogleFonts.cairo(

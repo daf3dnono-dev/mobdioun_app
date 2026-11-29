@@ -53,7 +53,7 @@ class _DailyPromptCardState extends State<DailyPromptCard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            const Icon(Icons.wb_sunny_outlined, color: AppColors.copper, size: 18),
+             Icon(Icons.wb_sunny_outlined, color: AppColors.copper, size: 18),
             const SizedBox(width: 6),
             Text('فكرة اليوم',
                 style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.copper)),
@@ -62,7 +62,7 @@ class _DailyPromptCardState extends State<DailyPromptCard> {
           Text(prompt, style: GoogleFonts.amiri(fontSize: 18, height: 1.6, color: AppColors.darkBrown)),
           const SizedBox(height: 10),
           Row(children: [
-            const Icon(Icons.emoji_events_outlined, color: AppColors.copper, size: 18),
+             Icon(Icons.emoji_events_outlined, color: AppColors.copper, size: 18),
             const SizedBox(width: 6),
             Expanded(
               child: Text('تحدّي الأسبوع: ${w['title']} ${w['participants_texts'] > 0 ? '(${w['participants_texts']} مشاركة)' : ''}',
@@ -83,7 +83,7 @@ class _DailyPromptCardState extends State<DailyPromptCard> {
                       content: Text('نسخنا $tag، ألصقه في نصك للمشاركة في التحدّي')));
                   context.findAncestorStateOfType<MainNavigationState>()?.changeTab(2);
                 },
-                icon: const Icon(Icons.edit_outlined, size: 16, color: AppColors.lightBeige),
+                icon:  Icon(Icons.edit_outlined, size: 16, color: AppColors.lightBeige),
                 label: Text('اكتب الآن  $tag',
                     style: GoogleFonts.cairo(fontSize: 12, color: AppColors.lightBeige, fontWeight: FontWeight.bold)),
               ),

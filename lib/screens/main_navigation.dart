@@ -149,7 +149,7 @@ class MainNavigationState extends State<MainNavigation> {
             ),
           ],
         ),
-        child: const Icon(
+        child:  Icon(
           Icons.edit_outlined,
           color: AppColors.lightBeige,
           size: 28,

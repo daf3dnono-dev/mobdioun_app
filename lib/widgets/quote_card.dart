@@ -39,7 +39,7 @@ class QuoteCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(children: [
-              const Icon(Icons.format_quote, size: 18, color: AppColors.copper),
+               Icon(Icons.format_quote, size: 18, color: AppColors.copper),
               const SizedBox(width: 6),
               Text(
                 'اقتباس من ${quoter?['full_name'] ?? quoter?['username'] ?? ''}',

@@ -67,12 +67,12 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.paperWhite,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppColors.darkBrown),
+        iconTheme:  IconThemeData(color: AppColors.darkBrown),
         title: Text('تذاكري', style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
         centerTitle: true,
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: AppColors.copper))
+          ?  Center(child: CircularProgressIndicator(color: AppColors.copper))
           : _tickets.isEmpty
               ? Center(
                   child: Column(
@@ -161,7 +161,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
                                         children: [
                                           Text('رد الإدارة', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.copper, fontWeight: FontWeight.bold)),
                                           const SizedBox(width: 4),
-                                          const Icon(Icons.support_agent, size: 14, color: AppColors.copper),
+                                           Icon(Icons.support_agent, size: 14, color: AppColors.copper),
                                         ],
                                       ),
                                       const SizedBox(height: 6),

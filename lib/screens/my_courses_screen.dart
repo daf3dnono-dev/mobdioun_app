@@ -53,7 +53,7 @@ class _MyCoursesScreenState extends State<MyCoursesScreen> with SingleTickerProv
       appBar: AppBar(
         backgroundColor: AppColors.paperWhite,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppColors.darkBrown),
+        iconTheme:  IconThemeData(color: AppColors.darkBrown),
         title: Text('دوراتي', style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
         centerTitle: true,
         bottom: TabBar(
@@ -84,7 +84,7 @@ class _MyCoursesScreenState extends State<MyCoursesScreen> with SingleTickerProv
             )
           : null,
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: AppColors.copper))
+          ?  Center(child: CircularProgressIndicator(color: AppColors.copper))
           : TabBarView(
               controller: _tabController,
               children: [
@@ -186,11 +186,11 @@ class _MyCoursesScreenState extends State<MyCoursesScreen> with SingleTickerProv
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.people, size: 14, color: AppColors.copper),
+                     Icon(Icons.people, size: 14, color: AppColors.copper),
                     const SizedBox(width: 4),
                     Text('${course['students_count'] ?? 0}', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.copper)),
                     const SizedBox(width: 12),
-                    const Icon(Icons.menu_book, size: 14, color: AppColors.copper),
+                     Icon(Icons.menu_book, size: 14, color: AppColors.copper),
                     const SizedBox(width: 4),
                     Text('${course['lessons_count'] ?? 0} دروس', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.copper)),
                   ],
@@ -203,7 +203,7 @@ class _MyCoursesScreenState extends State<MyCoursesScreen> with SingleTickerProv
                       radius: 12,
                       backgroundColor: AppColors.darkBeige,
                       backgroundImage: instructor['avatar_url'] != null ? NetworkImage(instructor['avatar_url']) : null,
-                      child: instructor['avatar_url'] == null ? const Icon(Icons.person, color: AppColors.copper, size: 12) : null,
+                      child: instructor['avatar_url'] == null ?  Icon(Icons.person, color: AppColors.copper, size: 12) : null,
                     ),
                   ],
                 ),

@@ -39,7 +39,7 @@ class _FeaturedWritersSectionState extends State<FeaturedWritersSection> {
             children: [
               Text('كتّاب مميزون', style: GoogleFonts.amiri(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
               const SizedBox(width: 8),
-              const Icon(Icons.auto_awesome, color: AppColors.copper, size: 20),
+               Icon(Icons.auto_awesome, color: AppColors.copper, size: 20),
             ],
           ),
         ),
@@ -91,7 +91,7 @@ class _FeaturedWritersSectionState extends State<FeaturedWritersSection> {
                   radius: 30,
                   backgroundColor: AppColors.darkBeige,
                   backgroundImage: avatar != null ? NetworkImage(avatar) : null,
-                  child: avatar == null ? const Icon(Icons.person, color: AppColors.copper) : null,
+                  child: avatar == null ?  Icon(Icons.person, color: AppColors.copper) : null,
                 ),
                 if (star)
                   const Positioned(bottom: -2, right: -2, child: Icon(Icons.star, color: Color(0xFFFFC107), size: 18)),
@@ -107,7 +107,7 @@ class _FeaturedWritersSectionState extends State<FeaturedWritersSection> {
                 ),
                 if (verified) ...[
                   const SizedBox(width: 2),
-                  const Icon(Icons.verified, color: AppColors.copper, size: 11),
+                   Icon(Icons.verified, color: AppColors.copper, size: 11),
                 ],
               ],
             ),

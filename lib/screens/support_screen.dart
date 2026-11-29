@@ -65,8 +65,8 @@ class _SupportScreenState extends State<SupportScreen> {
                   children: [
                     Container(
                       padding: const EdgeInsets.all(20),
-                      decoration: const BoxDecoration(color: AppColors.cream, shape: BoxShape.circle),
-                      child: const Icon(Icons.support_agent, size: 60, color: AppColors.copper),
+                      decoration:  BoxDecoration(color: AppColors.cream, shape: BoxShape.circle),
+                      child:  Icon(Icons.support_agent, size: 60, color: AppColors.copper),
                     ),
                     const SizedBox(height: 16),
                     Text('تم استلام طلبك!', style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
@@ -121,7 +121,7 @@ class _SupportScreenState extends State<SupportScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.paperWhite,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppColors.darkBrown),
+        iconTheme:  IconThemeData(color: AppColors.darkBrown),
         title: Text('الدعم الفني', style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
         centerTitle: true,
       ),
@@ -148,7 +148,7 @@ class _SupportScreenState extends State<SupportScreen> {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const Icon(Icons.support_agent, color: AppColors.copper, size: 32),
+                   Icon(Icons.support_agent, color: AppColors.copper, size: 32),
                 ],
               ),
             ),
@@ -167,7 +167,7 @@ class _SupportScreenState extends State<SupportScreen> {
                 filled: true,
                 fillColor: AppColors.cream,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
-                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: AppColors.copper, width: 2)),
+                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide:  BorderSide(color: AppColors.copper, width: 2)),
               ),
             ),
             const SizedBox(height: 16),
@@ -186,7 +186,7 @@ class _SupportScreenState extends State<SupportScreen> {
                 filled: true,
                 fillColor: AppColors.cream,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
-                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: AppColors.copper, width: 2)),
+                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide:  BorderSide(color: AppColors.copper, width: 2)),
               ),
             ),
             const SizedBox(height: 16),
@@ -197,7 +197,7 @@ class _SupportScreenState extends State<SupportScreen> {
               child: ElevatedButton.icon(
                 onPressed: _isSending ? null : _send,
                 icon: _isSending
-                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: AppColors.lightBeige, strokeWidth: 2))
+                    ?  SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: AppColors.lightBeige, strokeWidth: 2))
                     : const Icon(Icons.send),
                 label: Text(_isSending ? 'جارٍ الإرسال...' : 'إرسال', style: GoogleFonts.cairo(fontSize: 16, fontWeight: FontWeight.bold)),
                 style: ElevatedButton.styleFrom(

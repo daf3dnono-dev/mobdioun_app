@@ -17,7 +17,22 @@ void main() async {
   } catch (e) {
     // تجاهل لو فشل (للتطوير)
   }
+  final prefs = await SharedPreferences.getInstance();
+  final dark = prefs.getBool('dark_mode') ?? false;
+  AppColors.apply(dark);
+  ThemeController.dark.value = dark;
   runApp(const MobdiounApp());
+}
+
+class ThemeController {
+  static final ValueNotifier<bool> dark = ValueNotifier<bool>(false);
+
+  static Future<void> set(bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('dark_mode', value);
+    AppColors.apply(value);
+    dark.value = value;
+  }
 }
 
 class MobdiounApp extends StatelessWidget {
@@ -25,10 +40,27 @@ class MobdiounApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return ValueListenableBuilder<bool>(
+      valueListenable: ThemeController.dark,
+      builder: (context, isDark, _) => _buildApp(isDark),
+    );
+  }
+
+  Widget _buildApp(bool isDark) {
     return MaterialApp(
+      key: ValueKey(isDark),
       title: 'مبدعون',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
+        brightness: isDark ? Brightness.dark : Brightness.light,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: AppColors.copper,
+          brightness: isDark ? Brightness.dark : Brightness.light,
+          surface: AppColors.paperWhite,
+        ),
+        canvasColor: AppColors.paperWhite,
+        dialogTheme: DialogThemeData(backgroundColor: AppColors.paperWhite),
+        bottomSheetTheme: BottomSheetThemeData(backgroundColor: AppColors.paperWhite),
         primaryColor: AppColors.darkBrown,
         scaffoldBackgroundColor: AppColors.paperWhite,
         textTheme: GoogleFonts.cairoTextTheme(),
@@ -140,7 +172,7 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
+        decoration:  BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
@@ -186,7 +218,7 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
                 ),
               ),
               const SizedBox(height: 32),
-              const CircularProgressIndicator(
+               CircularProgressIndicator(
                 color: AppColors.copper,
               ),
             ],

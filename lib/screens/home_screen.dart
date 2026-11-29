@@ -65,8 +65,9 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() => _isLoadingMore = true);
 
     String? typeFilter;
-    if (_selectedFilter == 'خواطر') typeFilter = 'خاطرة';
-    else if (_selectedFilter == 'قصائد') typeFilter = 'قصيدة';
+    if (_selectedFilter == 'خواطر') {
+      typeFilter = 'خاطرة';
+    } else if (_selectedFilter == 'قصائد') typeFilter = 'قصيدة';
     else if (_selectedFilter == 'اقتباسات') typeFilter = 'اقتباس';
     else if (_selectedFilter == 'قصص قصيرة') typeFilter = 'قصة قصيرة';
     else if (_selectedFilter == 'مقالات') typeFilter = 'مقال';
@@ -103,8 +104,9 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() => _isLoading = true);
 
     String? typeFilter;
-    if (_selectedFilter == 'خواطر') typeFilter = 'خاطرة';
-    else if (_selectedFilter == 'قصائد') typeFilter = 'قصيدة';
+    if (_selectedFilter == 'خواطر') {
+      typeFilter = 'خاطرة';
+    } else if (_selectedFilter == 'قصائد') typeFilter = 'قصيدة';
     else if (_selectedFilter == 'اقتباسات') typeFilter = 'اقتباس';
     else if (_selectedFilter == 'قصص قصيرة') typeFilter = 'قصة قصيرة';
     else if (_selectedFilter == 'مقالات') typeFilter = 'مقال';
@@ -208,7 +210,7 @@ class _HomeScreenState extends State<HomeScreen> {
               SliverToBoxAdapter(child: _buildRecentTextsSection()),
               SliverToBoxAdapter(child: _buildFilterChips()),
               if (_isLoading)
-                const SliverFillRemaining(
+                 SliverFillRemaining(
                   hasScrollBody: false,
                   child: Center(child: CircularProgressIndicator(color: AppColors.copper)),
                 )
@@ -222,7 +224,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
               if (_isLoadingMore)
-                const SliverToBoxAdapter(
+                 SliverToBoxAdapter(
                   child: Padding(
                     padding: EdgeInsets.all(20),
                     child: Center(child: CircularProgressIndicator(color: AppColors.copper)),
@@ -380,7 +382,7 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             Row(
               children: [
-                const Icon(Icons.auto_awesome, size: 16, color: AppColors.lightBeige),
+                 Icon(Icons.auto_awesome, size: 16, color: AppColors.lightBeige),
                 const SizedBox(width: 6),
                 Text('ألهمنا بنصٍّ جديد', style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.lightBeige)),
               ],
@@ -394,7 +396,7 @@ class _HomeScreenState extends State<HomeScreen> {
               alignment: Alignment.centerLeft,
               child: ElevatedButton.icon(
                 onPressed: () => _goToWrite(context),
-                icon: const Icon(Icons.edit, size: 16, color: AppColors.darkBrown),
+                icon:  Icon(Icons.edit, size: 16, color: AppColors.darkBrown),
                 label: Text('ابدأ الكتابة', style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.darkBrown)),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.lightBeige,
@@ -457,7 +459,7 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           Expanded(child: Container(height: 1, color: AppColors.copper.withValues(alpha: 0.2))),
           const SizedBox(width: 8),
-          const Text('✦', style: TextStyle(color: AppColors.copper, fontSize: 18)),
+           Text('✦', style: TextStyle(color: AppColors.copper, fontSize: 18)),
           const SizedBox(width: 8),
           Expanded(child: Container(height: 1, color: AppColors.copper.withValues(alpha: 0.2))),
         ],
@@ -565,7 +567,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           foregroundDecoration: BoxDecoration(
             borderRadius: BorderRadius.circular(22),
-            border: const Border(right: BorderSide(color: AppColors.copper, width: 4)),
+            border:  Border(right: BorderSide(color: AppColors.copper, width: 4)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.end,
@@ -585,7 +587,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(children: [
-                          const Icon(Icons.format_quote, size: 16, color: AppColors.copper),
+                           Icon(Icons.format_quote, size: 16, color: AppColors.copper),
                           const SizedBox(width: 6),
                           Text(
                             'اقتباس من ${text['quote']['user']?['full_name'] ?? text['quote']['user']?['username'] ?? ''}',
@@ -618,7 +620,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         children: [
                           Text('مثبت', style: GoogleFonts.cairo(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.copper)),
                           const SizedBox(width: 4),
-                          const Icon(Icons.push_pin, size: 12, color: AppColors.copper),
+                           Icon(Icons.push_pin, size: 12, color: AppColors.copper),
                         ],
                       ),
                     ),
@@ -643,7 +645,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       );
                     },
                     behavior: HitTestBehavior.opaque,
-                    child: const Padding(
+                    child:  Padding(
                       padding: EdgeInsets.all(4),
                       child: Icon(Icons.more_horiz, color: AppColors.copper, size: 22),
                     ),
@@ -665,7 +667,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Row(
                       children: [
                         if (isVerified) ...[
-                          const Icon(Icons.verified, color: AppColors.copper, size: 14),
+                           Icon(Icons.verified, color: AppColors.copper, size: 14),
                           const SizedBox(width: 4),
                         ],
                         Text(fullName, style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.darkBrown)),
@@ -674,7 +676,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           radius: 18,
                           backgroundColor: AppColors.darkBeige,
                           backgroundImage: avatarUrl != null ? NetworkImage(avatarUrl) : null,
-                          child: avatarUrl == null ? const Icon(Icons.person, color: AppColors.copper, size: 20) : null,
+                          child: avatarUrl == null ?  Icon(Icons.person, color: AppColors.copper, size: 20) : null,
                         ),
                       ],
                     ),
@@ -748,7 +750,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         // زر التعليقات
                         Row(
                           children: [
-                            const Icon(Icons.chat_bubble_outline, size: 22, color: AppColors.copper),
+                             Icon(Icons.chat_bubble_outline, size: 22, color: AppColors.copper),
                             const SizedBox(width: 6),
                             Text('$commentsCount', style: GoogleFonts.cairo(fontSize: 14, color: AppColors.mediumBrown, fontWeight: FontWeight.bold)),
                           ],
@@ -757,7 +759,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         // عداد المشاهدات
                         Row(
                           children: [
-                            const Icon(Icons.visibility_outlined, size: 22, color: AppColors.copper),
+                             Icon(Icons.visibility_outlined, size: 22, color: AppColors.copper),
                             const SizedBox(width: 6),
                             Text('$viewsCount', style: GoogleFonts.cairo(fontSize: 14, color: AppColors.mediumBrown, fontWeight: FontWeight.bold)),
                           ],

@@ -66,7 +66,7 @@ class _SearchScreenState extends State<SearchScreen> with SingleTickerProviderSt
       appBar: AppBar(
         backgroundColor: AppColors.paperWhite,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppColors.darkBrown),
+        iconTheme:  IconThemeData(color: AppColors.darkBrown),
         title: Container(
           height: 44,
           decoration: BoxDecoration(
@@ -86,10 +86,10 @@ class _SearchScreenState extends State<SearchScreen> with SingleTickerProviderSt
             decoration: InputDecoration(
               hintText: 'ابحث عن نص أو كاتب...',
               hintStyle: GoogleFonts.cairo(color: AppColors.copper.withValues(alpha: 0.6), fontSize: 13),
-              prefixIcon: const Icon(Icons.search, color: AppColors.copper, size: 20),
+              prefixIcon:  Icon(Icons.search, color: AppColors.copper, size: 20),
               suffixIcon: _searchController.text.isNotEmpty
                   ? IconButton(
-                      icon: const Icon(Icons.close, color: AppColors.copper, size: 18),
+                      icon:  Icon(Icons.close, color: AppColors.copper, size: 18),
                       onPressed: () {
                         _searchController.clear();
                         setState(() {
@@ -118,7 +118,7 @@ class _SearchScreenState extends State<SearchScreen> with SingleTickerProviderSt
         ),
       ),
       body: _isSearching
-          ? const Center(child: CircularProgressIndicator(color: AppColors.copper))
+          ?  Center(child: CircularProgressIndicator(color: AppColors.copper))
           : _searchController.text.isEmpty
               ? Center(
                   child: Column(
@@ -211,7 +211,7 @@ class _SearchScreenState extends State<SearchScreen> with SingleTickerProviderSt
                     const SizedBox(height: 6),
                     Row(
                       children: [
-                        const Icon(Icons.favorite, size: 12, color: AppColors.error),
+                         Icon(Icons.favorite, size: 12, color: AppColors.error),
                         const SizedBox(width: 4),
                         Text('$likesCount', style: GoogleFonts.cairo(fontSize: 10, color: AppColors.copper)),
                       ],
@@ -263,7 +263,7 @@ class _SearchScreenState extends State<SearchScreen> with SingleTickerProviderSt
                       radius: 28,
                       backgroundColor: AppColors.darkBeige,
                       backgroundImage: avatarUrl != null ? NetworkImage(avatarUrl) : null,
-                      child: avatarUrl == null ? const Icon(Icons.person, color: AppColors.copper) : null,
+                      child: avatarUrl == null ?  Icon(Icons.person, color: AppColors.copper) : null,
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -274,7 +274,7 @@ class _SearchScreenState extends State<SearchScreen> with SingleTickerProviderSt
                             mainAxisAlignment: MainAxisAlignment.end,
                             children: [
                               if (isVerified) ...[
-                                const Icon(Icons.verified, color: AppColors.copper, size: 14),
+                                 Icon(Icons.verified, color: AppColors.copper, size: 14),
                                 const SizedBox(width: 4),
                               ],
                               Text(fullName, style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.darkBrown)),

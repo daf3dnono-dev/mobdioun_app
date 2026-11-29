@@ -56,7 +56,7 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.lock_open, size: 50, color: AppColors.copper),
+               Icon(Icons.lock_open, size: 50, color: AppColors.copper),
               const SizedBox(height: 12),
               Text('إلغاء حظر $name؟', style: GoogleFonts.amiri(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.darkBrown), textAlign: TextAlign.center),
               const SizedBox(height: 8),
@@ -105,12 +105,12 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.paperWhite,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppColors.darkBrown),
+        iconTheme:  IconThemeData(color: AppColors.darkBrown),
         title: Text('المحظورون', style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
         centerTitle: true,
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: AppColors.copper))
+          ?  Center(child: CircularProgressIndicator(color: AppColors.copper))
           : _blocked.isEmpty
               ? Center(
                   child: Column(
@@ -168,7 +168,7 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
                                 radius: 22,
                                 backgroundColor: AppColors.darkBeige,
                                 backgroundImage: avatarUrl != null ? NetworkImage(avatarUrl) : null,
-                                child: avatarUrl == null ? const Icon(Icons.person, color: AppColors.copper) : null,
+                                child: avatarUrl == null ?  Icon(Icons.person, color: AppColors.copper) : null,
                               ),
                             ],
                           ),

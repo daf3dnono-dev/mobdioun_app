@@ -57,7 +57,7 @@ class _EditTextScreenState extends State<EditTextScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.warning_amber, size: 50, color: AppColors.copper),
+               Icon(Icons.warning_amber, size: 50, color: AppColors.copper),
               const SizedBox(height: 12),
               Text('تعديلات غير محفوظة', style: GoogleFonts.amiri(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
               const SizedBox(height: 8),
@@ -137,7 +137,7 @@ class _EditTextScreenState extends State<EditTextScreen> {
         appBar: AppBar(
           backgroundColor: AppColors.paperWhite,
           elevation: 0,
-          iconTheme: const IconThemeData(color: AppColors.darkBrown),
+          iconTheme:  IconThemeData(color: AppColors.darkBrown),
           title: Text(
             'تعديل $textType',
             style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.darkBrown),
@@ -148,7 +148,7 @@ class _EditTextScreenState extends State<EditTextScreen> {
               TextButton(
                 onPressed: _isSaving ? null : _save,
                 child: _isSaving
-                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.copper))
+                    ?  SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.copper))
                     : Text('حفظ', style: GoogleFonts.cairo(color: AppColors.copper, fontWeight: FontWeight.w900, fontSize: 14)),
               ),
           ],
@@ -172,7 +172,7 @@ class _EditTextScreenState extends State<EditTextScreen> {
                   filled: true,
                   fillColor: AppColors.cream,
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
-                  focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: AppColors.copper, width: 2)),
+                  focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide:  BorderSide(color: AppColors.copper, width: 2)),
                 ),
               ),
               const SizedBox(height: 16),
@@ -192,7 +192,7 @@ class _EditTextScreenState extends State<EditTextScreen> {
                   fillColor: AppColors.cream,
                   alignLabelWithHint: true,
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
-                  focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: AppColors.copper, width: 2)),
+                  focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide:  BorderSide(color: AppColors.copper, width: 2)),
                 ),
               ),
               const SizedBox(height: 16),
@@ -204,7 +204,7 @@ class _EditTextScreenState extends State<EditTextScreen> {
                 child: ElevatedButton.icon(
                   onPressed: _isSaving || !_hasChanges ? null : _save,
                   icon: _isSaving
-                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: AppColors.lightBeige, strokeWidth: 2))
+                      ?  SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: AppColors.lightBeige, strokeWidth: 2))
                       : const Icon(Icons.save),
                   label: Text(
                     _isSaving ? 'جارٍ الحفظ...' : 'حفظ التعديلات',
