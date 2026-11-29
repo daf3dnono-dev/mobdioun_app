@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/message_service.dart';
+import '../services/search_service.dart';
 import '../utils/app_colors.dart';
 import 'chat_screen.dart';
 
@@ -16,6 +17,8 @@ class _MessagesScreenState extends State<MessagesScreen> {
   List<Map<String, dynamic>> _items = [];
   bool _loading = true;
   Timer? _timer;
+  final _searchC = TextEditingController();
+  String _q = '';
 
   @override
   void initState() {
@@ -27,6 +30,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
   @override
   void dispose() {
     _timer?.cancel();
+    _searchC.dispose();
     super.dispose();
   }
 
@@ -39,91 +43,265 @@ class _MessagesScreenState extends State<MessagesScreen> {
     });
   }
 
+  String _name(Map u) => (u['full_name'] ?? '').toString().trim().isNotEmpty
+      ? u['full_name'].toString()
+      : (u['username'] ?? '').toString();
+
+  String _time(String? iso) {
+    if (iso == null) return '';
+    var s = iso;
+    if (!s.endsWith('Z') && !s.contains('+')) s = '${s}Z';
+    final d = DateTime.tryParse(s)?.toLocal();
+    if (d == null) return '';
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final day = DateTime(d.year, d.month, d.day);
+    final diff = today.difference(day).inDays;
+    if (diff == 0) {
+      final h = d.hour % 12 == 0 ? 12 : d.hour % 12;
+      return '$h:${d.minute.toString().padLeft(2, '0')} ${d.hour < 12 ? 'ص' : 'م'}';
+    }
+    if (diff == 1) return 'أمس';
+    if (diff < 7) return const ['الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد'][d.weekday - 1];
+    return '${d.day}/${d.month}/${d.year % 100}';
+  }
+
+  Future<void> _open(Map u) async {
+    await Navigator.push(
+        context, MaterialPageRoute(builder: (_) => ChatScreen(userId: u['id'], user: Map<String, dynamic>.from(u))));
+    _load();
+  }
+
+  Widget _avatar(Map u, double r) {
+    final url = (u['avatar_url'] ?? '').toString();
+    final n = _name(u);
+    return CircleAvatar(
+      radius: r,
+      backgroundColor: AppColors.darkBrown,
+      backgroundImage: url.isNotEmpty ? NetworkImage(url) : null,
+      child: url.isEmpty
+          ? Text(n.isNotEmpty ? n[0] : '?', style: TextStyle(color: AppColors.lightBeige, fontSize: r * 0.8))
+          : null,
+    );
+  }
+
+  void _newMessage() {
+    final c = TextEditingController();
+    List<Map<String, dynamic>> res = [];
+    Timer? deb;
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.paperWhite,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (ctx) => StatefulBuilder(builder: (ctx, setS) {
+        return Directionality(
+          textDirection: TextDirection.rtl,
+          child: Padding(
+            padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+            child: SizedBox(
+              height: MediaQuery.of(ctx).size.height * 0.6,
+              child: Column(children: [
+                const SizedBox(height: 14),
+                Text('رسالة جديدة', style: GoogleFonts.amiri(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
+                Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: TextField(
+                    controller: c,
+                    autofocus: true,
+                    decoration: InputDecoration(
+                      hintText: 'ابحث بالاسم أو اليوزر',
+                      prefixIcon: const Icon(Icons.search),
+                      filled: true,
+                      fillColor: AppColors.cream,
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
+                    ),
+                    onChanged: (v) {
+                      deb?.cancel();
+                      deb = Timer(const Duration(milliseconds: 300), () async {
+                        final r = v.trim().isEmpty ? <Map<String, dynamic>>[] : await MentionApi.search(v.trim());
+                        setS(() => res = r);
+                      });
+                    },
+                  ),
+                ),
+                Expanded(
+                  child: ListView(
+                    children: [
+                      for (final u in res)
+                        ListTile(
+                          leading: _avatar(u, 20),
+                          title: Text(_name(u), style: GoogleFonts.cairo(fontWeight: FontWeight.w700, color: AppColors.darkBrown)),
+                          subtitle: Text('@${u['username']}', textDirection: TextDirection.ltr, textAlign: TextAlign.right),
+                          onTap: () {
+                            Navigator.pop(ctx);
+                            _open(u);
+                          },
+                        ),
+                    ],
+                  ),
+                ),
+              ]),
+            ),
+          ),
+        );
+      }),
+    );
+  }
+
+  Widget _row(Map<String, dynamic> c) {
+    final u = Map<String, dynamic>.from(c['user']);
+    final unread = (c['unread'] ?? 0) as int;
+    final last = Map<String, dynamic>.from(c['last_message'] ?? {});
+    final mine = last['sender_id'] != u['id'];
+    final txt = (last['content'] ?? '').toString().replaceAll('\n', ' ');
+    return InkWell(
+      onTap: () => _open(u),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        child: Row(children: [
+          _avatar(u, 27),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Expanded(
+                  child: Text(_name(u),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.cairo(
+                          fontSize: 15,
+                          fontWeight: unread > 0 ? FontWeight.w800 : FontWeight.w700,
+                          color: AppColors.darkBrown)),
+                ),
+                Text(_time(last['created_at']?.toString()),
+                    style: GoogleFonts.cairo(
+                        fontSize: 11,
+                        color: unread > 0 ? AppColors.copper : AppColors.mediumBrown.withValues(alpha: 0.7),
+                        fontWeight: unread > 0 ? FontWeight.w700 : FontWeight.w400)),
+              ]),
+              const SizedBox(height: 2),
+              Row(children: [
+                if (mine)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 4),
+                    child: Icon(last['read'] == true ? Icons.done_all : Icons.done,
+                        size: 15, color: last['read'] == true ? AppColors.copper : AppColors.mediumBrown.withValues(alpha: 0.6)),
+                  ),
+                Expanded(
+                  child: Text((mine ? 'أنت: ' : '') + txt,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.cairo(
+                          fontSize: 13,
+                          color: unread > 0 ? AppColors.darkBrown : AppColors.mediumBrown,
+                          fontWeight: unread > 0 ? FontWeight.w600 : FontWeight.w400)),
+                ),
+                if (unread > 0)
+                  Container(
+                    margin: const EdgeInsetsDirectional.only(start: 8),
+                    constraints: const BoxConstraints(minWidth: 20),
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(color: AppColors.copper, borderRadius: BorderRadius.circular(12)),
+                    child: Text(unread > 99 ? '99+' : '$unread',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
+                  ),
+              ]),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.paperWhite,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: Text('المحادثات',
-                    style: GoogleFonts.amiri(fontSize: 26, fontWeight: FontWeight.bold, color: AppColors.darkBrown)),
+    final shown = _q.isEmpty
+        ? _items
+        : _items.where((c) {
+            final u = Map<String, dynamic>.from(c['user']);
+            return (_name(u) + ' ' + (u['username'] ?? '').toString()).toLowerCase().contains(_q.toLowerCase());
+          }).toList();
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: AppColors.paperWhite,
+        body: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 8, 4),
+                child: Row(children: [
+                  Expanded(
+                    child: Text('المحادثات',
+                        style: GoogleFonts.amiri(fontSize: 26, fontWeight: FontWeight.bold, color: AppColors.darkBrown)),
+                  ),
+                  IconButton(
+                    onPressed: _newMessage,
+                    tooltip: 'رسالة جديدة',
+                    icon: Icon(Icons.edit_square, color: AppColors.darkBrown),
+                  ),
+                ]),
               ),
-            ),
-            Expanded(
-              child: _loading
-                  ?  Center(child: CircularProgressIndicator(color: AppColors.copper))
-                  : _items.isEmpty
-                      ? Center(
-                          child: Padding(
-                            padding: const EdgeInsets.all(32),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                 Icon(Icons.chat_bubble_outline, size: 56, color: AppColors.copper),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                child: TextField(
+                  controller: _searchC,
+                  onChanged: (v) => setState(() => _q = v.trim()),
+                  decoration: InputDecoration(
+                    hintText: 'ابحث في المحادثات',
+                    hintStyle: GoogleFonts.cairo(fontSize: 13),
+                    prefixIcon: const Icon(Icons.search, size: 20),
+                    isDense: true,
+                    filled: true,
+                    fillColor: AppColors.cream,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
+                  ),
+                ),
+              ),
+              Expanded(
+                child: _loading
+                    ? Center(child: CircularProgressIndicator(color: AppColors.copper))
+                    : shown.isEmpty
+                        ? Center(
+                            child: Padding(
+                              padding: const EdgeInsets.all(32),
+                              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                                Icon(Icons.chat_bubble_outline, size: 56, color: AppColors.copper),
                                 const SizedBox(height: 12),
-                                Text('لا محادثات بعد',
+                                Text(_q.isEmpty ? 'لا محادثات بعد' : 'لا نتائج',
                                     style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.darkBrown)),
                                 const SizedBox(height: 6),
-                                Text('افتح ملف أي كاتب واضغط زر الرسالة لتبدأ محادثة معه',
-                                    textAlign: TextAlign.center,
-                                    style: GoogleFonts.cairo(fontSize: 13, color: AppColors.mediumBrown)),
-                              ],
+                                if (_q.isEmpty) ...[
+                                  Text('ابدأ محادثة مع أي كاتب',
+                                      textAlign: TextAlign.center,
+                                      style: GoogleFonts.cairo(fontSize: 13, color: AppColors.mediumBrown)),
+                                  const SizedBox(height: 14),
+                                  FilledButton.icon(
+                                    onPressed: _newMessage,
+                                    style: FilledButton.styleFrom(backgroundColor: AppColors.darkBrown),
+                                    icon: const Icon(Icons.edit_square, size: 18),
+                                    label: Text('رسالة جديدة', style: GoogleFonts.cairo()),
+                                  ),
+                                ],
+                              ]),
+                            ),
+                          )
+                        : RefreshIndicator(
+                            color: AppColors.copper,
+                            onRefresh: _load,
+                            child: ListView.separated(
+                              itemCount: shown.length,
+                              separatorBuilder: (_, __) => Divider(
+                                  height: 1, indent: 85, color: AppColors.copper.withValues(alpha: 0.12)),
+                              itemBuilder: (_, i) => _row(shown[i]),
                             ),
                           ),
-                        )
-                      : RefreshIndicator(
-                          color: AppColors.copper,
-                          onRefresh: _load,
-                          child: ListView.separated(
-                            itemCount: _items.length,
-                            separatorBuilder: (_, __) => Divider(height: 1, color: AppColors.copper.withValues(alpha: 0.15)),
-                            itemBuilder: (_, i) {
-                              final c = _items[i];
-                              final u = Map<String, dynamic>.from(c['user']);
-                              final unread = (c['unread'] ?? 0) as int;
-                              final name = (u['full_name'] ?? u['username'] ?? '').toString();
-                              return ListTile(
-                                onTap: () async {
-                                  await Navigator.push(context,
-                                      MaterialPageRoute(builder: (_) => ChatScreen(userId: u['id'], user: u)));
-                                  _load();
-                                },
-                                leading: CircleAvatar(
-                                  backgroundColor: AppColors.darkBrown,
-                                  backgroundImage: (u['avatar_url'] != null && u['avatar_url'].toString().isNotEmpty)
-                                      ? NetworkImage(u['avatar_url'])
-                                      : null,
-                                  child: (u['avatar_url'] == null || u['avatar_url'].toString().isEmpty)
-                                      ? Text(name.isNotEmpty ? name[0] : '?',
-                                          style:  TextStyle(color: AppColors.lightBeige))
-                                      : null,
-                                ),
-                                title: Text(name,
-                                    style: GoogleFonts.cairo(
-                                        fontWeight: unread > 0 ? FontWeight.w800 : FontWeight.w600,
-                                        color: AppColors.darkBrown)),
-                                subtitle: Text(c['last_message']['content'] ?? '',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: GoogleFonts.cairo(fontSize: 12, color: AppColors.mediumBrown)),
-                                trailing: unread > 0
-                                    ? Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                        decoration: BoxDecoration(color: AppColors.copper, borderRadius: BorderRadius.circular(12)),
-                                        child: Text('$unread', style: const TextStyle(color: Colors.white, fontSize: 11)),
-                                      )
-                                    : null,
-                              );
-                            },
-                          ),
-                        ),
-            ),
-          ],
+              ),
+            ],
+          ),
         ),
       ),
     );

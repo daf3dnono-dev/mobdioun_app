@@ -78,6 +78,36 @@ class AuthService {
     }
   }
 
+  static Future<Map<String, dynamic>> changeAccount({
+    required String currentPassword,
+    String? username,
+    String? email,
+    String? newPassword,
+  }) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('access_token');
+      final body = <String, dynamic>{'current_password': currentPassword};
+      if (username != null) body['username'] = username;
+      if (email != null) body['email'] = email;
+      if (newPassword != null) body['new_password'] = newPassword;
+      final r = await http
+          .put(Uri.parse('${AppConstants.apiUrl}/auth/me/account'),
+              headers: {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'},
+              body: jsonEncode(body))
+          .timeout(const Duration(seconds: 15));
+      final b = jsonDecode(utf8.decode(r.bodyBytes));
+      if (r.statusCode == 200) {
+        await prefs.setString('user', utf8.decode(r.bodyBytes));
+        return {'success': true};
+      }
+      final d = b['detail'];
+      return {'success': false, 'message': d is String ? d : 'تحقق من البيانات المدخلة'};
+    } catch (_) {
+      return {'success': false, 'message': 'تعذّر الاتصال بالسيرفر'};
+    }
+  }
+
   static Future<Map<String, dynamic>> deleteAccount(String password) async {
     try {
       final prefs = await SharedPreferences.getInstance();

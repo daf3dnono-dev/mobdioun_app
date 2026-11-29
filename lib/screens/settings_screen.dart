@@ -3,6 +3,7 @@ import '../main.dart' show ThemeController;
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
 import 'about_screen.dart';
+import 'account_settings_screen.dart';
 import 'assistant_screen.dart';
 import 'terms_screen.dart';
 import 'privacy_screen.dart';
@@ -39,6 +40,15 @@ class SettingsScreen extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         children: [
           // قسم: المظهر والتفضيلات
+          _sectionTitle('الحساب'),
+          const SizedBox(height: 8),
+          _settingItem(
+            icon: Icons.manage_accounts_outlined,
+            title: 'إعدادات الحساب',
+            subtitle: 'اليوزر، الإيميل، كلمة السر، الملف الشخصي',
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AccountSettingsScreen())),
+          ),
+          const SizedBox(height: 16),
           _sectionTitle('التفضيلات'),
           const SizedBox(height: 8),
           _settingItem(
