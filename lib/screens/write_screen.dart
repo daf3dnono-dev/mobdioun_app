@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'home_screen.dart';
+import 'main_navigation.dart';
 import '../widgets/mention_suggestions.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
@@ -93,6 +95,14 @@ class _WriteScreenState extends State<WriteScreen> {
             margin: const EdgeInsets.all(16),
           ),
         );
+        // العودة للرئيسية وتحديثها ليظهر النص الجديد في الأعلى
+        final nav = context.findAncestorStateOfType<MainNavigationState>();
+        if (nav != null) {
+          nav.changeTab(0);
+        } else if (Navigator.canPop(context)) {
+          Navigator.pop(context);
+        }
+        homeRefresh.value++;
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(

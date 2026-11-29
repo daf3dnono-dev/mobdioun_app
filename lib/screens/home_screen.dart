@@ -18,6 +18,7 @@ import 'user_profile_screen.dart';
 import '../widgets/featured_writers_section.dart';
 
 final ValueNotifier<int> homeScrollTop = ValueNotifier(0);
+final ValueNotifier<int> homeRefresh = ValueNotifier(0);
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -32,6 +33,13 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _isLoadingMore = false;
   bool _hasMore = true;
   final ScrollController _scrollController = ScrollController();
+
+  void _onExternalRefresh() {
+    if (!mounted) return;
+    setState(() => _selectedFilter = 'الأحدث');
+    _loadTexts();
+    _scrollTop();
+  }
 
   void _scrollTop() {
     if (_scrollController.hasClients) {
@@ -52,12 +60,14 @@ class _HomeScreenState extends State<HomeScreen> {
     _initPushNotifications();
     _scrollController.addListener(_onScroll);
     homeScrollTop.addListener(_scrollTop);
+    homeRefresh.addListener(_onExternalRefresh);
   }
 
   @override
   void dispose() {
     _scrollController.removeListener(_onScroll);
     homeScrollTop.removeListener(_scrollTop);
+    homeRefresh.removeListener(_onExternalRefresh);
     _scrollController.dispose();
     super.dispose();
   }

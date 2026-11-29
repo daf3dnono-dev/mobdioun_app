@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'admin_reports_screen.dart';
+import 'admin_suggestions_screen.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
 import '../services/notification_service.dart';
@@ -65,7 +67,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final type = notif['type'];
     final actor = notif['actor'];
 
-    if (type == 'follow') {
+    if (type == 'admin_report') {
+      Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminReportsScreen()));
+    } else if (type == 'admin_ticket') {
+      Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminSuggestionsScreen()));
+    } else if (type == 'admin_signup' || type == 'admin_spam') {
+      Navigator.push(context, MaterialPageRoute(builder: (_) => UserProfileScreen(userId: actor['id'], initialUser: actor)));
+    } else if (type == 'follow') {
       // فتح بروفايل المتابِع
       Navigator.push(
         context,
@@ -76,7 +84,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           ),
         ),
       );
-    } else if (type == 'like' || type == 'comment' || type == 'reply' || type == 'quote' || type == 'repost') {
+    } else if (type == 'like' || type == 'comment' || type == 'reply' || type == 'quote' || type == 'repost' || type == 'mention') {
       // فتح النص
       final textId = notif['text_id'];
       if (textId != null) {
@@ -109,6 +117,16 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         return '$name اقتبس نصك';
       case 'repost':
         return '$name أعاد نشر نصك';
+      case 'mention':
+        return '$name ذكرك في نص';
+      case 'admin_report':
+        return 'بلاغ جديد من $name';
+      case 'admin_ticket':
+        return 'رسالة دعم أو اقتراح جديد من $name';
+      case 'admin_signup':
+        return 'عضو جديد انضم: $name';
+      case 'admin_spam':
+        return '$name تجاوز حدود النشر (احتمال سبام)';
       default:
         return 'إشعار جديد';
     }
@@ -128,6 +146,16 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         return Icons.format_quote;
       case 'repost':
         return Icons.repeat;
+      case 'mention':
+        return Icons.alternate_email;
+      case 'admin_report':
+        return Icons.flag;
+      case 'admin_ticket':
+        return Icons.support_agent;
+      case 'admin_signup':
+        return Icons.person_add_alt_1;
+      case 'admin_spam':
+        return Icons.warning_amber_rounded;
       default:
         return Icons.notifications;
     }
@@ -141,6 +169,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         return AppColors.copper;
       case 'follow':
         return AppColors.darkBrown;
+      case 'admin_report':
+      case 'admin_spam':
+        return AppColors.error;
       default:
         return AppColors.copper;
     }
