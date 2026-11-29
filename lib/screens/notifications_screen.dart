@@ -84,7 +84,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           ),
         ),
       );
-    } else if (type == 'like' || type == 'comment' || type == 'reply' || type == 'quote' || type == 'repost' || type == 'mention') {
+    } else if (type == 'like' || type == 'comment' || type == 'reply' || type == 'quote' || type == 'repost' || type == 'mention' || type == 'series_chapter') {
       // فتح النص
       final textId = notif['text_id'];
       if (textId != null) {
@@ -119,6 +119,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         return '$name أعاد نشر نصك';
       case 'mention':
         return '$name ذكرك في نص';
+      case 'series_chapter':
+        return '$name أضاف فصلاً جديداً إلى سلسلة';
       case 'admin_report':
         return 'بلاغ جديد من $name';
       case 'admin_ticket':
@@ -148,6 +150,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         return Icons.repeat;
       case 'mention':
         return Icons.alternate_email;
+      case 'series_chapter':
+        return Icons.menu_book;
       case 'admin_report':
         return Icons.flag;
       case 'admin_ticket':
