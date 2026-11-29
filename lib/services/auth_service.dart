@@ -41,7 +41,7 @@ class AuthService {
     required String email,
     required String username,
     required String password,
-    required String gender,
+    String? gender,
     String? fullName,
   }) async {
     try {
@@ -49,8 +49,8 @@ class AuthService {
         'email': email,
         'username': username,
         'password': password,
-        'gender': gender,
       };
+      if (gender != null) body['gender'] = gender;
       if (fullName != null && fullName.isNotEmpty) {
         body['full_name'] = fullName;
       }
@@ -98,6 +98,23 @@ class AuthService {
     }
   }
 
+  /// يحدّث بيانات المستخدم المحفوظة من السيرفر (الصلاحيات تتغيّر من الأدمن). يرجع المستخدم أو المحفوظ.
+  static Future<Map<String, dynamic>?> refreshUser() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('access_token');
+      if (token == null) return null;
+      final r = await http
+          .get(Uri.parse('${AppConstants.apiUrl}/auth/me'), headers: {'Authorization': 'Bearer $token'})
+          .timeout(const Duration(seconds: 8));
+      if (r.statusCode == 200) {
+        await prefs.setString('user', utf8.decode(r.bodyBytes));
+        return jsonDecode(utf8.decode(r.bodyBytes));
+      }
+    } catch (_) {}
+    return getUser();
+  }
+
   static Future<void> logout() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('access_token');
@@ -115,5 +132,51 @@ class AuthService {
     final userStr = prefs.getString('user');
     if (userStr != null) return jsonDecode(userStr);
     return null;
+  }
+
+  static Future<bool?> usernameAvailable(String u) async {
+    try {
+      final r = await http.get(Uri.parse('${AppConstants.apiUrl}/auth/check-username?u=${Uri.encodeQueryComponent(u)}')).timeout(const Duration(seconds: 8));
+      if (r.statusCode != 200) return null;
+      return jsonDecode(r.body)['available'] == true;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<bool> resetAvailable() async {
+    try {
+      final r = await http.get(Uri.parse('${AppConstants.apiUrl}/auth/reset-available')).timeout(const Duration(seconds: 8));
+      return r.statusCode == 200 && jsonDecode(r.body)['available'] == true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<String?> forgotPassword(String email) async {
+    try {
+      final r = await http.post(Uri.parse('${AppConstants.apiUrl}/auth/forgot-password'),
+          headers: {'Content-Type': 'application/json'}, body: jsonEncode({'email': email})).timeout(const Duration(seconds: 20));
+      if (r.statusCode == 200) return null;
+      return r.statusCode == 429 ? 'طلبات كثيرة، جرّب بعد قليل' : 'تعذّر إرسال الكود الآن';
+    } catch (_) {
+      return 'تحقق من الاتصال';
+    }
+  }
+
+  static Future<String?> resetPassword(String email, String code, String pw) async {
+    try {
+      final r = await http.post(Uri.parse('${AppConstants.apiUrl}/auth/reset-password'),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({'email': email, 'code': code, 'new_password': pw})).timeout(const Duration(seconds: 20));
+      if (r.statusCode == 200) return null;
+      try {
+        return jsonDecode(utf8.decode(r.bodyBytes))['detail'].toString();
+      } catch (_) {
+        return 'تعذّر تغيير كلمة السر';
+      }
+    } catch (_) {
+      return 'تحقق من الاتصال';
+    }
   }
 }

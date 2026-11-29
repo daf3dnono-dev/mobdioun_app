@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
@@ -17,12 +18,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _usernameController = TextEditingController();
   final _fullNameController = TextEditingController();
   final _passwordController = TextEditingController();
-  final _confirmPasswordController = TextEditingController();
 
   String? _selectedGender;
   bool _isLoading = false;
   bool _showPassword = false;
-  bool _showConfirmPassword = false;
   String? _errorMessage;
 
   @override
@@ -31,17 +30,41 @@ class _RegisterScreenState extends State<RegisterScreen> {
     _usernameController.dispose();
     _fullNameController.dispose();
     _passwordController.dispose();
-    _confirmPasswordController.dispose();
+    _unameTimer?.cancel();
     super.dispose();
+  }
+
+  bool? _usernameOk;
+  bool _checkingUsername = false;
+  Timer? _unameTimer;
+
+  void _onUsernameChanged(String v) {
+    _unameTimer?.cancel();
+    setState(() => _usernameOk = null);
+    final u = v.trim();
+    if (!RegExp(r'^[a-zA-Z0-9_]{3,30}$').hasMatch(u)) return;
+    _unameTimer = Timer(const Duration(milliseconds: 500), () async {
+      setState(() => _checkingUsername = true);
+      final ok = await AuthService.usernameAvailable(u);
+      if (!mounted || _usernameController.text.trim() != u) return;
+      setState(() {
+        _usernameOk = ok;
+        _checkingUsername = false;
+      });
+    });
+  }
+
+  Widget? _usernameStatusIcon() {
+    if (_checkingUsername) {
+      return const Padding(padding: EdgeInsets.all(14), child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)));
+    }
+    if (_usernameOk == true) return const Icon(Icons.check_circle, color: Colors.green);
+    if (_usernameOk == false) return Icon(Icons.cancel, color: AppColors.error);
+    return null;
   }
 
   Future<void> _register() async {
     if (!_formKey.currentState!.validate()) return;
-
-    if (_selectedGender == null) {
-      setState(() => _errorMessage = 'يرجى اختيار الجنس');
-      return;
-    }
 
     setState(() {
       _isLoading = true;
@@ -52,7 +75,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       email: _emailController.text.trim(),
       username: _usernameController.text.trim(),
       password: _passwordController.text,
-      gender: _selectedGender!,
+      gender: _selectedGender,
       fullName: _fullNameController.text.trim(),
     );
 
@@ -196,7 +219,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Text(
-                          'الجنس',
+                          'الجنس (اختياري)',
                           style: GoogleFonts.cairo(
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
@@ -219,6 +242,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   TextFormField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
+                    textInputAction: TextInputAction.next,
+                    autofillHints: const [AutofillHints.email],
                     textDirection: TextDirection.ltr,
                     style: GoogleFonts.cairo(color: AppColors.darkBrown),
                     decoration: _inputDecoration('البريد الإلكتروني', Icons.email_outlined),
@@ -232,12 +257,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                   TextFormField(
                     controller: _usernameController,
+                    textInputAction: TextInputAction.next,
+                    autofillHints: const [AutofillHints.newUsername],
+                    onChanged: _onUsernameChanged,
                     textDirection: TextDirection.ltr,
                     style: GoogleFonts.cairo(color: AppColors.darkBrown),
-                    decoration: _inputDecoration('اسم المستخدم', Icons.alternate_email),
+                    decoration: _inputDecoration('اسم المستخدم', Icons.alternate_email, suffixIcon: _usernameStatusIcon()),
                     validator: (v) {
                       if (v == null || v.isEmpty) return 'أدخل اسم المستخدم';
                       if (v.length < 3) return 'قصير جداً';
+                      if (_usernameOk == false) return 'اسم المستخدم مأخوذ';
                       if (!RegExp(r'^[a-zA-Z0-9_]+$').hasMatch(v)) return 'حروف وأرقام فقط';
                       return null;
                     },
@@ -246,6 +275,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                   TextFormField(
                     controller: _fullNameController,
+                    textInputAction: TextInputAction.next,
+                    autofillHints: const [AutofillHints.name],
                     textDirection: TextDirection.rtl,
                     style: GoogleFonts.cairo(color: AppColors.darkBrown),
                     decoration: _inputDecoration('الاسم الكامل (اختياري)', Icons.person_outline),
@@ -254,6 +285,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                   TextFormField(
                     controller: _passwordController,
+                    textInputAction: TextInputAction.done,
+                    autofillHints: const [AutofillHints.newPassword],
+                    onFieldSubmitted: (_) => _register(),
                     obscureText: !_showPassword,
                     textDirection: TextDirection.ltr,
                     style: GoogleFonts.cairo(color: AppColors.darkBrown),
@@ -276,29 +310,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                   const SizedBox(height: 16),
 
-                  TextFormField(
-                    controller: _confirmPasswordController,
-                    obscureText: !_showConfirmPassword,
-                    textDirection: TextDirection.ltr,
-                    style: GoogleFonts.cairo(color: AppColors.darkBrown),
-                    decoration: _inputDecoration(
-                      'تأكيد كلمة السر',
-                      Icons.lock_outline,
-                      suffixIcon: IconButton(
-                        icon: Icon(
-                          _showConfirmPassword ? Icons.visibility_off : Icons.visibility,
-                          color: AppColors.copper,
-                        ),
-                        onPressed: () => setState(() => _showConfirmPassword = !_showConfirmPassword),
-                      ),
-                    ),
-                    validator: (v) {
-                      if (v == null || v.isEmpty) return 'أكد كلمة السر';
-                      if (v != _passwordController.text) return 'غير متطابقة';
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 28),
+                  const SizedBox(height: 8),
+                  Text('بتسجيلك أنت توافق على شروط الاستخدام وسياسة الخصوصية',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.cairo(fontSize: 11, color: AppColors.mediumBrown)),
+                  const SizedBox(height: 20),
 
                   SizedBox(
                     width: double.infinity,

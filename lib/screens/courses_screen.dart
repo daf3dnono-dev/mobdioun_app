@@ -4,6 +4,7 @@ import '../utils/app_colors.dart';
 import '../services/course_service.dart';
 import 'support_screen.dart';
 import 'create_course_screen.dart';
+import '../services/auth_service.dart';
 import 'course_detail_screen.dart';
 
 class CoursesScreen extends StatefulWidget {
@@ -21,6 +22,7 @@ class _CoursesScreenState extends State<CoursesScreen> {
   void initState() {
     super.initState();
     _load();
+    _loadPermission();
   }
 
   Future<void> _load() async {
@@ -93,6 +95,15 @@ class _CoursesScreenState extends State<CoursesScreen> {
     );
   }
 
+  bool _canCreate = false;
+
+  Future<void> _loadPermission() async {
+    final u = await AuthService.refreshUser();
+    if (!mounted || u == null) return;
+    final isAdmin = (u['role']?.toString().toLowerCase()) == 'admin';
+    setState(() => _canCreate = isAdmin || u['can_create_courses'] == true);
+  }
+
   Future<void> _tryCreateCourse() async {
     final result = await Navigator.push(
       context,
@@ -107,7 +118,7 @@ class _CoursesScreenState extends State<CoursesScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.paperWhite,
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: !_canCreate ? null : FloatingActionButton.extended(
         onPressed: _tryCreateCourse,
         backgroundColor: AppColors.darkBrown,
         foregroundColor: AppColors.lightBeige,

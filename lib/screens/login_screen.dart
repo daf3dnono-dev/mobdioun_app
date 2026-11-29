@@ -5,6 +5,7 @@ import '../services/auth_service.dart';
 import 'main_navigation.dart';
 import 'support_screen.dart';
 import 'register_screen.dart';
+import 'forgot_password_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -26,6 +27,16 @@ class _LoginScreenState extends State<LoginScreen> {
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
+  }
+
+  bool _resetOk = false;
+
+  @override
+  void initState() {
+    super.initState();
+    AuthService.resetAvailable().then((v) {
+      if (mounted) setState(() => _resetOk = v);
+    });
   }
 
   Future<void> _login() async {
@@ -183,10 +194,12 @@ class _LoginScreenState extends State<LoginScreen> {
                   TextFormField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
+                    textInputAction: TextInputAction.next,
+                    autofillHints: const [AutofillHints.username, AutofillHints.email],
                     textDirection: TextDirection.ltr,
                     style: GoogleFonts.cairo(color: AppColors.darkBrown),
                     decoration: InputDecoration(
-                      labelText: 'البريد الإلكتروني',
+                      labelText: 'البريد أو اسم المستخدم',
                       labelStyle: GoogleFonts.cairo(color: AppColors.copper),
                       prefixIcon:  Icon(Icons.email_outlined, color: AppColors.copper),
                       filled: true,
@@ -201,14 +214,16 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                     validator: (value) {
-                      if (value == null || value.isEmpty) return 'أدخل البريد الإلكتروني';
-                      if (!value.contains('@')) return 'بريد إلكتروني غير صحيح';
+                      if (value == null || value.trim().isEmpty) return 'أدخل البريد أو اسم المستخدم';
                       return null;
                     },
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: _passwordController,
+                    textInputAction: TextInputAction.done,
+                    autofillHints: const [AutofillHints.password],
+                    onFieldSubmitted: (_) => _login(),
                     obscureText: !_showPassword,
                     textDirection: TextDirection.ltr,
                     style: GoogleFonts.cairo(color: AppColors.darkBrown),
@@ -236,11 +251,18 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     validator: (value) {
                       if (value == null || value.isEmpty) return 'أدخل كلمة السر';
-                      if (value.length < 8) return 'كلمة السر قصيرة جداً';
                       return null;
                     },
                   ),
-                  const SizedBox(height: 32),
+                  if (_resetOk)
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton(
+                        onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ForgotPasswordScreen())),
+                        child: Text('نسيت كلمة السر؟', style: GoogleFonts.cairo(color: AppColors.copper, fontWeight: FontWeight.bold)),
+                      ),
+                    ),
+                  const SizedBox(height: 16),
                   SizedBox(
                     width: double.infinity,
                     height: 56,

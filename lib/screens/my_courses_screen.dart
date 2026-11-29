@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/auth_service.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
 import '../services/course_service.dart';
@@ -22,6 +23,7 @@ class _MyCoursesScreenState extends State<MyCoursesScreen> with SingleTickerProv
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
+    _loadPermission();
     _load();
   }
 
@@ -29,6 +31,15 @@ class _MyCoursesScreenState extends State<MyCoursesScreen> with SingleTickerProv
   void dispose() {
     _tabController.dispose();
     super.dispose();
+  }
+
+  bool _canCreate = false;
+
+  Future<void> _loadPermission() async {
+    final u = await AuthService.refreshUser();
+    if (!mounted || u == null) return;
+    final isAdmin = (u['role']?.toString().toLowerCase()) == 'admin';
+    setState(() => _canCreate = isAdmin || u['can_create_courses'] == true);
   }
 
   Future<void> _load() async {
@@ -68,7 +79,7 @@ class _MyCoursesScreenState extends State<MyCoursesScreen> with SingleTickerProv
           ],
         ),
       ),
-      floatingActionButton: _tabController.index == 1
+      floatingActionButton: (_tabController.index == 1 && _canCreate)
           ? FloatingActionButton.extended(
               onPressed: () async {
                 final result = await Navigator.push(
@@ -89,7 +100,7 @@ class _MyCoursesScreenState extends State<MyCoursesScreen> with SingleTickerProv
               controller: _tabController,
               children: [
                 _buildList(_enrolledCourses, '📚', 'لم تسجّل في أي دورة بعد', 'استكشف الدورات وابدأ التعلّم!'),
-                _buildList(_teachingCourses, '🎓', 'لا توجد دورات أنشأتها', 'ابدأ بإنشاء دورتك الأولى!'),
+                _buildList(_teachingCourses, '🎓', 'لا توجد دورات أنشأتها', 'إنشاء الدورات متاح للمدرّبين المعتمدين من الإدارة'),
               ],
             ),
     );
