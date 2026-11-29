@@ -33,12 +33,36 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Prepare signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            echo "KEYSTORE_PATH=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+            echo "KEY_ALIAS=mubdioon" >> "$GITHUB_ENV"
+          fi
+
       - name: Build APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: flutter build apk --release
+
+      - name: Build app bundle (Play Store)
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: flutter build appbundle --release
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: mobdioun-app-release
           path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 30
+
+      - name: Upload app bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobdioun-app-bundle
+          path: build/app/outputs/bundle/release/app-release.aab
           retention-days: 30
