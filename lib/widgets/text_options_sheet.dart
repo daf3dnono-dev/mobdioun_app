@@ -9,6 +9,7 @@ import '../services/text_service.dart';
 import '../screens/edit_text_screen.dart';
 import 'package:share_plus/share_plus.dart';
 import 'share_card.dart';
+import '../services/series_service.dart';
 
 class TextOptionsSheet extends StatelessWidget {
   final int textId;
@@ -144,6 +145,16 @@ class _OptionsSheet extends StatelessWidget {
                Divider(height: 1, color: AppColors.darkBeige),
               _option(
                 context,
+                icon: Icons.collections_bookmark_outlined,
+                title: 'إضافة إلى سلسلة',
+                onTap: () {
+                  Navigator.pop(context);
+                  _pickSeries(context);
+                },
+              ),
+              Divider(height: 1, color: AppColors.darkBeige),
+              _option(
+                context,
                 icon: Icons.edit_outlined,
                 title: 'تعديل النص',
                 color: AppColors.copper,
@@ -232,6 +243,51 @@ class _OptionsSheet extends StatelessWidget {
 
             const SizedBox(height: 16),
           ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickSeries(BuildContext context) async {
+    final list = await SeriesService.mine();
+    if (!context.mounted) return;
+    final titleCtrl = TextEditingController();
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.paperWhite,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (ctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.of(ctx).viewInsets.bottom + 16),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text('اختر سلسلة', style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.darkBrown)),
+            ...list.map((s) => ListTile(
+                  title: Text(s['title'], style: GoogleFonts.cairo(fontWeight: FontWeight.w700)),
+                  subtitle: Text('${s['texts_count']} فصل', style: GoogleFonts.cairo(fontSize: 11)),
+                  onTap: () async {
+                    Navigator.pop(ctx);
+                    final ok = await SeriesService.addText(s['id'], textId);
+                    if (context.mounted) _showSnack(context, ok ? 'أُضيف النص إلى السلسلة' : 'تعذّرت الإضافة');
+                  },
+                )),
+            const Divider(),
+            TextField(controller: titleCtrl, decoration: const InputDecoration(hintText: 'أو أنشئ سلسلة جديدة بعنوان...')),
+            const SizedBox(height: 8),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: AppColors.darkBrown),
+              onPressed: () async {
+                final t = titleCtrl.text.trim();
+                if (t.length < 2) return;
+                Navigator.pop(ctx);
+                final created = await SeriesService.create(t, null);
+                final ok = created != null && await SeriesService.addText(created['id'], textId);
+                if (context.mounted) _showSnack(context, ok ? 'أُنشئت السلسلة وأُضيف النص' : 'تعذّر الإنشاء');
+              },
+              child: Text('إنشاء وإضافة', style: GoogleFonts.cairo(color: AppColors.lightBeige, fontWeight: FontWeight.bold)),
+            ),
+          ]),
         ),
       ),
     );

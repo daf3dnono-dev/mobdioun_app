@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../utils/reading_prefs.dart';
 import '../utils/app_colors.dart';
 import '../widgets/hashtag_text.dart';
+import 'series_screen.dart';
 import '../widgets/text_options_sheet.dart';
 import '../services/interactions_service.dart';
 import '../services/repost_service.dart';
@@ -509,6 +510,26 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
                             style: _reading.titleStyle().copyWith(color: _reading.isPlain ? AppColors.darkBrown : _reading.textColor),
                             textDirection: TextDirection.rtl,
                             textAlign: TextAlign.right,
+                          ),
+                          const SizedBox(height: 12),
+                        ],
+                        if (widget.text['series_id'] != null) ...[
+                          GestureDetector(
+                            onTap: () => Navigator.push(context,
+                                MaterialPageRoute(builder: (_) => SeriesScreen(seriesId: widget.text['series_id']))),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: AppColors.copper.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                Icon(Icons.collections_bookmark_outlined, size: 16, color: AppColors.copper),
+                                const SizedBox(width: 6),
+                                Text('فصل ${widget.text['series_order'] ?? ''} من سلسلة · عرض كل الفصول',
+                                    style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.copper)),
+                              ]),
+                            ),
                           ),
                           const SizedBox(height: 12),
                         ],
