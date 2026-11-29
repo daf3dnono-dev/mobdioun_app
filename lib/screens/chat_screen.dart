@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../services/auth_service.dart';
 import '../services/message_service.dart';
 import '../utils/app_colors.dart';
+import 'user_profile_screen.dart';
 import '../widgets/report_sheet.dart';
 
 class ChatScreen extends StatefulWidget {
@@ -153,11 +154,40 @@ class _ChatScreenState extends State<ChatScreen> {
               ],
             ),
           ],
-          title: Text(name,
-              style: GoogleFonts.amiri(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.darkBrown)),
+          titleSpacing: 0,
+          title: InkWell(
+            onTap: _other == null
+                ? null
+                : () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) => UserProfileScreen(
+                            userId: widget.userId, initialUser: Map<String, dynamic>.from(_other!)))),
+            child: Row(children: [
+              CircleAvatar(
+                radius: 18,
+                backgroundColor: AppColors.darkBrown,
+                backgroundImage: ((_other?['avatar_url'] ?? '').toString().isNotEmpty)
+                    ? NetworkImage(_other!['avatar_url'])
+                    : null,
+                child: ((_other?['avatar_url'] ?? '').toString().isEmpty)
+                    ? Text(name.isNotEmpty ? name[0] : '?', style: TextStyle(color: AppColors.lightBeige))
+                    : null,
+              ),
+              const SizedBox(width: 10),
+              Flexible(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(name,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.cairo(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.darkBrown)),
+                  if ((_other?['username'] ?? '').toString().isNotEmpty)
+                    Text('@${_other!['username']}',
+                        textDirection: TextDirection.ltr,
+                        style: GoogleFonts.cairo(fontSize: 11, color: AppColors.mediumBrown)),
+                ]),
+              ),
+            ]),
+          ),
         ),
         body: Column(
           children: [
@@ -201,7 +231,12 @@ class _ChatScreenState extends State<ChatScreen> {
                                     color: mine
                                         ? AppColors.darkBrown
                                         : AppColors.cream,
-                                    borderRadius: BorderRadius.circular(18),
+                                    borderRadius: BorderRadius.only(
+                                      topRight: const Radius.circular(18),
+                                      topLeft: const Radius.circular(18),
+                                      bottomRight: Radius.circular(mine ? 4 : 18),
+                                      bottomLeft: Radius.circular(mine ? 18 : 4),
+                                    ),
                                   ),
                                   child: Column(
                                     crossAxisAlignment:
@@ -215,13 +250,23 @@ class _ChatScreenState extends State<ChatScreen> {
                                                   ? AppColors.lightBeige
                                                   : AppColors.darkBrown)),
                                       const SizedBox(height: 2),
-                                      Text(_time(m['created_at']),
-                                          style: GoogleFonts.cairo(
-                                              fontSize: 10,
-                                              color: (mine
-                                                      ? AppColors.lightBeige
-                                                      : AppColors.mediumBrown)
-                                                  .withValues(alpha: 0.7))),
+                                      Row(mainAxisSize: MainAxisSize.min, children: [
+                                        Text(_time(m['created_at']),
+                                            style: GoogleFonts.cairo(
+                                                fontSize: 10,
+                                                color: (mine
+                                                        ? AppColors.lightBeige
+                                                        : AppColors.mediumBrown)
+                                                    .withValues(alpha: 0.7))),
+                                        if (mine) ...[
+                                          const SizedBox(width: 4),
+                                          Icon(m['read'] == true ? Icons.done_all : Icons.done,
+                                              size: 13,
+                                              color: m['read'] == true
+                                                  ? AppColors.darkBeige
+                                                  : AppColors.lightBeige.withValues(alpha: 0.6)),
+                                        ],
+                                      ]),
                                     ],
                                   ),
                                 ),
@@ -272,8 +317,9 @@ class _ChatScreenState extends State<ChatScreen> {
                                 child: CircularProgressIndicator(
                                     strokeWidth: 2,
                                     color: AppColors.lightBeige))
-                            : Icon(Icons.send,
-                                color: AppColors.lightBeige, size: 20),
+                            : Transform.flip(
+                                flipX: true,
+                                child: Icon(Icons.send, color: AppColors.lightBeige, size: 20)),
                       ),
                     ),
                   ],

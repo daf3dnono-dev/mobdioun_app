@@ -17,6 +17,14 @@ class SeriesService {
     return [];
   }
 
+  static Future<List<Map<String, dynamic>>> byUser(int userId) async {
+    try {
+      final r = await http.get(Uri.parse('${AppConstants.apiUrl}/series/user/$userId'), headers: await _h()).timeout(const Duration(seconds: 10));
+      if (r.statusCode == 200) return List<Map<String, dynamic>>.from(jsonDecode(utf8.decode(r.bodyBytes)));
+    } catch (_) {}
+    return [];
+  }
+
   static Future<Map<String, dynamic>?> detail(int id) async {
     try {
       final r = await http.get(Uri.parse('${AppConstants.apiUrl}/series/$id'), headers: await _h()).timeout(const Duration(seconds: 10));

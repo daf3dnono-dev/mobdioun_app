@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../utils/app_colors.dart';
+import '../widgets/series_strip.dart';
 import '../services/follow_service.dart';
 import '../services/auth_service.dart';
 import '../services/community_service.dart';
@@ -164,6 +165,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             ],
                           ),
                   ),
+                  SeriesStrip(userId: widget.userId),
                   _buildProfileInfo(),
                 ],
               ),

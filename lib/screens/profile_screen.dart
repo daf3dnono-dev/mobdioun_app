@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
+import '../widgets/series_strip.dart';
 import '../services/auth_service.dart';
 import '../services/bookmark_service.dart';
 import '../services/text_service.dart';
@@ -192,6 +193,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 onFollowing: () => _openFollowers(1),
                 actions: ProfilePillBtn(label: 'تعديل الملف', filled: false, onTap: _openEditProfile),
               ),
+              SeriesStrip(userId: (_user?['id'] as int?) ?? 0),
               _buildProfileInfo(),
             ],
           ),
