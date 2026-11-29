@@ -44,6 +44,21 @@ class ExploreService {
     return [];
   }
 
+  static Future<List<Map<String, dynamic>>> getSuggestedWriters({int limit = 10}) async {
+    final token = await _getToken();
+    if (token == null) return [];
+    try {
+      final r = await http.get(
+        Uri.parse('${AppConstants.apiUrl}/explore/suggested-writers?limit=$limit'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 10));
+      if (r.statusCode == 200) return List<Map<String, dynamic>>.from(jsonDecode(utf8.decode(r.bodyBytes)));
+    } catch (e) {
+      developer.log('Error: $e', name: 'ExploreService');
+    }
+    return [];
+  }
+
   static Future<List<dynamic>> getFeaturedWriters({int limit = 10}) async {
     final token = await _getToken();
     try {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
+import 'list_picker.dart';
 import '../services/community_service.dart';
 import '../services/admin_service.dart';
 import '../services/auth_service.dart';
@@ -128,6 +129,16 @@ class _OptionsSheet extends StatelessWidget {
                 SharePlus.instance.share(ShareParams(
                   text: '${authorName.isNotEmpty ? 'نص لـ $authorName على مبدعون\n' : ''}https://kuzan.duckdns.org/text/$textId',
                 ));
+              },
+            ),
+            Divider(height: 1, color: AppColors.darkBeige),
+            _option(
+              context,
+              icon: Icons.bookmarks_outlined,
+              title: 'إضافة إلى قائمة قراءة',
+              onTap: () {
+                Navigator.pop(context);
+                ListPicker.show(context, textId);
               },
             ),
             if (textData != null) ...[

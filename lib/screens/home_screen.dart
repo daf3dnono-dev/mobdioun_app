@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../widgets/daily_prompt_card.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
+import '../widgets/suggested_writers_section.dart';
 import '../utils/reading_time.dart';
 import '../services/feed_service.dart';
 import '../services/text_service.dart';
@@ -240,11 +241,15 @@ class _HomeScreenState extends State<HomeScreen> {
                   delegate: SliverChildBuilderDelegate(
                     (context, index) {
                       final showWriters = _texts.length >= 4;
+                      final showSuggest = _texts.length >= 9;
                       if (showWriters && index == 4) return const FeaturedWritersSection();
-                      final i = (showWriters && index > 4) ? index - 1 : index;
+                      if (showSuggest && index == 10) return const SuggestedWritersSection();
+                      var i = index;
+                      if (showWriters && index > 4) i--;
+                      if (showSuggest && index > 10) i--;
                       return _buildTextCard(_texts[i], i);
                     },
-                    childCount: _texts.length + (_texts.length >= 4 ? 1 : 0),
+                    childCount: _texts.length + (_texts.length >= 4 ? 1 : 0) + (_texts.length >= 9 ? 1 : 0),
                   ),
                 ),
               if (_isLoadingMore)

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
+import '../widgets/suggested_writers_section.dart';
 import '../services/explore_service.dart';
 import 'user_profile_screen.dart';
 import 'text_detail_screen.dart';
@@ -67,6 +68,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
               child: ListView(
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 children: [
+                  const SuggestedWritersSection(),
                   // الكتّاب المميزون
                   if (_featuredWriters.isNotEmpty) ...[
                     _sectionTitle('كتّاب مميزون', Icons.star, const Color(0xFFFFC107)),

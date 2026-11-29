@@ -6,6 +6,7 @@ import 'dart:convert';
 import '../utils/app_colors.dart';
 import '../services/mute_service.dart';
 import '../widgets/series_strip.dart';
+import '../widgets/lists_strip.dart';
 import '../services/follow_service.dart';
 import '../services/auth_service.dart';
 import '../services/community_service.dart';
@@ -167,6 +168,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           ),
                   ),
                   SeriesStrip(userId: widget.userId),
+                  ListsStrip(userId: widget.userId),
                   _buildProfileInfo(),
                 ],
               ),
