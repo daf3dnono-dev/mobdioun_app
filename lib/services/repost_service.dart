@@ -34,6 +34,27 @@ class RepostService {
     return {'success': false};
   }
 
+  static Future<Map<String, dynamic>> quote(int textId, String content) async {
+    final token = await _getToken();
+    if (token == null) return {'success': false, 'message': 'يجب تسجيل الدخول'};
+    try {
+      final response = await http.post(
+        Uri.parse('${AppConstants.apiUrl}/texts/$textId/quote'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({'content': content}),
+      ).timeout(const Duration(seconds: 10));
+      if (response.statusCode == 201) {
+        return {'success': true};
+      }
+    } catch (e) {
+      developer.log('Error: $e', name: 'RepostService');
+    }
+    return {'success': false, 'message': 'تعذّر نشر الاقتباس'};
+  }
+
   static Future<Map<String, dynamic>> getStatus(int textId) async {
     final token = await _getToken();
     if (token == null) return {'is_reposted': false, 'reposts_count': 0};

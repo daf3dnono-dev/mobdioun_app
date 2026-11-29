@@ -15,6 +15,7 @@ class ExploreScreen extends StatefulWidget {
 
 class _ExploreScreenState extends State<ExploreScreen> {
   List<dynamic> _topTexts = [];
+  List<dynamic> _trendingTexts = [];
   List<dynamic> _featuredWriters = [];
   List<dynamic> _topWriters = [];
   List<dynamic> _trendingTags = [];
@@ -33,6 +34,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
       ExploreService.getFeaturedWriters(limit: 5),
       ExploreService.getTopWriters(),
       ExploreService.getTrendingTags(),
+      ExploreService.getTrendingTexts(limit: 5),
     ]);
     if (mounted) {
       setState(() {
@@ -40,6 +42,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
         _featuredWriters = results[1];
         _topWriters = results[2];
         _trendingTags = results[3];
+        _trendingTexts = results[4];
         _isLoading = false;
       });
     }
@@ -91,6 +94,18 @@ class _ExploreScreenState extends State<ExploreScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         itemCount: _topWriters.length,
                         itemBuilder: (context, index) => _writerCard(_topWriters[index]),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                  ],
+
+                  // الأكثر تفاعلاً هذا الأسبوع
+                  if (_trendingTexts.isNotEmpty) ...[
+                    _sectionTitle('الأكثر تفاعلاً هذا الأسبوع', Icons.local_fire_department, AppColors.copper),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Column(
+                        children: _trendingTexts.map<Widget>((t) => _textCard(t)).toList(),
                       ),
                     ),
                     const SizedBox(height: 24),

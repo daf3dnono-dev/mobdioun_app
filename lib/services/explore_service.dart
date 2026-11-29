@@ -27,6 +27,23 @@ class ExploreService {
     return [];
   }
 
+  static Future<List<dynamic>> getTrendingTexts({int limit = 5}) async {
+    final token = await _getToken();
+    try {
+      final response = await http.get(
+        Uri.parse('${AppConstants.apiUrl}/explore/trending-texts?limit=$limit'),
+        headers: token != null ? {'Authorization': 'Bearer $token'} : {},
+      ).timeout(const Duration(seconds: 10));
+
+      if (response.statusCode == 200) {
+        return jsonDecode(utf8.decode(response.bodyBytes));
+      }
+    } catch (e) {
+      developer.log('Error: $e', name: 'ExploreService');
+    }
+    return [];
+  }
+
   static Future<List<dynamic>> getFeaturedWriters({int limit = 10}) async {
     final token = await _getToken();
     try {

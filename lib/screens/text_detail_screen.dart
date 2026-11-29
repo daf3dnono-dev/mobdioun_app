@@ -206,6 +206,71 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
     }
   }
 
+  void _showRepostOptions() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.paperWhite,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.repeat, color: AppColors.copper),
+              title: Text(_isReposted ? 'إلغاء إعادة النشر' : 'إعادة نشر', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                _toggleRepost();
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.format_quote, color: AppColors.copper),
+              title: Text('اقتباس مع تعليق', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                _showQuoteDialog();
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showQuoteDialog() async {
+    final controller = TextEditingController();
+    final content = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: AppColors.paperWhite,
+        title: Text('اقتباس مع تعليق', style: GoogleFonts.amiri(fontWeight: FontWeight.w900)),
+        content: TextField(
+          controller: controller,
+          maxLength: 500,
+          maxLines: 4,
+          decoration: const InputDecoration(hintText: 'اكتب تعليقك...'),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text('إلغاء', style: GoogleFonts.cairo())),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(dialogContext, controller.text.trim()),
+            child: Text('نشر', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
+    if (content == null || content.isEmpty) return;
+    final result = await RepostService.quote(widget.text['id'], content);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(result['success'] == true ? 'تم نشر الاقتباس' : (result['message'] ?? 'خطأ'), style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+        backgroundColor: result['success'] == true ? AppColors.darkBrown : AppColors.error,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
   Future<void> _toggleRepost() async {
     setState(() {
       _isReposted = !_isReposted;
@@ -476,7 +541,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
                           icon: Icons.repeat,
                           label: '$_repostsCount',
                           color: _isReposted ? AppColors.copper : AppColors.copper.withValues(alpha: 0.6),
-                          onTap: _toggleRepost,
+                          onTap: _showRepostOptions,
                         ),
                         Container(
                           width: 1,
