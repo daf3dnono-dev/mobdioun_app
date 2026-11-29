@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'utils/app_colors.dart';
+import 'services/push_service.dart';
 import 'services/auth_service.dart';
 import 'screens/login_screen.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -49,6 +50,7 @@ class MobdiounApp extends StatelessWidget {
   Widget _buildApp(bool isDark) {
     return MaterialApp(
       key: ValueKey(isDark),
+      scaffoldMessengerKey: appMessengerKey,
       title: 'مبدعون',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(

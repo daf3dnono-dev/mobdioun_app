@@ -1,11 +1,32 @@
 import 'dart:convert';
 import 'dart:developer' as developer;
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../utils/app_colors.dart';
 
+final GlobalKey<ScaffoldMessengerState> appMessengerKey = GlobalKey<ScaffoldMessengerState>();
+
 class PushService {
+  static bool _fgListening = false;
+
+  /// إشعار داخل التطبيق أثناء فتحه (النظام لا يعرض بانر في المقدمة).
+  static void _listenForeground() {
+    if (_fgListening) return;
+    _fgListening = true;
+    FirebaseMessaging.onMessage.listen((m) {
+      final n = m.notification;
+      if (n == null) return;
+      final text = [n.title, n.body].where((e) => e != null && e.isNotEmpty).join(' - ');
+      appMessengerKey.currentState?.showSnackBar(SnackBar(
+        content: Text(text, textDirection: TextDirection.rtl),
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 4),
+      ));
+    });
+  }
+
   static final FirebaseMessaging _messaging = FirebaseMessaging.instance;
 
   // طلب الأذونات وحفظ Token
@@ -20,6 +41,7 @@ class PushService {
 
       if (settings.authorizationStatus == AuthorizationStatus.authorized ||
           settings.authorizationStatus == AuthorizationStatus.provisional) {
+        _listenForeground();
         // الحصول على Token
         final token = await _messaging.getToken();
         if (token != null) {
