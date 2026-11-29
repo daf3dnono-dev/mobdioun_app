@@ -1,4 +1,8 @@
 import 'dart:async';
+import 'dart:io';
+import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
+import '../services/community_service.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/auth_service.dart';
@@ -25,6 +29,8 @@ class _ChatScreenState extends State<ChatScreen> {
   bool _loading = true;
   bool _sending = false;
   Timer? _timer;
+  Map<String, dynamic>? _replyTo;
+  File? _pendingImage;
 
   @override
   void initState() {
@@ -80,13 +86,26 @@ class _ChatScreenState extends State<ChatScreen> {
 
   Future<void> _send() async {
     final text = _controller.text.trim();
-    if (text.isEmpty || _sending) return;
+    if ((text.isEmpty && _pendingImage == null) || _sending) return;
     setState(() => _sending = true);
-    final r = await MessageService.send(widget.userId, text);
+    String? url;
+    if (_pendingImage != null) {
+      url = await MessageService.uploadImage(_pendingImage!);
+      if (url == null) {
+        if (mounted) {
+          setState(() => _sending = false);
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تعذّر رفع الصورة')));
+        }
+        return;
+      }
+    }
+    final r = await MessageService.send(widget.userId, text, replyToId: _replyTo?['id'], imageUrl: url);
     if (!mounted) return;
     setState(() => _sending = false);
     if (r['success'] == true) {
       _controller.clear();
+      _replyTo = null;
+      _pendingImage = null;
       setState(
           () => _messages.add(Map<String, dynamic>.from(r['message_obj'])));
       _toBottom();
@@ -94,6 +113,63 @@ class _ChatScreenState extends State<ChatScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(r['message'] ?? 'تعذّر الإرسال')));
     }
+  }
+
+  Future<void> _pickImage() async {
+    final x = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 1600, imageQuality: 85);
+    if (x != null && mounted) setState(() => _pendingImage = File(x.path));
+  }
+
+  void _messageMenu(Map<String, dynamic> m, bool mine) {
+    if (m['deleted'] == true) return;
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.paperWhite,
+      builder: (c) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: SafeArea(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            ListTile(
+              leading: Icon(Icons.reply, color: AppColors.darkBrown),
+              title: Text('رد', style: GoogleFonts.cairo()),
+              onTap: () {
+                Navigator.pop(c);
+                setState(() => _replyTo = m);
+              },
+            ),
+            if ((m['content'] ?? '').toString().isNotEmpty)
+              ListTile(
+                leading: Icon(Icons.copy, color: AppColors.darkBrown),
+                title: Text('نسخ', style: GoogleFonts.cairo()),
+                onTap: () {
+                  Navigator.pop(c);
+                  Clipboard.setData(ClipboardData(text: m['content']));
+                },
+              ),
+            if (mine)
+              ListTile(
+                leading: Icon(Icons.delete_outline, color: AppColors.error),
+                title: Text('حذف الرسالة', style: GoogleFonts.cairo(color: AppColors.error)),
+                onTap: () async {
+                  Navigator.pop(c);
+                  if (await MessageService.deleteMessage(m['id'])) {
+                    if (mounted) setState(() { m['deleted'] = true; m['content'] = ''; m['image_url'] = null; });
+                  }
+                },
+              )
+            else
+              ListTile(
+                leading: Icon(Icons.flag_outlined, color: AppColors.error),
+                title: Text('إبلاغ عن الرسالة', style: GoogleFonts.cairo(color: AppColors.error)),
+                onTap: () {
+                  Navigator.pop(c);
+                  ReportSheet.show(context, targetType: 'message', targetId: m['id'], what: 'الرسالة');
+                },
+              ),
+          ]),
+        ),
+      ),
+    );
   }
 
   @override
@@ -126,7 +202,12 @@ class _ChatScreenState extends State<ChatScreen> {
             PopupMenuButton<String>(
               icon: Icon(Icons.more_vert, color: AppColors.darkBrown),
               onSelected: (v) {
-                if (v == 'report') {
+                if (v == 'block') {
+                  CommunityService.toggleBlock(widget.userId).then((r) {
+                    if (!mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم تحديث الحظر')));
+                  });
+                } else if (v == 'report') {
                   ReportSheet.show(context,
                       targetType: 'user',
                       targetId: widget.userId,
@@ -212,12 +293,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                   ? Alignment.centerRight
                                   : Alignment.centerLeft,
                               child: GestureDetector(
-                                onLongPress: mine
-                                    ? null
-                                    : () => ReportSheet.show(context,
-                                        targetType: 'message',
-                                        targetId: m['id'],
-                                        what: 'الرسالة'),
+                                onLongPress: () => _messageMenu(m, mine),
                                 child: Container(
                                   margin:
                                       const EdgeInsets.symmetric(vertical: 4),
@@ -242,6 +318,46 @@ class _ChatScreenState extends State<ChatScreen> {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
+                                      if (m['reply'] != null)
+                                        Container(
+                                          margin: const EdgeInsets.only(bottom: 6),
+                                          padding: const EdgeInsets.all(6),
+                                          decoration: BoxDecoration(
+                                            color: Colors.black.withValues(alpha: 0.12),
+                                            borderRadius: BorderRadius.circular(8),
+                                          ),
+                                          child: Text(
+                                              m['reply']['deleted'] == true ? 'رسالة محذوفة' : (m['reply']['content'] ?? '').toString(),
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: GoogleFonts.cairo(
+                                                  fontSize: 12,
+                                                  color: (mine ? AppColors.lightBeige : AppColors.darkBrown).withValues(alpha: 0.8))),
+                                        ),
+                                      if ((m['image_url'] ?? '').toString().isNotEmpty)
+                                        Padding(
+                                          padding: const EdgeInsets.only(bottom: 6),
+                                          child: GestureDetector(
+                                            onTap: () => showDialog(
+                                                context: context,
+                                                builder: (_) => Dialog(
+                                                    backgroundColor: Colors.black,
+                                                    insetPadding: EdgeInsets.zero,
+                                                    child: InteractiveViewer(child: Image.network(m['image_url'])))),
+                                            child: ClipRRect(
+                                              borderRadius: BorderRadius.circular(12),
+                                              child: Image.network(m['image_url'], width: 220, fit: BoxFit.cover,
+                                                  errorBuilder: (_, __, ___) => const Icon(Icons.broken_image)),
+                                            ),
+                                          ),
+                                        ),
+                                      if (m['deleted'] == true)
+                                        Text('🚫 تم حذف هذه الرسالة',
+                                            style: GoogleFonts.cairo(
+                                                fontSize: 13,
+                                                fontStyle: FontStyle.italic,
+                                                color: (mine ? AppColors.lightBeige : AppColors.mediumBrown).withValues(alpha: 0.7)))
+                                      else if ((m['content'] ?? '').toString().isNotEmpty)
                                       Text(m['content'] ?? '',
                                           style: GoogleFonts.cairo(
                                               fontSize: 14,
@@ -275,11 +391,39 @@ class _ChatScreenState extends State<ChatScreen> {
                           },
                         ),
             ),
+            if (_replyTo != null)
+              Container(
+                color: AppColors.cream,
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                child: Row(children: [
+                  Icon(Icons.reply, size: 16, color: AppColors.copper),
+                  const SizedBox(width: 8),
+                  Expanded(
+                      child: Text((_replyTo!['content'] ?? '').toString().isNotEmpty ? _replyTo!['content'] : '📷 صورة',
+                          maxLines: 1, overflow: TextOverflow.ellipsis, style: GoogleFonts.cairo(fontSize: 12, color: AppColors.mediumBrown))),
+                  InkWell(onTap: () => setState(() => _replyTo = null), child: Icon(Icons.close, size: 18, color: AppColors.mediumBrown)),
+                ]),
+              ),
+            if (_pendingImage != null)
+              Container(
+                color: AppColors.cream,
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                child: Row(children: [
+                  ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.file(_pendingImage!, width: 48, height: 48, fit: BoxFit.cover)),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text('صورة مرفقة', style: GoogleFonts.cairo(fontSize: 12, color: AppColors.mediumBrown))),
+                  InkWell(onTap: () => setState(() => _pendingImage = null), child: Icon(Icons.close, size: 18, color: AppColors.mediumBrown)),
+                ]),
+              ),
             SafeArea(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
                 child: Row(
                   children: [
+                    IconButton(
+                      onPressed: _sending ? null : _pickImage,
+                      icon: Icon(Icons.image_outlined, color: AppColors.darkBrown),
+                    ),
                     Expanded(
                       child: TextField(
                         controller: _controller,

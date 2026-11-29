@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../utils/app_colors.dart';
@@ -51,13 +52,40 @@ class MessageService {
     return null;
   }
 
-  static Future<Map<String, dynamic>> send(int userId, String content) async {
+  /// يرفع صورة محادثة ويرجع الرابط أو null
+  static Future<String?> uploadImage(File f) async {
+    try {
+      final h = await _headers();
+      if (h == null) return null;
+      final req = http.MultipartRequest('POST', Uri.parse('${AppConstants.apiUrl}/messages/image'));
+      req.headers['Authorization'] = h['Authorization']!;
+      req.files.add(await http.MultipartFile.fromPath('file', f.path));
+      final res = await http.Response.fromStream(await req.send().timeout(const Duration(seconds: 40)));
+      if (res.statusCode == 200) return jsonDecode(res.body)['image_url'];
+    } catch (_) {}
+    return null;
+  }
+
+  static Future<bool> deleteMessage(int id) async {
+    try {
+      final h = await _headers();
+      if (h == null) return false;
+      final r = await http
+          .delete(Uri.parse('${AppConstants.apiUrl}/messages/$id'), headers: h)
+          .timeout(const Duration(seconds: 12));
+      return r.statusCode == 204;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<Map<String, dynamic>> send(int userId, String content, {int? replyToId, String? imageUrl}) async {
     try {
       final h = await _headers();
       if (h == null) return {'success': false, 'message': 'يجب تسجيل الدخول'};
       final r = await http
           .post(Uri.parse('${AppConstants.apiUrl}/messages/to/$userId'),
-              headers: h, body: jsonEncode({'content': content}))
+              headers: h, body: jsonEncode({'content': content, if (replyToId != null) 'reply_to_id': replyToId, if (imageUrl != null) 'image_url': imageUrl}))
           .timeout(const Duration(seconds: 12));
       final body = jsonDecode(utf8.decode(r.bodyBytes));
       if (r.statusCode == 201) return {'success': true, 'message_obj': body};

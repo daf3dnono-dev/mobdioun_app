@@ -154,7 +154,11 @@ class _MessagesScreenState extends State<MessagesScreen> {
     final unread = (c['unread'] ?? 0) as int;
     final last = Map<String, dynamic>.from(c['last_message'] ?? {});
     final mine = last['sender_id'] != u['id'];
-    final txt = (last['content'] ?? '').toString().replaceAll('\n', ' ');
+    final txt = last['deleted'] == true
+        ? '🚫 رسالة محذوفة'
+        : ((last['content'] ?? '').toString().isEmpty && (last['image_url'] ?? '').toString().isNotEmpty)
+            ? '📷 صورة'
+            : (last['content'] ?? '').toString().replaceAll('\n', ' ');
     return InkWell(
       onTap: () => _open(u),
       child: Padding(
