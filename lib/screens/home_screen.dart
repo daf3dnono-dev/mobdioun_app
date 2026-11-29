@@ -13,6 +13,7 @@ import 'trending_tags_screen.dart';
 import 'explore_screen.dart';
 import '../widgets/text_options_sheet.dart';
 import 'user_profile_screen.dart';
+import '../widgets/featured_writers_section.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -196,6 +197,7 @@ class _HomeScreenState extends State<HomeScreen> {
               SliverToBoxAdapter(child: _buildBanner(context)),
               SliverToBoxAdapter(child: _buildCategoryButtons()),
               SliverToBoxAdapter(child: _buildOrnamentDivider()),
+              const SliverToBoxAdapter(child: FeaturedWritersSection()),
               SliverToBoxAdapter(child: _buildRecentTextsSection()),
               SliverToBoxAdapter(child: _buildFilterChips()),
               if (_isLoading)
@@ -550,8 +552,13 @@ class _HomeScreenState extends State<HomeScreen> {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: AppColors.cream,
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(22),
             border: Border.all(color: AppColors.darkBeige.withValues(alpha: 0.3)),
+            boxShadow: [BoxShadow(color: AppColors.copper.withValues(alpha: 0.08), blurRadius: 14, offset: const Offset(0, 5))],
+          ),
+          foregroundDecoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(22),
+            border: const Border(right: BorderSide(color: AppColors.copper, width: 4)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.end,
@@ -652,7 +659,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         style: GoogleFonts.cairo(fontSize: 14, color: AppColors.darkBrown, height: 1.7),
                         textDirection: TextDirection.rtl,
                         textAlign: TextAlign.right,
-                        maxLines: 5,
+                        maxLines: 6,
                         overflow: TextOverflow.ellipsis,
                       ),
                     if (content.length > 200) ...[

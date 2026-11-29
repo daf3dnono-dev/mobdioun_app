@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
+import '../utils/join_date.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
 import '../services/auth_service.dart';
@@ -365,6 +366,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(specialty ?? '@$username', style: GoogleFonts.cairo(fontSize: 13, color: AppColors.copper)),
+                JoinDateRow(createdAt: _user?['created_at']),
                 const SizedBox(height: 8),
                 Text(bio ?? '✨ شاركنا شذراتٍ من روحك بالكتابة', style: GoogleFonts.cairo(fontSize: 13, color: AppColors.mediumBrown, height: 1.6), textDirection: TextDirection.rtl, textAlign: TextAlign.right),
                 const SizedBox(height: 16),

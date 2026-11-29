@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../utils/join_date.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
@@ -502,6 +503,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           ),
           const SizedBox(height: 4),
           Text(specialty ?? '@$username', style: GoogleFonts.cairo(fontSize: 13, color: AppColors.copper)),
+                JoinDateRow(createdAt: _user?['created_at']),
           if (bio != null) ...[
             const SizedBox(height: 8),
             SizedBox(
