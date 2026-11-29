@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
 import '../screens/tag_texts_screen.dart';
+import '../screens/user_profile_screen.dart';
+import '../services/search_service.dart';
 
 class HashtagText extends StatelessWidget {
   final String text;
@@ -31,7 +33,7 @@ class HashtagText extends StatelessWidget {
       fontWeight: FontWeight.bold,
     );
 
-    final regex = RegExp(r'#([\u0600-\u06FFa-zA-Z0-9_]+)');
+    final regex = RegExp(r'#([\u0600-\u06FFa-zA-Z0-9_]+)|@([A-Za-z0-9_.]{3,50})');
     final spans = <InlineSpan>[];
     int lastEnd = 0;
 
@@ -43,6 +45,24 @@ class HashtagText extends StatelessWidget {
         ));
       }
 
+      final mention = match.group(2);
+      if (mention != null) {
+        spans.add(TextSpan(
+          text: '@$mention',
+          style: hashtagStyle,
+          recognizer: TapGestureRecognizer()
+            ..onTap = () async {
+              final nav = Navigator.of(context);
+              final users = await SearchService.searchUsers(mention);
+              final u = users.cast<Map<String, dynamic>>().where((x) => x['username'] == mention).toList();
+              if (u.isNotEmpty) {
+                nav.push(MaterialPageRoute(builder: (_) => UserProfileScreen(userId: u.first['id'], initialUser: u.first)));
+              }
+            },
+        ));
+        lastEnd = match.end;
+        continue;
+      }
       final tagName = match.group(1)!;
       spans.add(TextSpan(
         text: '#$tagName',
