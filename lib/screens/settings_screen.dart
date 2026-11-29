@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
 import 'about_screen.dart';
+import 'assistant_screen.dart';
 import 'terms_screen.dart';
 import 'privacy_screen.dart';
 import 'support_screen.dart';
@@ -71,6 +72,13 @@ class SettingsScreen extends StatelessWidget {
           
           // قسم: عن التطبيق
           _sectionTitle('عن التطبيق'),
+          const SizedBox(height: 8),
+          _settingItem(
+            icon: Icons.auto_awesome,
+            title: 'مرشد مبدعون',
+            subtitle: 'اسأل المساعد عن أي شيء في التطبيق',
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AssistantScreen())),
+          ),
           const SizedBox(height: 8),
           _settingItem(
             icon: Icons.support_agent,

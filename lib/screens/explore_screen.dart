@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'assistant_screen.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
 import '../services/explore_service.dart';
@@ -58,6 +59,13 @@ class _ExploreScreenState extends State<ExploreScreen> {
         iconTheme: const IconThemeData(color: AppColors.darkBrown),
         title: Text('استكشف', style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
         centerTitle: true,
+        actions: [
+          IconButton(
+            tooltip: 'مرشد مبدعون',
+            icon: const Icon(Icons.auto_awesome, color: AppColors.copper),
+            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AssistantScreen())),
+          ),
+        ],
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator(color: AppColors.copper))
