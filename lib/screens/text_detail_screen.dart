@@ -11,6 +11,7 @@ import 'series_screen.dart';
 import '../widgets/report_sheet.dart';
 import '../widgets/comment_tile.dart';
 import '../widgets/series_nav_bar.dart';
+import '../widgets/reaction_bar.dart';
 import '../services/auth_service.dart';
 import '../widgets/text_options_sheet.dart';
 import '../services/interactions_service.dart';
@@ -591,6 +592,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
                     ),
                   ),
 
+                  ReactionBar(key: ValueKey('rx${widget.text['id']}'), textId: widget.text['id']),
                   if (widget.text['series_id'] != null)
                     SeriesNavBar(key: ValueKey('sn${widget.text['id']}'), seriesId: widget.text['series_id'], textId: widget.text['id']),
                   const SizedBox(height: 16),
