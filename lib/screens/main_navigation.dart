@@ -7,6 +7,7 @@ import 'write_screen.dart';
 import 'messages_screen.dart';
 import 'profile_screen.dart';
 import 'assistant_screen.dart';
+import 'account_setup_screen.dart';
 
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
@@ -26,6 +27,15 @@ class MainNavigationState extends State<MainNavigation> {
     ProfileScreen(),
     AssistantScreen(),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      AccountSetupScreen.maybeShow(context, onWriteNow: () => changeTab(2));
+    });
+  }
 
   // دالة للوصول من الصفحات الأخرى
   void changeTab(int index) {

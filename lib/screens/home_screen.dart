@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
+import '../services/feed_service.dart';
 import '../services/text_service.dart';
 import '../services/interactions_service.dart';
 import '../services/notification_service.dart';
@@ -28,11 +29,11 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _isLoadingMore = false;
   bool _hasMore = true;
   final ScrollController _scrollController = ScrollController();
-  String _selectedFilter = 'الكل';
+  String _selectedFilter = 'لك';
   final Set<int> _likedTexts = {};
   int _unreadCount = 0;
 
-  final List<String> _filters = ['الكل', 'خواطر', 'قصائد', 'اقتباسات', 'قصص قصيرة', 'مقالات'];
+  final List<String> _filters = ['لك', 'الأحدث', 'خواطر', 'قصائد', 'اقتباسات', 'قصص قصيرة', 'مقالات'];
 
   @override
   void initState() {
@@ -69,11 +70,13 @@ class _HomeScreenState extends State<HomeScreen> {
     else if (_selectedFilter == 'قصص قصيرة') typeFilter = 'قصة قصيرة';
     else if (_selectedFilter == 'مقالات') typeFilter = 'مقال';
 
-    final result = await TextService.getTexts(
-      skip: _texts.length,
-      limit: 20,
-      textType: typeFilter,
-    );
+    final result = _selectedFilter == 'لك'
+        ? await FeedService.forYou(skip: _texts.length, limit: 20)
+        : await TextService.getTexts(
+            skip: _texts.length,
+            limit: 20,
+            textType: typeFilter,
+          );
 
     if (mounted) {
       final newTexts = result['success'] ? result['texts'] as List : [];
@@ -105,7 +108,9 @@ class _HomeScreenState extends State<HomeScreen> {
     else if (_selectedFilter == 'قصص قصيرة') typeFilter = 'قصة قصيرة';
     else if (_selectedFilter == 'مقالات') typeFilter = 'مقال';
 
-    final result = await TextService.getTexts(textType: typeFilter, limit: 20);
+    final result = _selectedFilter == 'لك'
+        ? await FeedService.forYou(limit: 20)
+        : await TextService.getTexts(textType: typeFilter, limit: 20);
     if (mounted) {
       setState(() {
         _texts = result['success'] ? result['texts'] : [];
@@ -563,6 +568,38 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
+              if (text['quote'] != null) ...[
+                Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.copper.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Directionality(
+                    textDirection: TextDirection.rtl,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(children: [
+                          const Icon(Icons.format_quote, size: 16, color: AppColors.copper),
+                          const SizedBox(width: 6),
+                          Text(
+                            'اقتباس من ${text['quote']['user']?['full_name'] ?? text['quote']['user']?['username'] ?? ''}',
+                            style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.copper),
+                          ),
+                        ]),
+                        const SizedBox(height: 6),
+                        Text(
+                          (text['quote']['content'] ?? '').toString(),
+                          style: GoogleFonts.cairo(fontSize: 14, color: AppColors.darkBrown, height: 1.7),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
               if (text['is_pinned'] == true) ...[
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,

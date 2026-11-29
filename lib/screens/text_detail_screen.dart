@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../utils/reading_prefs.dart';
 import '../utils/app_colors.dart';
 import '../widgets/hashtag_text.dart';
 import '../widgets/text_options_sheet.dart';
@@ -36,12 +37,49 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
   int _repostsCount = 0;
   bool _isSubmitting = false;
 
+  final ReadingPrefs _reading = ReadingPrefs();
+
+  void _showReadingSettings() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.paperWhite,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (ctx) => StatefulBuilder(builder: (ctx, setSheet) {
+        void upd(VoidCallback f) { setSheet(f); setState(f); _reading.save(); }
+        return Directionality(
+          textDirection: TextDirection.rtl,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('وضع القراءة', style: GoogleFonts.amiri(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
+                const SizedBox(height: 12),
+                Text('حجم الخط', style: GoogleFonts.cairo(fontSize: 13, color: AppColors.mediumBrown)),
+                Slider(value: _reading.fontSize, min: 14, max: 28, divisions: 14, activeColor: AppColors.copper, onChanged: (v) => upd(() => _reading.fontSize = v)),
+                Text('تباعد الأسطر', style: GoogleFonts.cairo(fontSize: 13, color: AppColors.mediumBrown)),
+                Slider(value: _reading.lineHeight, min: 1.4, max: 2.6, divisions: 12, activeColor: AppColors.copper, onChanged: (v) => upd(() => _reading.lineHeight = v)),
+                Wrap(spacing: 8, children: [
+                  for (final e in {0: 'عادي', 1: 'ورقي', 2: 'ليلي'}.entries)
+                    ChoiceChip(label: Text(e.value), selected: _reading.theme == e.key, onSelected: (_) => upd(() => _reading.theme = e.key)),
+                  ChoiceChip(label: const Text('خط أدبي'), selected: _reading.serif, onSelected: (v) => upd(() => _reading.serif = v)),
+                ]),
+              ],
+            ),
+          ),
+        );
+      }),
+    );
+  }
+
   @override
   void initState() {
     super.initState();
     _likesCount = widget.text['likes_count'] ?? 0;
     _commentsCount = widget.text['comments_count'] ?? 0;
     _viewsCount = widget.text['views_count'] ?? 0;
+    _reading.load().then((_) { if (mounted) setState(() {}); });
     _loadFullText();
     _loadLikeStatus();
     _loadBookmarkStatus();
@@ -365,6 +403,11 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
         centerTitle: true,
         actions: [
           IconButton(
+            tooltip: 'وضع القراءة',
+            icon: const Icon(Icons.text_fields, color: AppColors.darkBrown),
+            onPressed: _showReadingSettings,
+          ),
+          IconButton(
             icon: const Icon(Icons.more_horiz, color: AppColors.darkBrown),
             onPressed: () {
               final author = widget.text['author'] ?? {};
@@ -449,28 +492,31 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
 
                   const SizedBox(height: 20),
 
-                  // العنوان
-                  if (title != null && title.toString().isNotEmpty) ...[
-                    Text(
-                      title,
-                      style: GoogleFonts.amiri(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w900,
-                        color: AppColors.darkBrown,
-                      ),
-                      textDirection: TextDirection.rtl,
-                      textAlign: TextAlign.right,
+                  // العنوان + المحتوى (وضع القراءة)
+                  Container(
+                    width: double.infinity,
+                    padding: _reading.isPlain ? EdgeInsets.zero : const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: _reading.isPlain ? Colors.transparent : _reading.background,
+                      borderRadius: BorderRadius.circular(18),
                     ),
-                    const SizedBox(height: 12),
-                  ],
-
-                  // المحتوى
-                  HashtagText(
-                    text: content,
-                    baseStyle: GoogleFonts.cairo(
-                      fontSize: 16,
-                      color: AppColors.darkBrown,
-                      height: 1.9,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        if (title != null && title.toString().isNotEmpty) ...[
+                          Text(
+                            title,
+                            style: _reading.titleStyle().copyWith(color: _reading.isPlain ? AppColors.darkBrown : _reading.textColor),
+                            textDirection: TextDirection.rtl,
+                            textAlign: TextAlign.right,
+                          ),
+                          const SizedBox(height: 12),
+                        ],
+                        HashtagText(
+                          text: content,
+                          baseStyle: _reading.bodyStyle().copyWith(color: _reading.isPlain ? AppColors.darkBrown : _reading.textColor),
+                        ),
+                      ],
                     ),
                   ),
 

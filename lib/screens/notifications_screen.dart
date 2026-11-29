@@ -76,7 +76,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           ),
         ),
       );
-    } else if (type == 'like' || type == 'comment') {
+    } else if (type == 'like' || type == 'comment' || type == 'reply' || type == 'quote' || type == 'repost') {
       // فتح النص
       final textId = notif['text_id'];
       if (textId != null) {
@@ -103,6 +103,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         return '$name علّق على نصك';
       case 'follow':
         return '$name بدأ بمتابعتك';
+      case 'reply':
+        return '$name رد على تعليقك';
+      case 'quote':
+        return '$name اقتبس نصك';
+      case 'repost':
+        return '$name أعاد نشر نصك';
       default:
         return 'إشعار جديد';
     }
@@ -116,6 +122,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         return Icons.chat_bubble;
       case 'follow':
         return Icons.person_add;
+      case 'reply':
+        return Icons.reply;
+      case 'quote':
+        return Icons.format_quote;
+      case 'repost':
+        return Icons.repeat;
       default:
         return Icons.notifications;
     }
