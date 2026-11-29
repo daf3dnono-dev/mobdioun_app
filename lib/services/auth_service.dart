@@ -78,6 +78,26 @@ class AuthService {
     }
   }
 
+  static Future<Map<String, dynamic>> deleteAccount(String password) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('access_token');
+      final r = await http
+          .delete(Uri.parse('${AppConstants.apiUrl}/auth/me'),
+              headers: {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'},
+              body: jsonEncode({'password': password}))
+          .timeout(const Duration(seconds: 15));
+      if (r.statusCode == 204) {
+        await logout();
+        return {'success': true};
+      }
+      final b = jsonDecode(utf8.decode(r.bodyBytes));
+      return {'success': false, 'message': b['detail']?.toString() ?? 'تعذّر حذف الحساب'};
+    } catch (_) {
+      return {'success': false, 'message': 'تعذّر الاتصال بالسيرفر'};
+    }
+  }
+
   static Future<void> logout() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('access_token');

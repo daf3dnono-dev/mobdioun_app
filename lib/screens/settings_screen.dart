@@ -11,6 +11,8 @@ import 'my_tickets_screen.dart';
 import 'my_courses_screen.dart';
 import 'blocked_users_screen.dart';
 import 'notification_settings_screen.dart';
+import 'login_screen.dart';
+import '../services/auth_service.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -118,6 +120,13 @@ class SettingsScreen extends StatelessWidget {
             title: 'سياسة الخصوصية',
             onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PrivacyScreen())),
           ),
+          const SizedBox(height: 8),
+          _settingItem(
+            icon: Icons.delete_forever_outlined,
+            title: 'حذف الحساب',
+            subtitle: 'حذف حسابك ونصوصك نهائياً',
+            onTap: () => _confirmDelete(context),
+          ),
           
           const SizedBox(height: 32),
           
@@ -152,6 +161,63 @@ class SettingsScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  void _confirmDelete(BuildContext context) {
+    final controller = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (ctx) {
+        String? error;
+        bool busy = false;
+        return Directionality(
+          textDirection: TextDirection.rtl,
+          child: StatefulBuilder(builder: (ctx, setD) {
+            return AlertDialog(
+              backgroundColor: AppColors.paperWhite,
+              title: Text('حذف الحساب نهائياً', style: GoogleFonts.amiri(fontWeight: FontWeight.w900, color: AppColors.error)),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('سيُحذف حسابك وكل نصوصك وتعليقاتك ورسائلك ولا يمكن استرجاعها. أدخل كلمة المرور للتأكيد.',
+                      style: GoogleFonts.cairo(fontSize: 13, color: AppColors.mediumBrown)),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: controller,
+                    obscureText: true,
+                    decoration: InputDecoration(hintText: 'كلمة المرور', errorText: error),
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(ctx), child: Text('إلغاء', style: GoogleFonts.cairo())),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
+                  onPressed: busy
+                      ? null
+                      : () async {
+                          setD(() => busy = true);
+                          final r = await AuthService.deleteAccount(controller.text);
+                          if (r['success'] == true) {
+                            if (ctx.mounted) {
+                              Navigator.of(ctx).pushAndRemoveUntil(
+                                  MaterialPageRoute(builder: (_) => const LoginScreen()), (_) => false);
+                            }
+                          } else {
+                            setD(() {
+                              busy = false;
+                              error = r['message'];
+                            });
+                          }
+                        },
+                  child: Text('حذف نهائياً', style: GoogleFonts.cairo(color: Colors.white, fontWeight: FontWeight.bold)),
+                ),
+              ],
+            );
+          }),
+        );
+      },
     );
   }
 
