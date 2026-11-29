@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../utils/reading_prefs.dart';
 import '../utils/app_colors.dart';
 import '../widgets/hashtag_text.dart';
+import '../widgets/summary_button.dart';
 import 'series_screen.dart';
 import '../widgets/report_sheet.dart';
 import '../services/auth_service.dart';
@@ -548,6 +549,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
                   ),
 
                   const SizedBox(height: 16),
+                  if (wordCount >= 120) SummaryButton(content: content),
 
                   // معلومات
                   Container(
