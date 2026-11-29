@@ -7,6 +7,8 @@ import '../services/admin_service.dart';
 import '../services/auth_service.dart';
 import '../services/text_service.dart';
 import '../screens/edit_text_screen.dart';
+import 'package:share_plus/share_plus.dart';
+import 'share_card.dart';
 
 class TextOptionsSheet extends StatelessWidget {
   final int textId;
@@ -111,6 +113,31 @@ class _OptionsSheet extends StatelessWidget {
                 _showSnack(context, 'تم نسخ الرابط');
               },
             ),
+
+            Divider(height: 1, color: AppColors.darkBeige),
+            _option(
+              context,
+              icon: Icons.ios_share,
+              title: 'مشاركة الرابط',
+              onTap: () {
+                Navigator.pop(context);
+                SharePlus.instance.share(ShareParams(
+                  text: '${authorName.isNotEmpty ? 'نص لـ $authorName على مبدعون\n' : ''}https://kuzan.duckdns.org/text/$textId',
+                ));
+              },
+            ),
+            if (textData != null) ...[
+              Divider(height: 1, color: AppColors.darkBeige),
+              _option(
+                context,
+                icon: Icons.image_outlined,
+                title: 'مشاركة كصورة',
+                onTap: () {
+                  Navigator.pop(context);
+                  ShareCardDialog.show(context, textData!);
+                },
+              ),
+            ],
 
             // خيارات الكاتب نفسه (تعديل + حذف)
             if (isOwnText) ...[
