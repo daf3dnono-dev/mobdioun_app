@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'muted_words_screen.dart';
 import '../main.dart' show ThemeController;
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
@@ -89,6 +90,13 @@ class SettingsScreen extends StatelessWidget {
             title: 'المكتومون',
             subtitle: 'أعضاء مخفيّة نصوصهم من فيدك',
             onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MutedUsersScreen())),
+          ),
+          const SizedBox(height: 8),
+          _settingItem(
+            icon: Icons.speaker_notes_off_outlined,
+            title: 'كلمات مكتومة',
+            subtitle: 'أخفِ النصوص التي تحتوي كلمات تختارها',
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MutedWordsScreen())),
           ),
           const SizedBox(height: 8),
           _settingItem(

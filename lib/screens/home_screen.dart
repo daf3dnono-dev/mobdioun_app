@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/muted_words.dart';
 import '../widgets/continue_reading_card.dart';
 import '../widgets/daily_prompt_card.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -32,6 +33,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   List<dynamic> _texts = [];
+  int _rawSeen = 0; // عدد ما جاء من السيرفر قبل فلترة الكلمات المكتومة (للتصفح)
   bool _isLoading = true;
   bool _isLoadingMore = false;
   bool _hasMore = true;
@@ -96,7 +98,7 @@ class _HomeScreenState extends State<HomeScreen> {
     else if (_selectedFilter == 'مقالات') typeFilter = 'مقال';
 
     final result = (_selectedFilter == 'لك' || _selectedFilter == 'متابعاتي')
-        ? await FeedService.forYou(skip: _texts.length, limit: 20, mode: _selectedFilter == 'متابعاتي' ? 'following' : 'for_you')
+        ? await FeedService.forYou(skip: _rawSeen, limit: 20, mode: _selectedFilter == 'متابعاتي' ? 'following' : 'for_you')
         : await TextService.getTexts(
             skip: _texts.length,
             limit: 20,
@@ -104,10 +106,13 @@ class _HomeScreenState extends State<HomeScreen> {
           );
 
     if (mounted) {
-      final newTexts = result['success'] ? result['texts'] as List : [];
+      final rawNew = result['success'] ? result['texts'] as List : [];
+      final newTexts = await MutedWords.filter(rawNew);
+      if (!mounted) return;
       setState(() {
+        _rawSeen += rawNew.length;
         _texts.addAll(newTexts);
-        _hasMore = newTexts.length >= 20;
+        _hasMore = rawNew.length >= 20;
         _isLoadingMore = false;
       });
     }
@@ -138,10 +143,15 @@ class _HomeScreenState extends State<HomeScreen> {
         ? await FeedService.forYou(limit: 20, mode: _selectedFilter == 'متابعاتي' ? 'following' : 'for_you')
         : await TextService.getTexts(textType: typeFilter, limit: 20);
     if (mounted) {
+      final rawList = result['success'] ? result['texts'] as List : [];
+      final rawCount = rawList.length;
+      final filtered = await MutedWords.filter(rawList);
+      if (!mounted) return;
       setState(() {
-        _texts = result['success'] ? result['texts'] : [];
+        _texts = filtered;
+        _rawSeen = rawCount;
         _isLoading = false;
-        _hasMore = (_texts.length >= 20);
+        _hasMore = (rawCount >= 20);
       });
       _checkLikedStatus();
     }

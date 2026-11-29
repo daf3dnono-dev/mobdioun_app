@@ -1,4 +1,7 @@
+import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'home_screen.dart';
 import 'main_navigation.dart';
 import '../widgets/mention_suggestions.dart';
@@ -35,10 +38,48 @@ class _WriteScreenState extends State<WriteScreen> {
   void initState() {
     super.initState();
     _contentController.addListener(_updateWordCount);
+    _contentController.addListener(_scheduleAutosave);
+    _titleController.addListener(_scheduleAutosave);
+    _restoreAutosave();
+  }
+
+  Timer? _autosaveTimer;
+
+  void _scheduleAutosave() {
+    _autosaveTimer?.cancel();
+    _autosaveTimer = Timer(const Duration(seconds: 2), _autosaveNow);
+  }
+
+  Future<void> _autosaveNow() async {
+    final p = await SharedPreferences.getInstance();
+    final c = _contentController.text;
+    if (c.trim().isEmpty && _titleController.text.trim().isEmpty) {
+      await p.remove('write_autosave');
+    } else {
+      await p.setString('write_autosave', jsonEncode({'title': _titleController.text, 'content': c, 'type': _selectedType}));
+    }
+  }
+
+  Future<void> _restoreAutosave() async {
+    final p = await SharedPreferences.getInstance();
+    final raw = p.getString('write_autosave');
+    if (raw == null || _contentController.text.isNotEmpty) return;
+    try {
+      final d = jsonDecode(raw);
+      if ((d['content'] ?? '').toString().trim().isEmpty && (d['title'] ?? '').toString().trim().isEmpty) return;
+      if (!mounted) return;
+      setState(() {
+        _titleController.text = d['title'] ?? '';
+        _contentController.text = d['content'] ?? '';
+        if (d['type'] != null) _selectedType = d['type'];
+      });
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('استعدنا آخر ما كتبته تلقائياً')));
+    } catch (_) {}
   }
 
   @override
   void dispose() {
+    _autosaveTimer?.cancel();
     _titleController.dispose();
     _contentController.dispose();
     super.dispose();
@@ -79,6 +120,7 @@ class _WriteScreenState extends State<WriteScreen> {
         }
         _titleController.clear();
         _contentController.clear();
+        SharedPreferences.getInstance().then((p) => p.remove('write_autosave'));
         setState(() {
           _selectedType = 'خاطرة';
           _wordCount = 0;
