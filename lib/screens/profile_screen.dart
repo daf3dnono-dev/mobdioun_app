@@ -16,6 +16,7 @@ import 'admin_screen.dart';
 import 'settings_screen.dart';
 import 'suggestion_screen.dart';
 import 'text_detail_screen.dart';
+import '../widgets/quote_card.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -28,6 +29,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Map<String, dynamic>? _user;
   List<dynamic> _myTexts = [];
   List<dynamic> _myReposts = [];
+  List<dynamic> _myQuotes = [];
   List<dynamic> _bookmarks = [];
   bool _isLoadingBookmarks = false;
   bool _isLoadingTexts = true;
@@ -397,7 +399,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     children: [
                       _buildTab('نصوصي', 0, count: '${_myTexts.length}'),
                       const SizedBox(width: 16),
-                      _buildTab('الإعادات', 3, count: '${_myReposts.length}'),
+                      _buildTab('الإعادات', 3, count: '${_myReposts.length + _myQuotes.length}'),
                       const SizedBox(width: 16),
                       _buildTab('المحفوظات', 1),
                       const SizedBox(width: 16),
@@ -495,10 +497,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
       return Column(children: _bookmarks.map((text) => _buildTextCard(text)).toList());
     } else if (_selectedTab == 3) {
       // الإعادات
-      if (_myReposts.isEmpty) {
+      if (_myReposts.isEmpty && _myQuotes.isEmpty) {
         return _emptyTab(Icons.repeat, 'لا توجد إعادات نشر', 'النصوص التي تعيد نشرها ستظهر هنا');
       }
-      return Column(children: _myReposts.map((text) => _buildTextCard(text)).toList());
+      return Column(children: [
+        ..._myQuotes.map((q) => QuoteCard(quote: Map<String, dynamic>.from(q))),
+        ..._myReposts.map((text) => _buildTextCard(text)),
+      ]);
     } else {
       return _emptyTab(Icons.drafts_outlined, 'لا توجد مسودات', 'احفظ كتاباتك كمسودات');
     }
@@ -507,7 +512,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _loadReposts() async {
     if (_user == null) return;
     final reposts = await RepostService.getUserReposts(_user!['id']);
-    if (mounted) setState(() => _myReposts = reposts);
+    final quotes = await RepostService.getUserQuotes(_user!['id']);
+    if (mounted) setState(() { _myReposts = reposts; _myQuotes = quotes; });
   }
 
   Widget _emptyTab(IconData icon, String title, String subtitle) {

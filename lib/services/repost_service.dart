@@ -91,4 +91,20 @@ class RepostService {
     }
     return [];
   }
+
+  static Future<List<dynamic>> getUserQuotes(int userId) async {
+    final token = await _getToken();
+    try {
+      final response = await http.get(
+        Uri.parse('${AppConstants.apiUrl}/users/$userId/quotes'),
+        headers: token != null ? {'Authorization': 'Bearer $token'} : {},
+      ).timeout(const Duration(seconds: 10));
+      if (response.statusCode == 200) {
+        return jsonDecode(utf8.decode(response.bodyBytes));
+      }
+    } catch (e) {
+      developer.log('Error: $e', name: 'RepostService');
+    }
+    return [];
+  }
 }
