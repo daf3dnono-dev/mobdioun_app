@@ -142,7 +142,7 @@ class AboutScreen extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'mobdioun.app@gmail.com',
+              'Kuzansan.dev@gmail.com',
               style: GoogleFonts.cairo(
                 fontSize: 13,
                 color: AppColors.darkBrown,

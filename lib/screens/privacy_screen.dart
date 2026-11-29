@@ -81,7 +81,7 @@ class PrivacyScreen extends StatelessWidget {
             ]),
 
             _section('10. التواصل معنا', [
-              'لأي استفسار حول الخصوصية:\n\n📧 mobdioun.app@gmail.com\n\nسنرد على استفساراتك خلال 7 أيام عمل.',
+              'لأي استفسار حول الخصوصية:\n\n📧 Kuzansan.dev@gmail.com\n\nسنرد على استفساراتك خلال 7 أيام عمل.',
             ]),
 
             const SizedBox(height: 16),
