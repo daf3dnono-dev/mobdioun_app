@@ -55,6 +55,27 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
+                        if (_stats!['today'] != null) ...[
+                          _sectionTitle('آخر ٢٤ ساعة', Icons.today),
+                          const SizedBox(height: 8),
+                          Row(children: [
+                            _statCard('${_stats!['today']['new_users']}', 'أعضاء جدد', Icons.person_add, AppColors.copper),
+                            const SizedBox(width: 12),
+                            _statCard('${_stats!['today']['new_texts']}', 'نصوص جديدة', Icons.edit_note, AppColors.darkBrown),
+                          ]),
+                          const SizedBox(height: 12),
+                          Row(children: [
+                            _statCard('${_stats!['today']['likes']}', 'إعجاب', Icons.favorite, AppColors.error),
+                            const SizedBox(width: 12),
+                            _statCard('${_stats!['today']['comments']}', 'تعليق', Icons.comment, AppColors.copper),
+                            const SizedBox(width: 12),
+                            _statCard('${_stats!['today']['reports']}', 'بلاغ', Icons.flag, AppColors.error),
+                          ]),
+                          const SizedBox(height: 8),
+                          Text('آخر ٧ أيام: ${_stats!['today']['week_users']} عضو جديد · ${_stats!['today']['week_texts']} نص',
+                              style: GoogleFonts.cairo(fontSize: 12, color: AppColors.mediumBrown)),
+                          const SizedBox(height: 20),
+                        ],
                         // المستخدمون
                         _sectionTitle('المستخدمون', Icons.people),
                         const SizedBox(height: 8),
