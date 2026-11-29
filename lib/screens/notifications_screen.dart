@@ -256,10 +256,36 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   child: ListView.builder(
                     padding: const EdgeInsets.all(12),
                     itemCount: _notifications.length,
-                    itemBuilder: (context, index) => _buildNotificationCard(_notifications[index]),
+                    itemBuilder: (context, index) {
+                      final card = _buildNotificationCard(_notifications[index]);
+                      final g = _group(_notifications[index]['created_at']);
+                      final prev = index == 0 ? null : _group(_notifications[index - 1]['created_at']);
+                      if (g == prev) return card;
+                      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(6, 10, 6, 8),
+                          child: Text(g,
+                              style: GoogleFonts.amiri(fontSize: 17, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
+                        ),
+                        card,
+                      ]);
+                    },
                   ),
                 ),
     );
+  }
+
+  String _group(dynamic iso) {
+    var t = (iso ?? '').toString();
+    if (t.isNotEmpty && !t.endsWith('Z') && !t.contains('+')) t = '${t}Z';
+    final d = DateTime.tryParse(t)?.toLocal();
+    if (d == null) return 'أقدم';
+    final now = DateTime.now();
+    final days = DateTime(now.year, now.month, now.day).difference(DateTime(d.year, d.month, d.day)).inDays;
+    if (days <= 0) return 'اليوم';
+    if (days == 1) return 'أمس';
+    if (days < 7) return 'هذا الأسبوع';
+    return 'أقدم';
   }
 
   Widget _buildNotificationCard(Map<String, dynamic> notif) {

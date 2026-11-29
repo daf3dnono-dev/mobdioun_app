@@ -1,3 +1,4 @@
+import 'package:share_plus/share_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
@@ -68,7 +69,33 @@ class ProfileHeader extends StatelessWidget {
                   ),
                 ),
               ),
-              PositionedDirectional(top: 168, end: 16, child: actions),
+              PositionedDirectional(
+                top: 168,
+                end: 16,
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  actions,
+                  if ((user?['username'] ?? '').toString().isNotEmpty) ...[
+                    const SizedBox(width: 8),
+                    InkWell(
+                      borderRadius: BorderRadius.circular(20),
+                      onTap: () {
+                        final n = (user?['full_name'] ?? user?['username']).toString();
+                        SharePlus.instance.share(ShareParams(
+                            text: '$n على مبدعون\nhttps://kuzan.duckdns.org/u/${user!['username']}'));
+                      },
+                      child: Container(
+                        width: 38,
+                        height: 38,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: AppColors.darkBrown.withValues(alpha: 0.5)),
+                        ),
+                        child: Icon(Icons.ios_share, size: 18, color: AppColors.darkBrown),
+                      ),
+                    ),
+                  ],
+                ]),
+              ),
             ],
           ),
         ),
