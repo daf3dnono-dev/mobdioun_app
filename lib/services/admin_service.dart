@@ -286,4 +286,36 @@ class AdminService {
       return false;
     }
   }
+
+  // ===== أدوات الإشراف =====
+  static Future<Map<String, dynamic>?> modHistory(int userId) async {
+    final token = await _getToken();
+    if (token == null) return null;
+    try {
+      final r = await http.get(Uri.parse('${AppConstants.apiUrl}/admin/users/$userId/mod-history'),
+          headers: {'Authorization': 'Bearer $token'}).timeout(const Duration(seconds: 15));
+      if (r.statusCode == 200) return jsonDecode(utf8.decode(r.bodyBytes));
+    } catch (e) {
+      developer.log('Error: $e', name: 'AdminService');
+    }
+    return null;
+  }
+
+  /// action: warn | suspend | unsuspend | ban | unban . يرجع null لو نجح أو رسالة الخطأ.
+  static Future<String?> modAction(int userId, String action, {String reason = '', int? hours}) async {
+    final token = await _getToken();
+    if (token == null) return 'غير مسجّل';
+    try {
+      final r = await http
+          .post(Uri.parse('${AppConstants.apiUrl}/admin/users/$userId/$action'),
+              headers: {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'},
+              body: jsonEncode({'reason': reason, if (hours != null) 'hours': hours}))
+          .timeout(const Duration(seconds: 15));
+      if (r.statusCode == 200) return null;
+      final d = jsonDecode(utf8.decode(r.bodyBytes));
+      return d['detail'] is String ? d['detail'] : 'تعذّر التنفيذ';
+    } catch (e) {
+      return 'تعذّر الاتصال بالسيرفر';
+    }
+  }
 }

@@ -121,6 +121,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         return '$name ذكرك في نص';
       case 'series_chapter':
         return '$name أضاف فصلاً جديداً إلى سلسلة';
+      case 'mod_warn':
+        return 'تحذير من الإدارة';
+      case 'mod_suspend':
+        return 'تم إيقاف حسابك مؤقتاً';
+      case 'mod_lift':
+        return 'رفعت الإدارة القيد عن حسابك';
       case 'admin_report':
         return 'بلاغ جديد من $name';
       case 'admin_ticket':
@@ -152,6 +158,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         return Icons.alternate_email;
       case 'series_chapter':
         return Icons.menu_book;
+      case 'mod_warn':
+        return Icons.warning_amber_rounded;
+      case 'mod_suspend':
+        return Icons.timer_outlined;
+      case 'mod_lift':
+        return Icons.lock_open;
       case 'admin_report':
         return Icons.flag;
       case 'admin_ticket':
@@ -175,6 +187,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         return AppColors.darkBrown;
       case 'admin_report':
       case 'admin_spam':
+      case 'mod_warn':
+      case 'mod_suspend':
         return AppColors.error;
       default:
         return AppColors.copper;
@@ -364,6 +378,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           ),
                         ],
                       ),
+                      if ((notif['note'] ?? '').toString().isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text('السبب: ${notif['note']}',
+                            style: GoogleFonts.cairo(fontSize: 12, height: 1.5, color: AppColors.mediumBrown),
+                            textAlign: TextAlign.right),
+                      ],
                       const SizedBox(height: 4),
                       Text(
                         _formatDate(notif['created_at']),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/mod_sheet.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
 import '../services/admin_service.dart';
@@ -515,6 +516,12 @@ class _AdminScreenState extends State<AdminScreen> {
                   label: isFeatured ? 'متميز' : 'تمييز',
                   color: isFeatured ? Colors.amber.shade700 : AppColors.mediumBrown,
                   onTap: () => _toggleFeatured(index),
+                ),
+                _adminAction(
+                  icon: Icons.gavel,
+                  label: user['is_banned'] == true ? 'محظور' : 'إشراف',
+                  color: AppColors.error,
+                  onTap: () => ModSheet.show(context, userId: user['id'], username: '${user['username']}'),
                 ),
                 _adminAction(
                   icon: Icons.delete_outline,

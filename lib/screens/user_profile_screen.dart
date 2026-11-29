@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/mod_sheet.dart';
 import '../utils/join_date.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
@@ -49,10 +50,15 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     _loadFollowStatus();
   }
 
+  bool _viewerIsAdmin = false;
+
   Future<void> _checkOwnProfile() async {
     final currentUser = await AuthService.getUser();
     if (currentUser != null && currentUser['id'] == widget.userId) {
       setState(() => _isOwnProfile = true);
+    }
+    if (currentUser != null && '${currentUser['role']}'.toLowerCase().contains('admin') && mounted) {
+      setState(() => _viewerIsAdmin = true);
     }
   }
 
@@ -300,6 +306,17 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   _confirmBlockUser();
                 },
               ),
+              if (_viewerIsAdmin) ...[
+                Divider(height: 1, color: AppColors.darkBeige),
+                ListTile(
+                  leading: Icon(Icons.gavel, color: AppColors.error),
+                  title: Text('إشراف (تحذير / إيقاف / حظر)', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, color: AppColors.error)),
+                  onTap: () {
+                    Navigator.pop(context);
+                    ModSheet.show(context, userId: widget.userId, username: '${_user?['username'] ?? ''}');
+                  },
+                ),
+              ],
               const SizedBox(height: 16),
             ],
           ),
