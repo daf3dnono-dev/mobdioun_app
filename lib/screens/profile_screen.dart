@@ -354,7 +354,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const SizedBox(height: 8),
                 Container(
                   decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.copper.withValues(alpha: 0.2)))),
-                  child: Row(
+                  child: SingleChildScrollView(
+                   scrollDirection: Axis.horizontal,
+                   child: Row(
                     children: [
                       _buildTab('نصوصي', 0, count: '${_myTexts.length}'),
                       const SizedBox(width: 16),
@@ -364,13 +366,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       const SizedBox(width: 16),
                       _buildTab('المسودات', 2),
                     ],
-                  ),
+                  )),
                 ),
                 const SizedBox(height: 24),
                 _buildTabContent(),
               ],
             ),
-          ),
         ],
       ),
     );
