@@ -719,6 +719,23 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
             child: SafeArea(
               child: Row(
                 children: [
+                  Tooltip(
+                    message: 'اسأل حكيم (المساعد الذكي)',
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: () {
+                        final t = _commentController.text;
+                        if (!t.contains('@hakeem')) {
+                          _commentController.text = '@hakeem $t';
+                          _commentController.selection = TextSelection.collapsed(offset: _commentController.text.length);
+                        }
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.all(8),
+                        child: Icon(Icons.auto_awesome, color: AppColors.copper, size: 22),
+                      ),
+                    ),
+                  ),
                   Material(
                     color: AppColors.darkBrown,
                     shape: const CircleBorder(),
