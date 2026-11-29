@@ -17,6 +17,8 @@ import '../widgets/text_options_sheet.dart';
 import 'user_profile_screen.dart';
 import '../widgets/featured_writers_section.dart';
 
+final ValueNotifier<int> homeScrollTop = ValueNotifier(0);
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -30,6 +32,12 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _isLoadingMore = false;
   bool _hasMore = true;
   final ScrollController _scrollController = ScrollController();
+
+  void _scrollTop() {
+    if (_scrollController.hasClients) {
+      _scrollController.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+    }
+  }
   String _selectedFilter = 'لك';
   final Set<int> _likedTexts = {};
   int _unreadCount = 0;
@@ -43,11 +51,13 @@ class _HomeScreenState extends State<HomeScreen> {
     _loadUnreadCount();
     _initPushNotifications();
     _scrollController.addListener(_onScroll);
+    homeScrollTop.addListener(_scrollTop);
   }
 
   @override
   void dispose() {
     _scrollController.removeListener(_onScroll);
+    homeScrollTop.removeListener(_scrollTop);
     _scrollController.dispose();
     super.dispose();
   }
@@ -202,13 +212,11 @@ class _HomeScreenState extends State<HomeScreen> {
             controller: _scrollController,
             slivers: [
               SliverToBoxAdapter(child: _buildHeader(context)),
-              SliverToBoxAdapter(child: _buildBanner(context)),
-              SliverToBoxAdapter(child: _buildCategoryButtons()),
-              SliverToBoxAdapter(child: _buildOrnamentDivider()),
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: _ChipsHeader(child: _buildFilterChips(), color: AppColors.paperWhite),
+              ),
               const SliverToBoxAdapter(child: DailyPromptCard()),
-              const SliverToBoxAdapter(child: FeaturedWritersSection()),
-              SliverToBoxAdapter(child: _buildRecentTextsSection()),
-              SliverToBoxAdapter(child: _buildFilterChips()),
               if (_isLoading)
                  SliverFillRemaining(
                   hasScrollBody: false,
@@ -219,8 +227,13 @@ class _HomeScreenState extends State<HomeScreen> {
               else
                 SliverList(
                   delegate: SliverChildBuilderDelegate(
-                    (context, index) => _buildTextCard(_texts[index], index),
-                    childCount: _texts.length,
+                    (context, index) {
+                      final showWriters = _texts.length >= 4;
+                      if (showWriters && index == 4) return const FeaturedWritersSection();
+                      final i = (showWriters && index > 4) ? index - 1 : index;
+                      return _buildTextCard(_texts[i], i);
+                    },
+                    childCount: _texts.length + (_texts.length >= 4 ? 1 : 0),
                   ),
                 ),
               if (_isLoadingMore)
@@ -365,125 +378,11 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildBanner(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-      child: Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: AppColors.darkBrown,
-          borderRadius: BorderRadius.circular(28),
-          boxShadow: [
-            BoxShadow(color: AppColors.darkBrown.withValues(alpha: 0.3), blurRadius: 20, offset: const Offset(0, 8)),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                 Icon(Icons.auto_awesome, size: 16, color: AppColors.lightBeige),
-                const SizedBox(width: 6),
-                Text('ألهمنا بنصٍّ جديد', style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.lightBeige)),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text('اكتبْ ما يجولُ في خاطرك ✍️', style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.paperWhite, height: 1.4), textDirection: TextDirection.rtl, textAlign: TextAlign.right),
-            const SizedBox(height: 4),
-            Text('قصيدة، خاطرة، اقتباس، أو قصة قصيرة', style: GoogleFonts.cairo(fontSize: 13, color: AppColors.paperWhite.withValues(alpha: 0.75))),
-            const SizedBox(height: 16),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: ElevatedButton.icon(
-                onPressed: () => _goToWrite(context),
-                icon:  Icon(Icons.edit, size: 16, color: AppColors.darkBrown),
-                label: Text('ابدأ الكتابة', style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.darkBrown)),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.lightBeige,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-                  elevation: 4,
-                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildCategoryButtons() {
-    final categories = [
-      {'label': 'خاطرة', 'icon': Icons.description_outlined, 'filter': 'خواطر'},
-      {'label': 'قصيدة', 'icon': Icons.format_align_right, 'filter': 'قصائد'},
-      {'label': 'اقتباس', 'icon': Icons.format_quote, 'filter': 'اقتباسات'},
-      {'label': 'قصة', 'icon': Icons.menu_book_outlined, 'filter': 'قصص قصيرة'},
-    ];
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-      child: Row(
-        children: categories.map((cat) {
-          return Expanded(
-            child: GestureDetector(
-              onTap: () {
-                setState(() => _selectedFilter = cat['filter'] as String);
-                _loadTexts();
-              },
-              child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 4),
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                decoration: BoxDecoration(
-                  color: AppColors.cream,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppColors.darkBeige.withValues(alpha: 0.3)),
-                ),
-                child: Column(
-                  children: [
-                    Icon(cat['icon'] as IconData, color: AppColors.copper, size: 22),
-                    const SizedBox(height: 4),
-                    Text(cat['label'] as String, style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.darkBrown)),
-                  ],
-                ),
-              ),
-            ),
-          );
-        }).toList(),
-      ),
-    );
-  }
-
-  Widget _buildOrnamentDivider() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-      child: Row(
-        children: [
-          Expanded(child: Container(height: 1, color: AppColors.copper.withValues(alpha: 0.2))),
-          const SizedBox(width: 8),
-           Text('✦', style: TextStyle(color: AppColors.copper, fontSize: 18)),
-          const SizedBox(width: 8),
-          Expanded(child: Container(height: 1, color: AppColors.copper.withValues(alpha: 0.2))),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildRecentTextsSection() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.end,
-        children: [
-          Text('نصوص حديثة', style: GoogleFonts.amiri(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
-        ],
-      ),
-    );
-  }
-
   Widget _buildFilterChips() {
     return SizedBox(
-      height: 36,
+      height: 48,
       child: ListView.separated(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
         scrollDirection: Axis.horizontal,
         itemCount: _filters.length,
         separatorBuilder: (_, __) => const SizedBox(width: 8),
@@ -776,4 +675,27 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+}
+
+
+class _ChipsHeader extends SliverPersistentHeaderDelegate {
+  final Widget child;
+  final Color color;
+  _ChipsHeader({required this.child, required this.color});
+
+  @override
+  double get minExtent => 48;
+  @override
+  double get maxExtent => 48;
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
+    return Container(
+      color: color,
+      child: child,
+    );
+  }
+
+  @override
+  bool shouldRebuild(covariant _ChipsHeader old) => true;
 }

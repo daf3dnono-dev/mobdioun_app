@@ -100,7 +100,11 @@ class MainNavigationState extends State<MainNavigation> {
   Widget _buildNavItem(int index, IconData icon, IconData activeIcon, String label) {
     final isActive = _currentIndex == index;
     return GestureDetector(
-      onTap: () => setState(() => _currentIndex = index),
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        if (index == 0 && _currentIndex == 0) homeScrollTop.value++;
+        setState(() => _currentIndex = index);
+      },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
         child: Column(
