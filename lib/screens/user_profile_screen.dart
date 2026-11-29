@@ -10,6 +10,7 @@ import '../services/community_service.dart';
 import 'text_detail_screen.dart';
 import 'followers_screen.dart';
 import 'chat_screen.dart';
+import '../widgets/report_sheet.dart';
 
 class UserProfileScreen extends StatefulWidget {
   final int userId;
@@ -240,7 +241,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 ),
                 onTap: () {
                   Navigator.pop(context);
-                  _reportUser();
+                  ReportSheet.show(context, targetType: 'user', targetId: widget.userId, what: 'المستخدم');
                 },
               ),
                Divider(height: 1, color: AppColors.darkBeige),
@@ -412,6 +413,42 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child:  Icon(Icons.chat_bubble_outline, color: AppColors.darkBrown, size: 20),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Material(
+                        color: AppColors.cream,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                        elevation: 2,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(20),
+                          onTap: _confirmBlockUser,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                            decoration: BoxDecoration(
+                              border: Border.all(color: AppColors.error),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Icon(Icons.block, color: AppColors.error, size: 20),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Material(
+                        color: AppColors.cream,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                        elevation: 2,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(20),
+                          onTap: () => ReportSheet.show(context, targetType: 'user', targetId: widget.userId, what: 'المستخدم'),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                            decoration: BoxDecoration(
+                              border: Border.all(color: AppColors.error),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Icon(Icons.flag_outlined, color: AppColors.error, size: 20),
                           ),
                         ),
                       ),

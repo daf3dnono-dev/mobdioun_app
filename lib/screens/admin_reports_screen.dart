@@ -227,7 +227,9 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
       targetUser = Map<String, dynamic>.from(target);
     } else {
       targetUser = Map<String, dynamic>.from(target['author'] ?? {});
-      textTitle = target['title'];
+      textTitle = (targetType == 'comment' || targetType == 'message')
+          ? '${target['title'] ?? ''}: ${target['content'] ?? ''}'
+          : target['title'];
     }
     
     final targetName = targetUser['full_name'] ?? targetUser['username'] ?? 'محذوف';

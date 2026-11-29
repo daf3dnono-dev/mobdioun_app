@@ -9,6 +9,7 @@ import '../services/text_service.dart';
 import '../screens/edit_text_screen.dart';
 import 'package:share_plus/share_plus.dart';
 import 'share_card.dart';
+import 'report_sheet.dart';
 import '../services/series_service.dart';
 
 class TextOptionsSheet extends StatelessWidget {
@@ -215,19 +216,23 @@ class _OptionsSheet extends StatelessWidget {
               ),
             ],
 
-            // خيارات للمستخدمين الآخرين
-            if (!isOwnText && !isAdmin) ...[
-               Divider(height: 1, color: AppColors.darkBeige),
+            if (!isOwnText) ...[
+              Divider(height: 1, color: AppColors.darkBeige),
               _option(
                 context,
                 icon: Icons.flag_outlined,
-                title: 'تبليغ عن النص',
+                title: 'إبلاغ عن النص',
                 color: AppColors.error,
                 onTap: () {
                   Navigator.pop(context);
-                  _showReportDialog(context);
+                  ReportSheet.show(context, targetType: 'text', targetId: textId, what: 'النص');
                 },
               ),
+            ],
+
+            // خيارات للمستخدمين الآخرين
+            if (!isOwnText) ...[
+               Divider(height: 1, color: AppColors.darkBeige),
                Divider(height: 1, color: AppColors.darkBeige),
               _option(
                 context,

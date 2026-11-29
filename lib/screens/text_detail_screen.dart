@@ -4,6 +4,8 @@ import '../utils/reading_prefs.dart';
 import '../utils/app_colors.dart';
 import '../widgets/hashtag_text.dart';
 import 'series_screen.dart';
+import '../widgets/report_sheet.dart';
+import '../services/auth_service.dart';
 import '../widgets/text_options_sheet.dart';
 import '../services/interactions_service.dart';
 import '../services/repost_service.dart';
@@ -26,6 +28,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
   bool _isBookmarked = false;
   int _likesCount = 0;
   int _commentsCount = 0;
+  int? _myId;
   int _viewsCount = 0;
   List<dynamic> _comments = [];
   bool _isLoadingComments = true;
@@ -77,6 +80,9 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
   @override
   void initState() {
     super.initState();
+    AuthService.getUser().then((u) {
+      if (mounted) setState(() => _myId = u?['id']);
+    });
     _likesCount = widget.text['likes_count'] ?? 0;
     _commentsCount = widget.text['comments_count'] ?? 0;
     _viewsCount = widget.text['views_count'] ?? 0;
@@ -804,7 +810,11 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
     final avatarUrl = user['avatar_url'];
     final isVerified = user['is_verified'] == true;
 
-    return Container(
+    return GestureDetector(
+      onLongPress: user['id'] == _myId
+          ? null
+          : () => SafetySheet.show(context, userId: user['id'], userName: fullName, targetType: 'comment', targetId: comment['id'], what: 'التعليق'),
+      child: Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -914,6 +924,13 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
                 label: Text('رد', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.copper, fontWeight: FontWeight.bold)),
                 style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0), minimumSize: Size.zero),
               ),
+              if (user['id'] != _myId)
+                TextButton.icon(
+                  onPressed: () => SafetySheet.show(context, userId: user['id'], userName: fullName, targetType: 'comment', targetId: comment['id'], what: 'التعليق'),
+                  icon: Icon(Icons.flag_outlined, color: AppColors.error, size: 16),
+                  label: Text('إبلاغ / حظر', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.error, fontWeight: FontWeight.bold)),
+                  style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0), minimumSize: Size.zero),
+                ),
             ],
           ),
           
@@ -1007,6 +1024,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
           ],
         ],
       ),
+    ),
     );
   }
 }

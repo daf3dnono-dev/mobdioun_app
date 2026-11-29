@@ -127,6 +127,33 @@ class SettingsScreen extends StatelessWidget {
             subtitle: 'حذف حسابك ونصوصك نهائياً',
             onTap: () => _confirmDelete(context),
           ),
+          const SizedBox(height: 8),
+          _settingItem(
+            icon: Icons.logout,
+            title: 'تسجيل الخروج',
+            onTap: () async {
+              final ok = await showDialog<bool>(
+                context: context,
+                builder: (c) => Directionality(
+                  textDirection: TextDirection.rtl,
+                  child: AlertDialog(
+                    backgroundColor: AppColors.paperWhite,
+                    title: Text('تسجيل الخروج؟', style: GoogleFonts.amiri(fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
+                    actions: [
+                      TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('إلغاء')),
+                      TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('خروج')),
+                    ],
+                  ),
+                ),
+              );
+              if (ok != true) return;
+              await AuthService.logout();
+              if (context.mounted) {
+                Navigator.of(context).pushAndRemoveUntil(
+                    MaterialPageRoute(builder: (_) => const LoginScreen()), (_) => false);
+              }
+            },
+          ),
           
           const SizedBox(height: 32),
           

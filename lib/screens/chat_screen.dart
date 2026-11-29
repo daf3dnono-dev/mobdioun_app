@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../services/auth_service.dart';
 import '../services/message_service.dart';
 import '../utils/app_colors.dart';
+import '../widgets/report_sheet.dart';
 
 class ChatScreen extends StatefulWidget {
   final int userId;
@@ -85,10 +86,12 @@ class _ChatScreenState extends State<ChatScreen> {
     setState(() => _sending = false);
     if (r['success'] == true) {
       _controller.clear();
-      setState(() => _messages.add(Map<String, dynamic>.from(r['message_obj'])));
+      setState(
+          () => _messages.add(Map<String, dynamic>.from(r['message_obj'])));
       _toBottom();
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(r['message'] ?? 'تعذّر الإرسال')));
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(r['message'] ?? 'تعذّر الإرسال')));
     }
   }
 
@@ -117,18 +120,56 @@ class _ChatScreenState extends State<ChatScreen> {
         appBar: AppBar(
           backgroundColor: AppColors.paperWhite,
           elevation: 0,
-          iconTheme:  IconThemeData(color: AppColors.darkBrown),
-          title: Text(name, style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.darkBrown)),
+          iconTheme: IconThemeData(color: AppColors.darkBrown),
+          actions: [
+            PopupMenuButton<String>(
+              icon: Icon(Icons.more_vert, color: AppColors.darkBrown),
+              onSelected: (v) {
+                if (v == 'report') {
+                  ReportSheet.show(context,
+                      targetType: 'user',
+                      targetId: widget.userId,
+                      what: 'المستخدم');
+                }
+              },
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                  value: 'report',
+                  child: Row(children: [
+                    Icon(Icons.flag_outlined, color: AppColors.error, size: 18),
+                    const SizedBox(width: 8),
+                    Text('إبلاغ عن المستخدم',
+                        style: GoogleFonts.cairo(color: AppColors.error)),
+                  ]),
+                ),
+                PopupMenuItem(
+                  value: 'block',
+                  child: Row(children: [
+                    Icon(Icons.block, color: AppColors.error, size: 18),
+                    const SizedBox(width: 8),
+                    Text('حظر المستخدم', style: GoogleFonts.cairo(color: AppColors.error)),
+                  ]),
+                ),
+              ],
+            ),
+          ],
+          title: Text(name,
+              style: GoogleFonts.amiri(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.darkBrown)),
         ),
         body: Column(
           children: [
             Expanded(
               child: _loading
-                  ?  Center(child: CircularProgressIndicator(color: AppColors.copper))
+                  ? Center(
+                      child: CircularProgressIndicator(color: AppColors.copper))
                   : _messages.isEmpty
                       ? Center(
                           child: Text('ابدأ المحادثة بكلمة طيبة',
-                              style: GoogleFonts.cairo(color: AppColors.mediumBrown)))
+                              style: GoogleFonts.cairo(
+                                  color: AppColors.mediumBrown)))
                       : ListView.builder(
                           controller: _scroll,
                           padding: const EdgeInsets.all(16),
@@ -137,30 +178,52 @@ class _ChatScreenState extends State<ChatScreen> {
                             final m = _messages[i];
                             final mine = m['sender_id'] == _myId;
                             return Align(
-                              alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
-                              child: Container(
-                                margin: const EdgeInsets.symmetric(vertical: 4),
-                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                                constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.75),
-                                decoration: BoxDecoration(
-                                  color: mine ? AppColors.darkBrown : AppColors.cream,
-                                  borderRadius: BorderRadius.circular(18),
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(m['content'] ?? '',
-                                        style: GoogleFonts.cairo(
-                                            fontSize: 14,
-                                            height: 1.5,
-                                            color: mine ? AppColors.lightBeige : AppColors.darkBrown)),
-                                    const SizedBox(height: 2),
-                                    Text(_time(m['created_at']),
-                                        style: GoogleFonts.cairo(
-                                            fontSize: 10,
-                                            color: (mine ? AppColors.lightBeige : AppColors.mediumBrown)
-                                                .withValues(alpha: 0.7))),
-                                  ],
+                              alignment: mine
+                                  ? Alignment.centerRight
+                                  : Alignment.centerLeft,
+                              child: GestureDetector(
+                                onLongPress: mine
+                                    ? null
+                                    : () => ReportSheet.show(context,
+                                        targetType: 'message',
+                                        targetId: m['id'],
+                                        what: 'الرسالة'),
+                                child: Container(
+                                  margin:
+                                      const EdgeInsets.symmetric(vertical: 4),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 14, vertical: 10),
+                                  constraints: BoxConstraints(
+                                      maxWidth:
+                                          MediaQuery.of(context).size.width *
+                                              0.75),
+                                  decoration: BoxDecoration(
+                                    color: mine
+                                        ? AppColors.darkBrown
+                                        : AppColors.cream,
+                                    borderRadius: BorderRadius.circular(18),
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(m['content'] ?? '',
+                                          style: GoogleFonts.cairo(
+                                              fontSize: 14,
+                                              height: 1.5,
+                                              color: mine
+                                                  ? AppColors.lightBeige
+                                                  : AppColors.darkBrown)),
+                                      const SizedBox(height: 2),
+                                      Text(_time(m['created_at']),
+                                          style: GoogleFonts.cairo(
+                                              fontSize: 10,
+                                              color: (mine
+                                                      ? AppColors.lightBeige
+                                                      : AppColors.mediumBrown)
+                                                  .withValues(alpha: 0.7))),
+                                    ],
+                                  ),
                                 ),
                               ),
                             );
@@ -182,11 +245,15 @@ class _ChatScreenState extends State<ChatScreen> {
                         decoration: InputDecoration(
                           counterText: '',
                           hintText: 'اكتب رسالة...',
-                          hintStyle: GoogleFonts.cairo(color: AppColors.mediumBrown),
+                          hintStyle:
+                              GoogleFonts.cairo(color: AppColors.mediumBrown),
                           filled: true,
                           fillColor: AppColors.cream,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
+                          contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 10),
+                          border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(24),
+                              borderSide: BorderSide.none),
                         ),
                       ),
                     ),
@@ -197,12 +264,16 @@ class _ChatScreenState extends State<ChatScreen> {
                       child: Container(
                         width: 46,
                         height: 46,
-                        decoration:  BoxDecoration(color: AppColors.darkBrown, shape: BoxShape.circle),
+                        decoration: BoxDecoration(
+                            color: AppColors.darkBrown, shape: BoxShape.circle),
                         child: _sending
-                            ?  Padding(
+                            ? Padding(
                                 padding: EdgeInsets.all(13),
-                                child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.lightBeige))
-                            :  Icon(Icons.send, color: AppColors.lightBeige, size: 20),
+                                child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: AppColors.lightBeige))
+                            : Icon(Icons.send,
+                                color: AppColors.lightBeige, size: 20),
                       ),
                     ),
                   ],
