@@ -88,7 +88,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                     child: ElevatedButton(
                       onPressed: () => Navigator.pop(context, true),
                       style: ElevatedButton.styleFrom(backgroundColor: currentlyActive ? AppColors.error : AppColors.darkBrown),
-                      child: Text(action, style: GoogleFonts.cairo(color: Colors.white, fontWeight: FontWeight.bold)),
+                      child: Text(action, style: GoogleFonts.cairo(color: AppColors.onAccent, fontWeight: FontWeight.bold)),
                     ),
                   ),
                 ],
@@ -146,7 +146,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                     child: ElevatedButton(
                       onPressed: () => Navigator.pop(context, true),
                       style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
-                      child: Text('حذف', style: GoogleFonts.cairo(color: Colors.white, fontWeight: FontWeight.bold)),
+                      child: Text('حذف', style: GoogleFonts.cairo(color: AppColors.onAccent, fontWeight: FontWeight.bold)),
                     ),
                   ),
                 ],
@@ -261,7 +261,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                   ),
                   child: Text(
                     isResolved ? 'مراجَع' : 'جديد',
-                    style: GoogleFonts.cairo(fontSize: 10, color: Colors.white, fontWeight: FontWeight.bold),
+                    style: GoogleFonts.cairo(fontSize: 10, color: AppColors.onAccent, fontWeight: FontWeight.bold),
                   ),
                 ),
                 Text(_formatDate(report['created_at']), style: GoogleFonts.cairo(fontSize: 11, color: AppColors.copper)),

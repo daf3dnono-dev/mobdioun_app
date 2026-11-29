@@ -332,8 +332,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: Center(
                           child: Text(
                             _unreadCount > 9 ? '9+' : '$_unreadCount',
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: AppColors.onAccent,
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
                             ),

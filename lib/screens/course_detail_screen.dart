@@ -375,7 +375,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
         leading: CircleAvatar(
           backgroundColor: canAccess ? AppColors.copper : AppColors.darkBeige,
           child: canAccess
-              ? Text('$number', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, color: Colors.white))
+              ? Text('$number', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, color: AppColors.onAccent))
               :  Icon(Icons.lock, color: AppColors.mediumBrown, size: 16),
         ),
         title: Text(

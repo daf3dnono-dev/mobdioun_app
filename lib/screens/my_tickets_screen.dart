@@ -117,7 +117,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
                                     ),
                                     child: Text(
                                       hasResponse ? 'تم الرد ✓' : 'قيد المعالجة',
-                                      style: GoogleFonts.cairo(fontSize: 10, color: Colors.white, fontWeight: FontWeight.bold),
+                                      style: GoogleFonts.cairo(fontSize: 10, color: AppColors.onAccent, fontWeight: FontWeight.bold),
                                     ),
                                   ),
                                   Text(_formatDate(t['created_at']), style: GoogleFonts.cairo(fontSize: 11, color: AppColors.copper)),

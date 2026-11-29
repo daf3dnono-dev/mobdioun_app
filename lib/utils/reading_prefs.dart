@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'app_colors.dart';
 
 /// إعدادات وضع القراءة المريح: حجم الخط، تباعد الأسطر، الخلفية، ونوع الخط.
 class ReadingPrefs {
@@ -15,9 +16,11 @@ class ReadingPrefs {
     [Color(0xFF1E1B18), Color(0xFFE8E0D2)],
   ];
 
-  Color get background => _themes[theme][0];
-  Color get textColor => _themes[theme][1];
-  bool get isPlain => theme == 0;
+  // في الوضع الداكن للتطبيق يتحوّل "العادي" تلقائياً إلى الليلي
+  int get _eff => (theme == 0 && AppColors.isDark) ? 2 : theme;
+  Color get background => _themes[_eff][0];
+  Color get textColor => _themes[_eff][1];
+  bool get isPlain => _eff == 0;
 
   TextStyle bodyStyle() {
     final base = serif ? GoogleFonts.amiri : GoogleFonts.cairo;

@@ -65,7 +65,35 @@ class MobdiounApp extends StatelessWidget {
         bottomSheetTheme: BottomSheetThemeData(backgroundColor: AppColors.paperWhite),
         primaryColor: AppColors.darkBrown,
         scaffoldBackgroundColor: AppColors.paperWhite,
-        textTheme: GoogleFonts.cairoTextTheme(),
+        textTheme: GoogleFonts.cairoTextTheme(
+          ThemeData(brightness: isDark ? Brightness.dark : Brightness.light).textTheme,
+        ).apply(bodyColor: AppColors.darkBrown, displayColor: AppColors.darkBrown),
+        iconTheme: IconThemeData(color: AppColors.darkBrown),
+        appBarTheme: AppBarTheme(
+          backgroundColor: AppColors.paperWhite,
+          foregroundColor: AppColors.darkBrown,
+          surfaceTintColor: Colors.transparent,
+        ),
+        listTileTheme: ListTileThemeData(
+          textColor: AppColors.darkBrown,
+          iconColor: AppColors.darkBrown,
+          subtitleTextStyle: TextStyle(color: AppColors.mediumBrown),
+        ),
+        inputDecorationTheme: InputDecorationTheme(
+          hintStyle: TextStyle(color: AppColors.mediumBrown),
+          labelStyle: TextStyle(color: AppColors.mediumBrown),
+        ),
+        cardTheme: CardThemeData(color: AppColors.cream, surfaceTintColor: Colors.transparent),
+        popupMenuTheme: PopupMenuThemeData(
+          color: AppColors.cream,
+          textStyle: TextStyle(color: AppColors.darkBrown),
+        ),
+        dividerColor: AppColors.darkBeige.withValues(alpha: 0.3),
+        snackBarTheme: SnackBarThemeData(
+          backgroundColor: AppColors.darkBrown,
+          contentTextStyle: TextStyle(color: AppColors.paperWhite),
+        ),
+        textSelectionTheme: TextSelectionThemeData(cursorColor: AppColors.copper),
         useMaterial3: true,
       ),
       localizationsDelegates: const [

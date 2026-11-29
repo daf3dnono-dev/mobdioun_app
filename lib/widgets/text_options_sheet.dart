@@ -424,7 +424,7 @@ class _OptionsSheet extends StatelessWidget {
                         }
                       },
                       style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
-                      child: Text('حظر', style: GoogleFonts.cairo(color: Colors.white, fontWeight: FontWeight.bold)),
+                      child: Text('حظر', style: GoogleFonts.cairo(color: AppColors.onAccent, fontWeight: FontWeight.bold)),
                     ),
                   ),
                 ],
@@ -469,7 +469,7 @@ class _OptionsSheet extends StatelessWidget {
                         }
                       },
                       style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
-                      child: Text('حذف', style: GoogleFonts.cairo(color: Colors.white, fontWeight: FontWeight.bold)),
+                      child: Text('حذف', style: GoogleFonts.cairo(color: AppColors.onAccent, fontWeight: FontWeight.bold)),
                     ),
                   ),
                 ],
@@ -512,7 +512,7 @@ class _OptionsSheet extends StatelessWidget {
                         }
                       },
                       style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
-                      child: Text('حذف', style: GoogleFonts.cairo(color: Colors.white, fontWeight: FontWeight.bold)),
+                      child: Text('حذف', style: GoogleFonts.cairo(color: AppColors.onAccent, fontWeight: FontWeight.bold)),
                     ),
                   ),
                 ],

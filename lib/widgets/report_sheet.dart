@@ -90,7 +90,7 @@ class ReportSheet {
                                     content: Text(r['success'] == true ? 'وصلنا بلاغك، شكراً لك' : (r['message'] ?? 'حدث خطأ'))));
                               }
                             },
-                      child: Text('إرسال البلاغ', style: GoogleFonts.cairo(color: Colors.white, fontWeight: FontWeight.bold)),
+                      child: Text('إرسال البلاغ', style: GoogleFonts.cairo(color: AppColors.onAccent, fontWeight: FontWeight.bold)),
                     ),
                   ),
                 ],

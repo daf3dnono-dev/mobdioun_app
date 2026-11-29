@@ -205,7 +205,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                     decoration: BoxDecoration(color: AppColors.copper, borderRadius: BorderRadius.circular(12)),
                     child: Text(unread > 99 ? '99+' : '$unread',
                         textAlign: TextAlign.center,
-                        style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
+                        style: TextStyle(color: AppColors.onAccent, fontSize: 11, fontWeight: FontWeight.w700)),
                   ),
               ]),
             ]),

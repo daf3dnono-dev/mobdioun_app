@@ -70,7 +70,7 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
                     child: ElevatedButton(
                       onPressed: () => Navigator.pop(context, true),
                       style: ElevatedButton.styleFrom(backgroundColor: AppColors.darkBrown),
-                      child: Text('إلغاء الحظر', style: GoogleFonts.cairo(color: Colors.white, fontWeight: FontWeight.bold)),
+                      child: Text('إلغاء الحظر', style: GoogleFonts.cairo(color: AppColors.onAccent, fontWeight: FontWeight.bold)),
                     ),
                   ),
                 ],

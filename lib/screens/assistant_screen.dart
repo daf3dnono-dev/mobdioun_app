@@ -90,7 +90,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
           style: GoogleFonts.cairo(
             fontSize: 14,
             height: 1.6,
-            color: isUser ? Colors.white : AppColors.darkBrown,
+            color: isUser ? AppColors.paperWhite : AppColors.darkBrown,
           ),
         ),
       ),
@@ -168,7 +168,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                   IconButton.filled(
                     style: IconButton.styleFrom(backgroundColor: AppColors.copper),
                     onPressed: _sending ? null : () => _send(),
-                    icon: const Icon(Icons.send, color: Colors.white),
+                    icon: Icon(Icons.send, color: AppColors.onAccent),
                   ),
                 ],
               ),

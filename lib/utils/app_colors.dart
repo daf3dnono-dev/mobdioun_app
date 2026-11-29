@@ -12,6 +12,9 @@ class AppColors {
 
   static bool isDark = false;
 
+  /// لون النص/الأيقونة فوق الأزرار الملوّنة (نحاسي/أحمر): أبيض في الفاتح وداكن في الداكن
+  static Color get onAccent => isDark ? const Color(0xFF171210) : Colors.white;
+
   /// يبدّل لوحة الألوان. النظام معكوس دلالياً: الأغمق نصّاً في الفاتح يصير الأفتح في الداكن.
   static void apply(bool dark) {
     isDark = dark;

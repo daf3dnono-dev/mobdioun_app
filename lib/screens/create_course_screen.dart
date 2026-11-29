@@ -230,7 +230,7 @@ class _CreateCourseScreenState extends State<CreateCourseScreen> {
                           border: Border.all(color: isSelected ? AppColors.copper : AppColors.darkBeige.withValues(alpha: 0.3)),
                         ),
                         child: Center(
-                          child: Text(entry.value, style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.bold, color: isSelected ? Colors.white : AppColors.mediumBrown)),
+                          child: Text(entry.value, style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.bold, color: isSelected ? AppColors.onAccent : AppColors.mediumBrown)),
                         ),
                       ),
                     ),

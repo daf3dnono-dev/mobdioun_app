@@ -364,9 +364,9 @@ class _LessonScreenState extends State<LessonScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('أفضل تطبيق', style: GoogleFonts.cairo(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.white)),
+                  Text('أفضل تطبيق', style: GoogleFonts.cairo(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.onAccent)),
                   const SizedBox(width: 4),
-                  const Icon(Icons.star, color: Colors.white, size: 12),
+                  Icon(Icons.star, color: AppColors.onAccent, size: 12),
                 ],
               ),
             ),

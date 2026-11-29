@@ -393,7 +393,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         }
                       },
                       style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
-                      child: Text('حظر', style: GoogleFonts.cairo(color: Colors.white, fontWeight: FontWeight.bold)),
+                      child: Text('حظر', style: GoogleFonts.cairo(color: AppColors.onAccent, fontWeight: FontWeight.bold)),
                     ),
                   ),
                 ],

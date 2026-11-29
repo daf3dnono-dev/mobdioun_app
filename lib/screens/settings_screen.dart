@@ -248,7 +248,7 @@ class SettingsScreen extends StatelessWidget {
                             });
                           }
                         },
-                  child: Text('حذف نهائياً', style: GoogleFonts.cairo(color: Colors.white, fontWeight: FontWeight.bold)),
+                  child: Text('حذف نهائياً', style: GoogleFonts.cairo(color: AppColors.onAccent, fontWeight: FontWeight.bold)),
                 ),
               ],
             );
