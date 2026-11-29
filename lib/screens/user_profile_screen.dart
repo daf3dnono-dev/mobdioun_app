@@ -9,6 +9,7 @@ import '../services/auth_service.dart';
 import '../services/community_service.dart';
 import 'text_detail_screen.dart';
 import 'followers_screen.dart';
+import '../widgets/profile_header.dart';
 import 'chat_screen.dart';
 import '../widgets/report_sheet.dart';
 
@@ -138,7 +139,31 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               padding: const EdgeInsets.only(bottom: 24),
               child: Column(
                 children: [
-                  _buildHeader(),
+                  ProfileHeader(
+                    cover: _buildHeader(),
+                    user: _user,
+                    followers: _followersCount,
+                    following: _followingCount,
+                    textsCount: _texts.length,
+                    reads: _totalReads,
+                    onFollowers: () => _openFollowers(0),
+                    onFollowing: () => _openFollowers(1),
+                    actions: _isOwnProfile
+                        ? const SizedBox.shrink()
+                        : Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              ProfileCircleBtn(icon: Icons.chat_bubble_outline, onTap: _openMessages),
+                              const SizedBox(width: 8),
+                              ProfilePillBtn(
+                                label: _isFollowing ? 'متابَع' : 'متابعة',
+                                filled: !_isFollowing,
+                                loading: _isFollowLoading,
+                                onTap: _toggleFollow,
+                              ),
+                            ],
+                          ),
+                  ),
                   _buildProfileInfo(),
                 ],
               ),
@@ -378,6 +403,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     );
   }
 
+  void _openFollowers(int tab) {
+    final name = _user?['full_name'] ?? _user?['username'] ?? 'مستخدم';
+    Navigator.push(context, MaterialPageRoute(
+      builder: (_) => FollowersScreen(userId: widget.userId, userName: name, initialTab: tab),
+    ));
+  }
+
   Widget _buildProfileInfo() {
     final fullName = _user?['full_name'] ?? _user?['username'] ?? 'مستخدم';
     final username = _user?['username'] ?? '';
@@ -389,163 +421,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(bottom: 56),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                if (!_isOwnProfile)
-                  Row(
-                    children: [
-                      Material(
-                        color: AppColors.cream,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                        elevation: 2,
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(20),
-                          onTap: _openMessages,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                            decoration: BoxDecoration(
-                              border: Border.all(color: AppColors.darkBrown),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child:  Icon(Icons.chat_bubble_outline, color: AppColors.darkBrown, size: 20),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Material(
-                        color: AppColors.cream,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                        elevation: 2,
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(20),
-                          onTap: _confirmBlockUser,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                            decoration: BoxDecoration(
-                              border: Border.all(color: AppColors.error),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Icon(Icons.block, color: AppColors.error, size: 20),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Material(
-                        color: AppColors.cream,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                        elevation: 2,
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(20),
-                          onTap: () => ReportSheet.show(context, targetType: 'user', targetId: widget.userId, what: 'المستخدم'),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                            decoration: BoxDecoration(
-                              border: Border.all(color: AppColors.error),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Icon(Icons.flag_outlined, color: AppColors.error, size: 20),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      ElevatedButton(
-                        onPressed: _isFollowLoading ? null : _toggleFollow,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: _isFollowing ? AppColors.cream : AppColors.darkBrown,
-                          foregroundColor: _isFollowing ? AppColors.darkBrown : AppColors.lightBeige,
-                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
-                            side: BorderSide(color: _isFollowing ? AppColors.darkBrown : Colors.transparent),
-                          ),
-                          elevation: _isFollowing ? 0 : 4,
-                        ),
-                        child: _isFollowLoading
-                            ?  SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.darkBrown))
-                            : Text(_isFollowing ? 'متابَع' : 'متابعة', style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.w900)),
-                      ),
-                    ],
-                  ),
-                Container(
-                  width: 96,
-                  height: 96,
-                  decoration: BoxDecoration(
-                    color: AppColors.cream,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.paperWhite, width: 4),
-                    boxShadow: [
-                       BoxShadow(color: AppColors.copper, offset: Offset(0, 0), blurRadius: 0, spreadRadius: 2),
-                      BoxShadow(color: AppColors.darkBrown.withValues(alpha: 0.3), blurRadius: 20, offset: const Offset(0, 8)),
-                    ],
-                  ),
-                  child: ClipOval(
-                    child: avatarUrl != null
-                        ? Image.network(avatarUrl, fit: BoxFit.cover, errorBuilder: (_, __, ___) =>  Icon(Icons.person, size: 50, color: AppColors.copper))
-                        :  Icon(Icons.person, size: 50, color: AppColors.copper),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (_user?['is_monthly_star'] == true) ...[
-                const Icon(Icons.star, color: Color(0xFFFFC107), size: 18),
-                const SizedBox(width: 4),
-              ],
-              if (isVerified) ...[
-                 Icon(Icons.verified, color: AppColors.copper, size: 18),
-                const SizedBox(width: 4),
-              ],
-              Text(fullName, style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(specialty ?? '@$username', style: GoogleFonts.cairo(fontSize: 13, color: AppColors.copper)),
-                JoinDateRow(createdAt: _user?['created_at']),
-          if (bio != null) ...[
-            const SizedBox(height: 8),
-            SizedBox(
-              width: double.infinity,
-              child: Text(
-                bio,
-                style: GoogleFonts.cairo(fontSize: 13, color: AppColors.mediumBrown, height: 1.6),
-                textDirection: TextDirection.rtl,
-                textAlign: TextAlign.right,
-              ),
-            ),
-          ],
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              _buildStat('$_followersCount', 'متابع', onTap: () {
-                final fullName = _user?['full_name'] ?? _user?['username'] ?? 'مستخدم';
-                Navigator.push(context, MaterialPageRoute(
-                  builder: (_) => FollowersScreen(userId: widget.userId, userName: fullName, initialTab: 0),
-                ));
-              }),
-              const SizedBox(width: 8),
-              _buildStat('$_followingCount', 'يتابع', onTap: () {
-                final fullName = _user?['full_name'] ?? _user?['username'] ?? 'مستخدم';
-                Navigator.push(context, MaterialPageRoute(
-                  builder: (_) => FollowersScreen(userId: widget.userId, userName: fullName, initialTab: 1),
-                ));
-              }),
-              const SizedBox(width: 8),
-              _buildStat('${_texts.length}', 'نصّاً'),
-              const SizedBox(width: 8),
-              _buildStat('$_totalReads', 'قراءة'),
-            ],
-          ),
           const SizedBox(height: 24),
           Row(
-            mainAxisAlignment: MainAxisAlignment.end,
+            mainAxisAlignment: MainAxisAlignment.start,
             children: [
               Text('النصوص', style: GoogleFonts.amiri(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
             ],

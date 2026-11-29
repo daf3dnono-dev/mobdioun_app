@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
-import '../utils/join_date.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
 import '../services/auth_service.dart';
@@ -17,6 +16,9 @@ import 'settings_screen.dart';
 import 'suggestion_screen.dart';
 import 'text_detail_screen.dart';
 import '../widgets/quote_card.dart';
+import '../widgets/profile_header.dart';
+import '../services/follow_service.dart';
+import 'followers_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -63,6 +65,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         final freshUser = jsonDecode(utf8.decode(response.bodyBytes));
         await prefs.setString('user', jsonEncode(freshUser));
         setState(() => _user = freshUser);
+        _loadCounts();
       }
     } catch (e) {
       // تجاهل - عندنا البيانات المحلية
@@ -117,6 +120,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   bool get _isVerified => _user?['is_verified'] == true;
+  int _followers = 0;
+  int _following = 0;
+
+  Future<void> _loadCounts() async {
+    final id = _user?['id'];
+    if (id is! int) return;
+    final st = await FollowService.getFollowStatus(id);
+    if (mounted) setState(() {
+      _followers = st['followers_count'] ?? 0;
+      _following = st['following_count'] ?? 0;
+    });
+  }
+
+  void _openFollowers(int tab) {
+    final id = _user?['id'];
+    if (id is! int) return;
+    final name = _user?['full_name'] ?? _user?['username'] ?? 'مستخدم';
+    Navigator.push(context, MaterialPageRoute(
+      builder: (_) => FollowersScreen(userId: id, userName: name, initialTab: tab),
+    ));
+  }
+
   bool get _isMonthlyStar => _user?['is_monthly_star'] == true;
   bool get _isFeatured => _user?['is_featured'] == true;
 
@@ -155,7 +180,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
           padding: const EdgeInsets.only(bottom: 24),
           child: Column(
             children: [
-              _buildHeader(),
+              ProfileHeader(
+                cover: _buildHeader(),
+                user: _user,
+                followers: _followers,
+                following: _following,
+                textsCount: _myTexts.length,
+                reads: _totalReads,
+                emptyBio: 'أضف نبذة عنك من تعديل الملف',
+                onFollowers: () => _openFollowers(0),
+                onFollowing: () => _openFollowers(1),
+                actions: ProfilePillBtn(label: 'تعديل الملف', filled: false, onTap: _openEditProfile),
+              ),
               _buildProfileInfo(),
             ],
           ),
@@ -297,91 +333,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildProfileInfo() {
-    final fullName = _user?['full_name'] ?? _user?['username'] ?? 'مستخدم';
-    final username = _user?['username'] ?? '';
-    final bio = _user?['bio'];
-    final specialty = _user?['specialty'];
-    final avatarUrl = _user?['avatar_url'];
-
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(bottom: 56),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Material(
-                  color: AppColors.darkBrown,
-                  elevation: 4,
-                  borderRadius: BorderRadius.circular(28),
-                  child: InkWell(
-                    onTap: _openEditProfile,
-                    borderRadius: BorderRadius.circular(28),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                      child: Text('تعديل الملف', style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.w900, color: AppColors.lightBeige)),
-                    ),
-                  ),
-                ),
-                Container(
-                  width: 96,
-                  height: 96,
-                  decoration: BoxDecoration(
-                    color: AppColors.cream,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.paperWhite, width: 4),
-                    boxShadow: [
-                       BoxShadow(color: AppColors.copper, offset: Offset(0, 0), blurRadius: 0, spreadRadius: 2),
-                      BoxShadow(color: AppColors.darkBrown.withValues(alpha: 0.3), blurRadius: 20, offset: const Offset(0, 8)),
-                    ],
-                  ),
-                  child: ClipOval(
-                    child: avatarUrl != null
-                        ? Image.network(avatarUrl, fit: BoxFit.cover, errorBuilder: (_, __, ___) =>  Icon(Icons.person, size: 50, color: AppColors.copper))
-                        :  Icon(Icons.person, size: 50, color: AppColors.copper),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Transform.translate(
-            offset: const Offset(0, -40),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (_isMonthlyStar) ...[
-                      const Icon(Icons.star, color: Color(0xFFFFC107), size: 18),
-                      const SizedBox(width: 4),
-                    ],
-                    if (_isVerified) ...[
-                       Icon(Icons.verified, color: AppColors.copper, size: 18),
-                      const SizedBox(width: 4),
-                    ],
-                    Text(fullName, style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(specialty ?? '@$username', style: GoogleFonts.cairo(fontSize: 13, color: AppColors.copper)),
-                JoinDateRow(createdAt: _user?['created_at']),
-                const SizedBox(height: 8),
-                Text(bio ?? '✨ شاركنا شذراتٍ من روحك بالكتابة', style: GoogleFonts.cairo(fontSize: 13, color: AppColors.mediumBrown, height: 1.6), textDirection: TextDirection.rtl, textAlign: TextAlign.right),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    _buildStat('$_totalReads', 'قراءة'),
-                    const SizedBox(width: 8),
-                    _buildStat('${_myTexts.length}', 'نصّاً'),
-                    const SizedBox(width: 8),
-                    _buildStat('0', 'متابع'),
-                  ],
-                ),
-                const SizedBox(height: 16),
                 if (_isFeatured) ...[
                   SizedBox(
                     height: 32,
