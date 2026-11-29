@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'services/auth_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -10,7 +12,12 @@ import 'package:firebase_core/firebase_core.dart';
 import 'screens/main_navigation.dart';
 import 'screens/onboarding_screen.dart';
 
-void main() async {
+void main() {
+  // كل طلبات http في التطبيق تمر عبر AuthClient (تجديد التوكن تلقائياً)
+  http.runWithClient(_main, () => AuthClient());
+}
+
+Future<void> _main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
     await Firebase.initializeApp();
@@ -50,6 +57,7 @@ class MobdiounApp extends StatelessWidget {
   Widget _buildApp(bool isDark) {
     return MaterialApp(
       key: ValueKey(isDark),
+      navigatorKey: appNavigatorKey,
       scaffoldMessengerKey: appMessengerKey,
       title: 'مبدعون',
       debugShowCheckedModeBanner: false,
