@@ -9,6 +9,7 @@ import '../services/auth_service.dart';
 import '../services/community_service.dart';
 import 'text_detail_screen.dart';
 import 'followers_screen.dart';
+import 'chat_screen.dart';
 
 class UserProfileScreen extends StatefulWidget {
   final int userId;
@@ -76,42 +77,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   }
 
   void _openMessages() {
-    showDialog(
-      context: context,
-      builder: (context) => Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.chat_bubble_outline, size: 60, color: AppColors.copper),
-              const SizedBox(height: 16),
-              Text('قريباً', style: GoogleFonts.amiri(fontSize: 24, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
-              const SizedBox(height: 8),
-              Text(
-                'نظام المراسلة قيد التطوير',
-                style: GoogleFonts.cairo(fontSize: 13, color: AppColors.mediumBrown),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () => Navigator.pop(context),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.darkBrown,
-                    foregroundColor: AppColors.lightBeige,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                  ),
-                  child: Text('حسناً', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => ChatScreen(userId: widget.userId, user: _user)),
     );
   }
 

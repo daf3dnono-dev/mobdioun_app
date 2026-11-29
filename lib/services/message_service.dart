@@ -1,0 +1,69 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
+import '../utils/app_colors.dart';
+
+class MessageService {
+  static Future<Map<String, String>?> _headers() async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('access_token');
+    if (token == null) return null;
+    return {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'};
+  }
+
+  static Future<int> unreadCount() async {
+    try {
+      final h = await _headers();
+      if (h == null) return 0;
+      final r = await http
+          .get(Uri.parse('${AppConstants.apiUrl}/messages/unread-count'), headers: h)
+          .timeout(const Duration(seconds: 8));
+      if (r.statusCode == 200) return (jsonDecode(r.body)['count'] ?? 0) as int;
+    } catch (_) {}
+    return 0;
+  }
+
+  static Future<List<Map<String, dynamic>>> conversations() async {
+    try {
+      final h = await _headers();
+      if (h == null) return [];
+      final r = await http
+          .get(Uri.parse('${AppConstants.apiUrl}/messages/conversations'), headers: h)
+          .timeout(const Duration(seconds: 12));
+      if (r.statusCode == 200) {
+        return List<Map<String, dynamic>>.from(jsonDecode(utf8.decode(r.bodyBytes)));
+      }
+    } catch (_) {}
+    return [];
+  }
+
+  /// يرجع null عند الفشل
+  static Future<Map<String, dynamic>?> thread(int userId, {int? afterId}) async {
+    try {
+      final h = await _headers();
+      if (h == null) return null;
+      final q = afterId != null ? '?after_id=$afterId' : '';
+      final r = await http
+          .get(Uri.parse('${AppConstants.apiUrl}/messages/with/$userId$q'), headers: h)
+          .timeout(const Duration(seconds: 12));
+      if (r.statusCode == 200) return Map<String, dynamic>.from(jsonDecode(utf8.decode(r.bodyBytes)));
+    } catch (_) {}
+    return null;
+  }
+
+  static Future<Map<String, dynamic>> send(int userId, String content) async {
+    try {
+      final h = await _headers();
+      if (h == null) return {'success': false, 'message': 'يجب تسجيل الدخول'};
+      final r = await http
+          .post(Uri.parse('${AppConstants.apiUrl}/messages/to/$userId'),
+              headers: h, body: jsonEncode({'content': content}))
+          .timeout(const Duration(seconds: 12));
+      final body = jsonDecode(utf8.decode(r.bodyBytes));
+      if (r.statusCode == 201) return {'success': true, 'message_obj': body};
+      return {'success': false, 'message': body['detail']?.toString() ?? 'تعذّر الإرسال'};
+    } catch (_) {
+      return {'success': false, 'message': 'تعذّر الاتصال بالسيرفر'};
+    }
+  }
+}

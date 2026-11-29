@@ -8,6 +8,8 @@ import 'messages_screen.dart';
 import 'profile_screen.dart';
 import 'assistant_screen.dart';
 import 'account_setup_screen.dart';
+import 'dart:async';
+import '../services/message_service.dart';
 
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
@@ -18,6 +20,8 @@ class MainNavigation extends StatefulWidget {
 
 class MainNavigationState extends State<MainNavigation> {
   int _currentIndex = 0;
+  int _unread = 0;
+  Timer? _unreadTimer;
 
   final List<Widget> _screens = const [
     HomeScreen(),
@@ -31,10 +35,23 @@ class MainNavigationState extends State<MainNavigation> {
   @override
   void initState() {
     super.initState();
+    _refreshUnread();
+    _unreadTimer = Timer.periodic(const Duration(seconds: 20), (_) => _refreshUnread());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       AccountSetupScreen.maybeShow(context, onWriteNow: () => changeTab(2));
     });
+  }
+
+  Future<void> _refreshUnread() async {
+    final n = await MessageService.unreadCount();
+    if (mounted && n != _unread) setState(() => _unread = n);
+  }
+
+  @override
+  void dispose() {
+    _unreadTimer?.cancel();
+    super.dispose();
   }
 
   // دالة للوصول من الصفحات الأخرى
@@ -89,10 +106,15 @@ class MainNavigationState extends State<MainNavigation> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              isActive ? activeIcon : icon,
-              color: isActive ? AppColors.darkBrown : AppColors.copper.withValues(alpha: 0.5),
-              size: 26,
+            Badge(
+              isLabelVisible: index == 3 && _unread > 0,
+              label: Text('$_unread'),
+              backgroundColor: AppColors.copper,
+              child: Icon(
+                isActive ? activeIcon : icon,
+                color: isActive ? AppColors.darkBrown : AppColors.copper.withValues(alpha: 0.5),
+                size: 26,
+              ),
             ),
             const SizedBox(height: 4),
             Text(

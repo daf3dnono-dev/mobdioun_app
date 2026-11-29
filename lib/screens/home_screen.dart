@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/daily_prompt_card.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
 import '../services/feed_service.dart';
@@ -33,7 +34,7 @@ class _HomeScreenState extends State<HomeScreen> {
   final Set<int> _likedTexts = {};
   int _unreadCount = 0;
 
-  final List<String> _filters = ['لك', 'الأحدث', 'خواطر', 'قصائد', 'اقتباسات', 'قصص قصيرة', 'مقالات'];
+  final List<String> _filters = ['لك', 'متابعاتي', 'الأحدث', 'خواطر', 'قصائد', 'اقتباسات', 'قصص قصيرة', 'مقالات'];
 
   @override
   void initState() {
@@ -70,8 +71,8 @@ class _HomeScreenState extends State<HomeScreen> {
     else if (_selectedFilter == 'قصص قصيرة') typeFilter = 'قصة قصيرة';
     else if (_selectedFilter == 'مقالات') typeFilter = 'مقال';
 
-    final result = _selectedFilter == 'لك'
-        ? await FeedService.forYou(skip: _texts.length, limit: 20)
+    final result = (_selectedFilter == 'لك' || _selectedFilter == 'متابعاتي')
+        ? await FeedService.forYou(skip: _texts.length, limit: 20, mode: _selectedFilter == 'متابعاتي' ? 'following' : 'for_you')
         : await TextService.getTexts(
             skip: _texts.length,
             limit: 20,
@@ -108,8 +109,8 @@ class _HomeScreenState extends State<HomeScreen> {
     else if (_selectedFilter == 'قصص قصيرة') typeFilter = 'قصة قصيرة';
     else if (_selectedFilter == 'مقالات') typeFilter = 'مقال';
 
-    final result = _selectedFilter == 'لك'
-        ? await FeedService.forYou(limit: 20)
+    final result = (_selectedFilter == 'لك' || _selectedFilter == 'متابعاتي')
+        ? await FeedService.forYou(limit: 20, mode: _selectedFilter == 'متابعاتي' ? 'following' : 'for_you')
         : await TextService.getTexts(textType: typeFilter, limit: 20);
     if (mounted) {
       setState(() {
@@ -202,6 +203,7 @@ class _HomeScreenState extends State<HomeScreen> {
               SliverToBoxAdapter(child: _buildBanner(context)),
               SliverToBoxAdapter(child: _buildCategoryButtons()),
               SliverToBoxAdapter(child: _buildOrnamentDivider()),
+              const SliverToBoxAdapter(child: DailyPromptCard()),
               const SliverToBoxAdapter(child: FeaturedWritersSection()),
               SliverToBoxAdapter(child: _buildRecentTextsSection()),
               SliverToBoxAdapter(child: _buildFilterChips()),

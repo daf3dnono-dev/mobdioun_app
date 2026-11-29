@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
 import '../services/text_service.dart';
 import '../services/ai_service.dart';
+import '../services/draft_service.dart';
 
 class WriteScreen extends StatefulWidget {
   const WriteScreen({super.key});
@@ -17,6 +18,7 @@ class _WriteScreenState extends State<WriteScreen> {
   String _selectedType = 'خاطرة';
   bool _isPublishing = false;
   int _wordCount = 0;
+  int? _draftId;
 
   final List<Map<String, dynamic>> _types = [
     {'label': 'خاطرة', 'icon': Icons.description_outlined},
@@ -68,6 +70,10 @@ class _WriteScreenState extends State<WriteScreen> {
     if (mounted) {
       setState(() => _isPublishing = false);
       if (result['success']) {
+        if (_draftId != null) {
+          DraftService.delete(_draftId!);
+          _draftId = null;
+        }
         _titleController.clear();
         _contentController.clear();
         setState(() {
@@ -95,6 +101,78 @@ class _WriteScreenState extends State<WriteScreen> {
         );
       }
     }
+  }
+
+  Future<void> _saveDraft() async {
+    final content = _contentController.text.trim();
+    final title = _titleController.text.trim();
+    if (content.isEmpty && title.isEmpty) return _toast('لا شيء لحفظه بعد');
+    final r = await DraftService.save(id: _draftId, title: title.isEmpty ? null : title, content: content, type: _selectedType);
+    if (r['success'] == true) {
+      _draftId = r['draft']['id'];
+      _toast('حُفظت المسودة');
+    } else {
+      _toast(r['message'] ?? 'تعذّر الحفظ');
+    }
+  }
+
+  Future<void> _openDrafts() async {
+    final drafts = await DraftService.list();
+    if (!mounted) return;
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.paperWhite,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (ctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: StatefulBuilder(builder: (ctx, setSheet) {
+          return Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Text('مسوداتي', style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.darkBrown)),
+              const SizedBox(height: 8),
+              if (drafts.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text('لا مسودات محفوظة', style: GoogleFonts.cairo(color: AppColors.mediumBrown)),
+                )
+              else
+                Flexible(
+                  child: ListView(
+                    shrinkWrap: true,
+                    children: drafts.map((d) {
+                      final title = (d['title'] ?? '').toString();
+                      final content = (d['content'] ?? '').toString();
+                      return ListTile(
+                        title: Text(title.isNotEmpty ? title : (content.isEmpty ? 'بدون عنوان' : content),
+                            maxLines: 1, overflow: TextOverflow.ellipsis, style: GoogleFonts.cairo(fontWeight: FontWeight.w700)),
+                        subtitle: Text('${d['text_type']} · ${d['word_count']} كلمة', style: GoogleFonts.cairo(fontSize: 11)),
+                        trailing: IconButton(
+                          icon: const Icon(Icons.delete_outline, color: AppColors.mediumBrown),
+                          onPressed: () async {
+                            await DraftService.delete(d['id']);
+                            if (_draftId == d['id']) _draftId = null;
+                            setSheet(() => drafts.remove(d));
+                          },
+                        ),
+                        onTap: () {
+                          Navigator.pop(ctx);
+                          setState(() {
+                            _draftId = d['id'];
+                            _titleController.text = title;
+                            _contentController.text = content;
+                            _selectedType = d['text_type'];
+                          });
+                        },
+                      );
+                    }).toList(),
+                  ),
+                ),
+            ]),
+          );
+        }),
+      ),
+    );
   }
 
   bool _aiBusy = false;
@@ -226,6 +304,10 @@ class _WriteScreenState extends State<WriteScreen> {
                             ),
                           ),
                   ),
+                  Row(children: [
+                    IconButton(tooltip: 'حفظ كمسودة', onPressed: _saveDraft, icon: const Icon(Icons.bookmark_add_outlined, color: AppColors.darkBrown)),
+                    IconButton(tooltip: 'مسوداتي', onPressed: _openDrafts, icon: const Icon(Icons.folder_open_outlined, color: AppColors.darkBrown)),
+                  ]),
                   Text(
                     'نص جديد',
                     style: GoogleFonts.amiri(
