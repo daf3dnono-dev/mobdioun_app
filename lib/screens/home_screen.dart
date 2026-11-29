@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/continue_reading_card.dart';
 import '../widgets/daily_prompt_card.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
@@ -229,6 +230,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 delegate: _ChipsHeader(child: _buildFilterChips(), color: AppColors.paperWhite),
               ),
               const SliverToBoxAdapter(child: DailyPromptCard()),
+              const SliverToBoxAdapter(child: ContinueReadingCard()),
               if (_isLoading)
                  SliverFillRemaining(
                   hasScrollBody: false,

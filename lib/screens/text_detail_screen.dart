@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/reading_progress.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/reading_prefs.dart';
 import '../utils/app_colors.dart';
@@ -85,6 +86,10 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
   @override
   void initState() {
     super.initState();
+    _scroll.addListener(_onScroll);
+    ReadingProgress.pctFor(widget.text['id']).then((p) {
+      _restorePct = p;
+    });
     AuthService.getUser().then((u) {
       if (mounted) setState(() => _myId = u?['id']);
     });
@@ -104,12 +109,45 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
     if (result['success'] && mounted) {
       setState(() {
         _viewsCount = result['text']['views_count'] ?? _viewsCount;
+        _fullText = result['text'];
       });
+      WidgetsBinding.instance.addPostFrameCallback((_) => Future.delayed(const Duration(milliseconds: 400), _maybeRestore));
+    }
+  }
+
+  final ScrollController _scroll = ScrollController();
+  Map? _fullText;
+  double _restorePct = 0;
+  bool _restored = false;
+  double _pct = 0;
+  double _savedPct = -1;
+  bool _longEnough = false;
+
+  void _onScroll() {
+    if (!_scroll.hasClients || _scroll.position.maxScrollExtent <= 0) return;
+    // النسبة محسوبة على النص نفسه (قبل التعليقات تقريباً): نكتفي بنسبة التمرير الكلية
+    _pct = (_scroll.offset / _scroll.position.maxScrollExtent).clamp(0.0, 1.0);
+    _longEnough = _scroll.position.maxScrollExtent > 400;
+    if (_restored && _longEnough && (_pct - _savedPct).abs() >= 0.03) {
+      _savedPct = _pct;
+      ReadingProgress.save(_fullText ?? widget.text, _pct);
+    }
+  }
+
+  void _maybeRestore() {
+    if (_restored || !_scroll.hasClients) return;
+    _restored = true;
+    if (_restorePct >= 0.05 && _restorePct < 0.95 && _scroll.position.maxScrollExtent > 400) {
+      _scroll.jumpTo(_scroll.position.maxScrollExtent * _restorePct);
     }
   }
 
   @override
   void dispose() {
+    if (_restored && widget.text['id'] != null && _longEnough) {
+      ReadingProgress.save(_fullText ?? widget.text, _pct);
+    }
+    _scroll.dispose();
     _commentController.dispose();
     super.dispose();
   }
@@ -439,6 +477,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
         children: [
           Expanded(
             child: SingleChildScrollView(
+              controller: _scroll,
               padding: const EdgeInsets.all(20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
