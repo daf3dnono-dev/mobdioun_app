@@ -47,6 +47,7 @@ class TextOptionsSheet extends StatelessWidget {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
+      isScrollControlled: true,
       builder: (_) => _OptionsSheet(
         textId: textId,
         authorId: authorId,
@@ -93,7 +94,8 @@ class _OptionsSheet extends StatelessWidget {
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: SafeArea(
-        child: Column(
+        child: SingleChildScrollView(
+         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
@@ -137,6 +139,20 @@ class _OptionsSheet extends StatelessWidget {
                 onTap: () {
                   Navigator.pop(context);
                   ShareCardDialog.show(context, textData!);
+                },
+              ),
+            ],
+
+            if (!isOwnText) ...[
+              Divider(height: 1, color: AppColors.darkBeige),
+              _option(
+                context,
+                icon: Icons.flag_outlined,
+                title: 'إبلاغ عن النص',
+                color: AppColors.error,
+                onTap: () {
+                  Navigator.pop(context);
+                  ReportSheet.show(context, targetType: 'text', targetId: textId, what: 'النص');
                 },
               ),
             ],
@@ -216,20 +232,6 @@ class _OptionsSheet extends StatelessWidget {
               ),
             ],
 
-            if (!isOwnText) ...[
-              Divider(height: 1, color: AppColors.darkBeige),
-              _option(
-                context,
-                icon: Icons.flag_outlined,
-                title: 'إبلاغ عن النص',
-                color: AppColors.error,
-                onTap: () {
-                  Navigator.pop(context);
-                  ReportSheet.show(context, targetType: 'text', targetId: textId, what: 'النص');
-                },
-              ),
-            ],
-
             // خيارات للمستخدمين الآخرين
             if (!isOwnText) ...[
                Divider(height: 1, color: AppColors.darkBeige),
@@ -248,6 +250,7 @@ class _OptionsSheet extends StatelessWidget {
 
             const SizedBox(height: 16),
           ],
+        ),
         ),
       ),
     );
