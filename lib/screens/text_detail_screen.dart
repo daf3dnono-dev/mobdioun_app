@@ -4,6 +4,7 @@ import '../utils/reading_prefs.dart';
 import '../utils/app_colors.dart';
 import '../widgets/hashtag_text.dart';
 import '../widgets/summary_button.dart';
+import '../widgets/mention_suggestions.dart';
 import 'series_screen.dart';
 import '../widgets/report_sheet.dart';
 import '../services/auth_service.dart';
@@ -708,6 +709,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
           ),
 
           // حقل إضافة تعليق
+          MentionSuggestions(controller: _commentController),
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(

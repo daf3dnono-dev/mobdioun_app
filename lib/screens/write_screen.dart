@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/mention_suggestions.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
 import '../services/text_service.dart';
@@ -419,6 +420,7 @@ class _WriteScreenState extends State<WriteScreen> {
                 ),
               ),
             ),
+            MentionSuggestions(controller: _contentController),
             _aiBar(),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
