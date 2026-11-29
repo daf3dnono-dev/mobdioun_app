@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
 import '../services/text_service.dart';
+import '../services/ai_service.dart';
 
 class WriteScreen extends StatefulWidget {
   const WriteScreen({super.key});
@@ -94,6 +95,97 @@ class _WriteScreenState extends State<WriteScreen> {
         );
       }
     }
+  }
+
+  bool _aiBusy = false;
+
+  void _toast(String m) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m, textDirection: TextDirection.rtl)));
+  }
+
+  Future<void> _aiTitles() async {
+    final text = _contentController.text.trim();
+    if (text.length < 10) return _toast('اكتب نصاً أطول قليلاً أولاً');
+    setState(() => _aiBusy = true);
+    final r = await AiService.suggestTitles(text);
+    if (!mounted) return;
+    setState(() => _aiBusy = false);
+    if (r['success'] != true) return _toast(r['message']);
+    final titles = List<String>.from((r['data']['titles'] ?? []) as List);
+    if (titles.isEmpty) return _toast('لم أجد عناوين مناسبة');
+    final picked = await showModalBottomSheet<String>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Directionality(
+          textDirection: TextDirection.rtl,
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              const Padding(
+                padding: EdgeInsets.all(16),
+                child: Text('اختر عنواناً', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              ),
+              for (final t in titles) ListTile(title: Text(t), onTap: () => Navigator.pop(ctx, t)),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (picked != null) setState(() => _titleController.text = picked);
+  }
+
+  Future<void> _aiFix() async {
+    final text = _contentController.text.trim();
+    if (text.length < 10) return _toast('اكتب نصاً أطول قليلاً أولاً');
+    setState(() => _aiBusy = true);
+    final r = await AiService.fixGrammar(text);
+    if (!mounted) return;
+    setState(() => _aiBusy = false);
+    if (r['success'] != true) return _toast(r['message']);
+    final fixed = (r['data']['corrected'] ?? '').toString().trim();
+    if (fixed.isEmpty) return _toast('تعذّر التصحيح');
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: const Text('النص بعد التصحيح'),
+          content: SingleChildScrollView(child: Text(fixed)),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
+            TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('استبدال')),
+          ],
+        ),
+      ),
+    );
+    if (ok == true) setState(() => _contentController.text = fixed);
+  }
+
+  Widget _aiBar() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+      child: Row(
+        children: [
+          if (_aiBusy)
+            const Padding(
+              padding: EdgeInsets.only(left: 8),
+              child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+            ),
+          ActionChip(
+            avatar: const Icon(Icons.auto_awesome, size: 16),
+            label: const Text('اقتراح عنوان'),
+            onPressed: _aiBusy ? null : _aiTitles,
+          ),
+          const SizedBox(width: 8),
+          ActionChip(
+            avatar: const Icon(Icons.spellcheck, size: 16),
+            label: const Text('تصحيح لغوي'),
+            onPressed: _aiBusy ? null : _aiFix,
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -245,6 +337,7 @@ class _WriteScreenState extends State<WriteScreen> {
                 ),
               ),
             ),
+            _aiBar(),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
               decoration: BoxDecoration(
