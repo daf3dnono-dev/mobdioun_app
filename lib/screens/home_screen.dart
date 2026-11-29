@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../widgets/daily_prompt_card.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
+import '../utils/reading_time.dart';
 import '../services/feed_service.dart';
 import '../services/text_service.dart';
 import '../services/interactions_service.dart';
@@ -675,7 +676,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ],
                     ),
-                    Text('$wordCount كلمة • ${_formatDate(text['created_at'])}', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.copper)),
+                    Text('${readingTime(wordCount)} • ${_formatDate(text['created_at'])}', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.copper)),
                   ],
                 ),
               ),

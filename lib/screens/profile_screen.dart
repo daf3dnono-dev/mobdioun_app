@@ -448,7 +448,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (_myTexts.isEmpty) {
         return _emptyTab(Icons.article_outlined, 'لم تنشر أي نص بعد', 'ابدأ بكتابة نصّك الأول!');
       }
-      return Column(children: _myTexts.map((text) => _buildTextCard(text)).toList());
+      return Column(children: _myTexts.map((text) => _withPin(text, _buildTextCard(text))).toList());
     } else if (_selectedTab == 1) {
       if (_isLoadingBookmarks) {
         return  Center(child: Padding(padding: EdgeInsets.all(40), child: CircularProgressIndicator(color: AppColors.copper)));
@@ -493,6 +493,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ],
       ),
     );
+  }
+
+  Widget _withPin(Map<String, dynamic> text, Widget card) {
+    if (text['pinned_on_profile'] != true) return card;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
+        child: Row(children: [
+          Icon(Icons.push_pin, size: 14, color: AppColors.copper),
+          const SizedBox(width: 4),
+          Text('مثبّت', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.copper, fontWeight: FontWeight.bold)),
+        ]),
+      ),
+      card,
+    ]);
   }
 
   Widget _buildTextCard(Map<String, dynamic> text) {

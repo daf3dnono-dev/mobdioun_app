@@ -70,6 +70,7 @@ class InteractionsService {
     try {
       final response = await http.get(
         Uri.parse('${AppConstants.apiUrl}/texts/$textId/comments'),
+        headers: await _authHeaders(),
       ).timeout(const Duration(seconds: 10));
 
       if (response.statusCode == 200) {
@@ -123,6 +124,7 @@ class InteractionsService {
     try {
       final response = await http.get(
         Uri.parse('${AppConstants.apiUrl}/comments/$commentId/replies'),
+        headers: await _authHeaders(),
       ).timeout(const Duration(seconds: 10));
 
       if (response.statusCode == 200) {
@@ -133,6 +135,35 @@ class InteractionsService {
       developer.log('Error: $e', name: 'InteractionsService');
     }
     return {'success': false, 'replies': []};
+  }
+
+  static Future<Map<String, String>> _authHeaders() async {
+    final t = await _getToken();
+    return {if (t != null) 'Authorization': 'Bearer $t'};
+  }
+
+  /// يرجع {liked, likes_count} أو null عند الفشل
+  static Future<Map<String, dynamic>?> likeComment(int commentId) async {
+    try {
+      final r = await http
+          .post(Uri.parse('${AppConstants.apiUrl}/comments/$commentId/like'), headers: await _authHeaders())
+          .timeout(const Duration(seconds: 10));
+      if (r.statusCode == 200) return Map<String, dynamic>.from(jsonDecode(utf8.decode(r.bodyBytes)));
+    } catch (_) {}
+    return null;
+  }
+
+  /// يرجع التعليق المحدّث أو null
+  static Future<Map<String, dynamic>?> updateComment(int commentId, String content) async {
+    try {
+      final r = await http
+          .put(Uri.parse('${AppConstants.apiUrl}/comments/$commentId'),
+              headers: {...await _authHeaders(), 'Content-Type': 'application/json'},
+              body: jsonEncode({'content': content}))
+          .timeout(const Duration(seconds: 10));
+      if (r.statusCode == 200) return Map<String, dynamic>.from(jsonDecode(utf8.decode(r.bodyBytes)));
+    } catch (_) {}
+    return null;
   }
 
   static Future<bool> deleteComment(int commentId) async {

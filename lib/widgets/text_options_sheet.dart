@@ -172,6 +172,23 @@ class _OptionsSheet extends StatelessWidget {
               Divider(height: 1, color: AppColors.darkBeige),
               _option(
                 context,
+                icon: textData?['pinned_on_profile'] == true ? Icons.push_pin : Icons.push_pin_outlined,
+                title: textData?['pinned_on_profile'] == true ? 'إلغاء التثبيت من ملفي' : 'تثبيت في أعلى ملفي',
+                onTap: () async {
+                  Navigator.pop(context);
+                  final r = await TextService.pinOnProfile(textId);
+                  if (!context.mounted) return;
+                  if (r == null) {
+                    _showSnack(context, 'تعذّر التثبيت');
+                  } else {
+                    _showSnack(context, r ? 'تم التثبيت في ملفك 📌' : 'تم إلغاء التثبيت');
+                    if (onChanged != null) onChanged!();
+                  }
+                },
+              ),
+              Divider(height: 1, color: AppColors.darkBeige),
+              _option(
+                context,
                 icon: Icons.edit_outlined,
                 title: 'تعديل النص',
                 color: AppColors.copper,

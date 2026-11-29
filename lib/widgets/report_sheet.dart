@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/community_service.dart';
 import '../utils/app_colors.dart';
+import '../services/mute_service.dart';
 
 /// نافذة إبلاغ موحّدة: نص، تعليق، مستخدم، أو رسالة خاصة.
 class ReportSheet {
@@ -128,6 +129,18 @@ class SafetySheet {
               onTap: () {
                 Navigator.pop(ctx);
                 ReportSheet.show(context, targetType: targetType, targetId: targetId, what: what);
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.volume_off_outlined, color: AppColors.mediumBrown),
+              title: Text('كتم $userName', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, color: AppColors.darkBrown)),
+              subtitle: Text('تختفي نصوصه من فيدك دون حظر', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.mediumBrown)),
+              onTap: () async {
+                Navigator.pop(ctx);
+                final ok = await MuteService.mute(userId);
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ok ? 'تم كتم $userName' : 'تعذّر الكتم')));
+                }
               },
             ),
             ListTile(

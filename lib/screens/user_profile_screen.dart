@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../utils/app_colors.dart';
+import '../services/mute_service.dart';
 import '../widgets/series_strip.dart';
 import '../services/follow_service.dart';
 import '../services/auth_service.dart';
@@ -90,7 +91,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     setState(() => _isLoading = true);
     try {
       final response = await http.get(
-        Uri.parse('${AppConstants.apiUrl}/texts/'),
+        Uri.parse('${AppConstants.apiUrl}/texts/?author_id=${widget.userId}&limit=100'),
       ).timeout(const Duration(seconds: 10));
 
       if (response.statusCode == 200 && mounted) {
@@ -273,6 +274,18 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               ),
                Divider(height: 1, color: AppColors.darkBeige),
               ListTile(
+                leading: Icon(Icons.volume_off_outlined, color: AppColors.mediumBrown),
+                title: Text('كتم $fullName', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, color: AppColors.darkBrown)),
+                onTap: () async {
+                  Navigator.pop(context);
+                  final ok = await MuteService.mute(widget.userId);
+                  if (mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ok ? 'تم كتم $fullName' : 'تعذّر الكتم')));
+                  }
+                },
+              ),
+               Divider(height: 1, color: AppColors.darkBeige),
+              ListTile(
                 leading:  Icon(Icons.block, color: AppColors.error),
                 title: Text(
                   'حظر $fullName',
@@ -449,7 +462,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               ),
             )
           else
-            ..._texts.map((text) => _buildTextCard(text)),
+            ..._texts.map((text) => _withPin(text, _buildTextCard(text))),
         ],
       ),
     );
@@ -475,6 +488,21 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       ),
       ),
     );
+  }
+
+  Widget _withPin(Map<String, dynamic> text, Widget card) {
+    if (text['pinned_on_profile'] != true) return card;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
+        child: Row(children: [
+          Icon(Icons.push_pin, size: 14, color: AppColors.copper),
+          const SizedBox(width: 4),
+          Text('مثبّت', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.copper, fontWeight: FontWeight.bold)),
+        ]),
+      ),
+      card,
+    ]);
   }
 
   Widget _buildTextCard(Map<String, dynamic> text) {

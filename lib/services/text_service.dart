@@ -90,7 +90,7 @@ class TextService {
 
     try {
       final response = await http.get(
-        Uri.parse('${AppConstants.apiUrl}/texts/my'),
+        Uri.parse('${AppConstants.apiUrl}/texts/my?limit=100'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
@@ -184,5 +184,18 @@ class TextService {
     } catch (e) {
       return {'success': false};
     }
+  }
+
+  /// يرجع true لو صار مثبّتاً، false لو أُلغي، null عند الفشل
+  static Future<bool?> pinOnProfile(int textId) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('access_token');
+      final r = await http
+          .post(Uri.parse('${AppConstants.apiUrl}/texts/$textId/pin-profile'), headers: {'Authorization': 'Bearer $token'})
+          .timeout(const Duration(seconds: 10));
+      if (r.statusCode == 200) return jsonDecode(utf8.decode(r.bodyBytes))['pinned'] == true;
+    } catch (_) {}
+    return null;
   }
 }

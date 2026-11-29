@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
 import 'about_screen.dart';
 import 'account_settings_screen.dart';
+import 'muted_users_screen.dart';
 import 'assistant_screen.dart';
 import 'terms_screen.dart';
 import 'privacy_screen.dart';
@@ -73,6 +74,13 @@ class SettingsScreen extends StatelessWidget {
               context,
               MaterialPageRoute(builder: (_) => const NotificationSettingsScreen()),
             ),
+          ),
+          const SizedBox(height: 8),
+          _settingItem(
+            icon: Icons.volume_off_outlined,
+            title: 'المكتومون',
+            subtitle: 'أعضاء مخفيّة نصوصهم من فيدك',
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MutedUsersScreen())),
           ),
           const SizedBox(height: 8),
           _settingItem(

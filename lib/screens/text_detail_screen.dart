@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/reading_prefs.dart';
 import '../utils/app_colors.dart';
+import '../utils/reading_time.dart';
 import '../widgets/hashtag_text.dart';
 import '../widgets/summary_button.dart';
 import '../widgets/mention_suggestions.dart';
 import 'series_screen.dart';
 import '../widgets/report_sheet.dart';
+import '../widgets/comment_tile.dart';
 import '../services/auth_service.dart';
 import '../widgets/text_options_sheet.dart';
 import '../services/interactions_service.dart';
@@ -565,7 +567,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
                         Icon(Icons.text_fields, size: 14, color: AppColors.copper),
                         const SizedBox(width: 4),
                         Text(
-                          '$wordCount كلمة',
+                          '$wordCount كلمة · ${readingTime(wordCount)}',
                           style: GoogleFonts.cairo(fontSize: 12, color: AppColors.mediumBrown),
                         ),
                         const SizedBox(width: 12),
@@ -826,226 +828,72 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
   }
 
   Widget _buildComment(Map<String, dynamic> comment) {
+    final id = comment['id'];
     final user = comment['user'] ?? {};
     final fullName = user['full_name'] ?? user['username'] ?? 'مستخدم';
-    final avatarUrl = user['avatar_url'];
-    final isVerified = user['is_verified'] == true;
-
-    return GestureDetector(
-      onLongPress: user['id'] == _myId
-          ? null
-          : () => SafetySheet.show(context, userId: user['id'], userName: fullName, targetType: 'comment', targetId: comment['id'], what: 'التعليق'),
-      child: Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.cream,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              GestureDetector(
-                onTap: () {
-                  if (user['id'] != null) {
-                    Navigator.push(context, MaterialPageRoute(
-                      builder: (_) => UserProfileScreen(userId: user['id'], initialUser: user),
-                    ));
-                  }
-                },
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (isVerified) ...[
-                           Icon(Icons.verified, color: AppColors.copper, size: 12),
-                          const SizedBox(width: 4),
-                        ],
-                        Text(
-                          fullName,
-                          style: GoogleFonts.cairo(
-                            fontSize: 13,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.darkBrown,
-                          ),
-                        ),
-                      ],
-                    ),
-                    Text(
-                      _formatDate(comment['created_at']),
-                      style: GoogleFonts.cairo(fontSize: 10, color: AppColors.copper),
-                    ),
-                  ],
+    final extra = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (_replyingTo == id)
+        Container(
+          margin: const EdgeInsets.only(top: 8),
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(color: AppColors.paperWhite, borderRadius: BorderRadius.circular(12)),
+          child: Row(children: [
+            Expanded(
+              child: TextField(
+                controller: _replyController,
+                textDirection: TextDirection.rtl,
+                style: GoogleFonts.cairo(fontSize: 13),
+                decoration: InputDecoration(
+                  hintText: 'رد على $_replyingToName...',
+                  hintStyle: GoogleFonts.cairo(fontSize: 12, color: AppColors.copper.withValues(alpha: 0.6)),
+                  border: InputBorder.none,
+                  isDense: true,
                 ),
-              ),
-              const SizedBox(width: 8),
-              GestureDetector(
-                onTap: () {
-                  if (user['id'] != null) {
-                    Navigator.push(context, MaterialPageRoute(
-                      builder: (_) => UserProfileScreen(userId: user['id'], initialUser: user),
-                    ));
-                  }
-                },
-                child: CircleAvatar(
-                  radius: 16,
-                  backgroundColor: AppColors.darkBeige,
-                  backgroundImage: avatarUrl != null ? NetworkImage(avatarUrl) : null,
-                  child: avatarUrl == null
-                      ?  Icon(Icons.person, color: AppColors.copper, size: 18)
-                      : null,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            comment['content'] ?? '',
-            style: GoogleFonts.cairo(
-              fontSize: 14,
-              color: AppColors.darkBrown,
-              height: 1.6,
-            ),
-            textDirection: TextDirection.rtl,
-            textAlign: TextAlign.right,
-          ),
-          const SizedBox(height: 6),
-          // أزرار: رد + عرض الردود
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              if ((comment['replies_count'] ?? 0) > 0) ...[
-                TextButton.icon(
-                  onPressed: () => _toggleReplies(comment['id']),
-                  icon: Icon(
-                    _showReplies[comment['id']] == true ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-                    color: AppColors.copper, size: 16,
-                  ),
-                  label: Text(
-                    '${comment['replies_count']} رد',
-                    style: GoogleFonts.cairo(fontSize: 11, color: AppColors.copper, fontWeight: FontWeight.bold),
-                  ),
-                  style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0), minimumSize: Size.zero),
-                ),
-                const SizedBox(width: 4),
-              ],
-              TextButton.icon(
-                onPressed: () {
-                  setState(() {
-                    _replyingTo = comment['id'];
-                    _replyingToName = fullName;
-                  });
-                },
-                icon:  Icon(Icons.reply, color: AppColors.copper, size: 16),
-                label: Text('رد', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.copper, fontWeight: FontWeight.bold)),
-                style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0), minimumSize: Size.zero),
-              ),
-              if (user['id'] != _myId)
-                TextButton.icon(
-                  onPressed: () => SafetySheet.show(context, userId: user['id'], userName: fullName, targetType: 'comment', targetId: comment['id'], what: 'التعليق'),
-                  icon: Icon(Icons.flag_outlined, color: AppColors.error, size: 16),
-                  label: Text('إبلاغ / حظر', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.error, fontWeight: FontWeight.bold)),
-                  style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0), minimumSize: Size.zero),
-                ),
-            ],
-          ),
-          
-          // عرض حقل الرد لو هذا التعليق محدد
-          if (_replyingTo == comment['id']) ...[
-            const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: AppColors.paperWhite,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                children: [
-                  IconButton(
-                    icon:  Icon(Icons.send, color: AppColors.copper, size: 20),
-                    onPressed: () => _sendReply(comment['id']),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: TextField(
-                      controller: _replyController,
-                      textDirection: TextDirection.rtl,
-                      style: GoogleFonts.cairo(fontSize: 13),
-                      decoration: InputDecoration(
-                        hintText: 'رد على $_replyingToName...',
-                        hintStyle: GoogleFonts.cairo(fontSize: 12, color: AppColors.copper.withValues(alpha: 0.6)),
-                        border: InputBorder.none,
-                        isDense: true,
-                      ),
-                    ),
-                  ),
-                ],
               ),
             ),
-          ],
-          
-          // عرض الردود
-          if (_showReplies[comment['id']] == true && _replies[comment['id']] != null) ...[
-            const SizedBox(height: 8),
-            Padding(
-              padding: const EdgeInsets.only(right: 24),
-              child: Column(
-                children: [
-                  ..._replies[comment['id']]!.map((reply) {
-                    final replyUser = reply['user'] ?? {};
-                    final replyName = replyUser['full_name'] ?? replyUser['username'] ?? 'مستخدم';
-                    final replyAvatar = replyUser['avatar_url'];
-                    return Container(
-                      margin: const EdgeInsets.only(bottom: 6),
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: AppColors.paperWhite,
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              Text(replyName, style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.darkBrown)),
-                              const SizedBox(width: 6),
-                              CircleAvatar(
-                                radius: 12,
-                                backgroundColor: AppColors.darkBeige,
-                                backgroundImage: replyAvatar != null ? NetworkImage(replyAvatar) : null,
-                                child: replyAvatar == null ?  Icon(Icons.person, color: AppColors.copper, size: 12) : null,
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 4),
-                          SizedBox(
-                            width: double.infinity,
-                            child: Text(
-                              reply['content'] ?? '',
-                              style: GoogleFonts.cairo(fontSize: 12, color: AppColors.darkBrown, height: 1.5),
-                              textDirection: TextDirection.rtl,
-                              textAlign: TextAlign.right,
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  }),
-                ],
-              ),
+            const SizedBox(width: 8),
+            IconButton(
+              icon: Transform.flip(flipX: true, child: Icon(Icons.send, color: AppColors.copper, size: 20)),
+              onPressed: () => _sendReply(id),
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(),
             ),
-          ],
-        ],
-      ),
-    ),
+          ]),
+        ),
+      if (_showReplies[id] == true && _replies[id] != null)
+        Padding(
+          padding: const EdgeInsets.only(top: 8, right: 20),
+          child: Column(children: [
+            for (final r in _replies[id]!)
+              CommentTile(
+                key: ValueKey('r${r['id']}'),
+                comment: Map<String, dynamic>.from(r as Map),
+                myId: _myId,
+                isReply: true,
+                onDeleted: () => setState(() {
+                  _replies[id]!.remove(r);
+                  comment['replies_count'] = ((comment['replies_count'] ?? 1) as int) - 1;
+                  if (_commentsCount > 0) _commentsCount--;
+                }),
+              ),
+          ]),
+        ),
+    ]);
+    return CommentTile(
+      key: ValueKey('c$id'),
+      comment: comment,
+      myId: _myId,
+      repliesOpen: _showReplies[id] == true,
+      onReply: () => setState(() {
+        _replyingTo = id;
+        _replyingToName = fullName;
+      }),
+      onToggleReplies: () => _toggleReplies(id),
+      onDeleted: () => setState(() {
+        _comments.removeWhere((x) => x['id'] == id);
+        if (_commentsCount > 0) _commentsCount--;
+      }),
+      extra: extra,
     );
   }
 }
