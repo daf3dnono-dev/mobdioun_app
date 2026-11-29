@@ -6,6 +6,7 @@ import 'courses_screen.dart';
 import 'write_screen.dart';
 import 'messages_screen.dart';
 import 'profile_screen.dart';
+import 'assistant_screen.dart';
 
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
@@ -23,6 +24,7 @@ class MainNavigationState extends State<MainNavigation> {
     WriteScreen(),
     MessagesScreen(),
     ProfileScreen(),
+    AssistantScreen(),
   ];
 
   // دالة للوصول من الصفحات الأخرى
@@ -57,6 +59,7 @@ class MainNavigationState extends State<MainNavigation> {
                 _buildNavItem(0, Icons.home_outlined, Icons.home, 'الرئيسية'),
                 _buildNavItem(1, Icons.school_outlined, Icons.school, 'الدورات'),
                 _buildCenterButton(),
+                _buildNavItem(5, Icons.smart_toy_outlined, Icons.smart_toy, 'المرشد'),
                 _buildNavItem(3, Icons.chat_bubble_outline, Icons.chat_bubble, 'المحادثات'),
                 _buildNavItem(4, Icons.person_outline, Icons.person, 'حسابي'),
               ],
@@ -72,7 +75,7 @@ class MainNavigationState extends State<MainNavigation> {
     return GestureDetector(
       onTap: () => setState(() => _currentIndex = index),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -85,7 +88,7 @@ class MainNavigationState extends State<MainNavigation> {
             Text(
               label,
               style: GoogleFonts.cairo(
-                fontSize: 11,
+                fontSize: 10,
                 color: isActive ? AppColors.darkBrown : AppColors.copper.withValues(alpha: 0.5),
                 fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
               ),

@@ -74,7 +74,7 @@ class SettingsScreen extends StatelessWidget {
           _sectionTitle('عن التطبيق'),
           const SizedBox(height: 8),
           _settingItem(
-            icon: Icons.auto_awesome,
+            icon: Icons.smart_toy_outlined,
             title: 'مرشد مبدعون',
             subtitle: 'اسأل المساعد عن أي شيء في التطبيق',
             onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AssistantScreen())),
