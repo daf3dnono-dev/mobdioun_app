@@ -140,6 +140,9 @@ class TextService {
         final data = jsonDecode(utf8.decode(response.bodyBytes));
         return {'success': true, 'text': data};
       }
+      if (response.statusCode == 403) {
+        return {'success': false, 'message': 'لا يمكنك تعديل نص غيرك'};
+      }
       return {'success': false, 'message': 'خطأ في التحديث'};
     } catch (e) {
       developer.log('Error: $e', name: 'TextService');
@@ -159,7 +162,7 @@ class TextService {
           'Authorization': 'Bearer $token',
         },
       ).timeout(const Duration(seconds: 15));
-      return response.statusCode == 204;
+      return response.statusCode == 204 || response.statusCode == 200;
     } catch (e) {
       return false;
     }

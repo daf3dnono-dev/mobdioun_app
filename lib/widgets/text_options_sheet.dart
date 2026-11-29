@@ -37,7 +37,7 @@ class TextOptionsSheet extends StatelessWidget {
   }) async {
     final user = await AuthService.getUser();
     final isAdmin = (user?['role']?.toString().toLowerCase()) == 'admin';
-    final isOwnText = user?['id'] == authorId;
+    final isOwnText = user?['id'] != null && user!['id'].toString() == authorId.toString() && authorId != 0;
 
     if (!context.mounted) return;
     showModalBottomSheet(
@@ -122,7 +122,9 @@ class _OptionsSheet extends StatelessWidget {
                 color: AppColors.copper,
                 onTap: () {
                   Navigator.pop(context);
-                  if (textData != null) {
+                  if (textData == null) {
+                    _showSnack(context, 'تعذّر فتح التعديل، حاول مرة أخرى');
+                  } else {
                     Navigator.push(
                       context,
                       MaterialPageRoute(builder: (_) => EditTextScreen(text: textData!)),
@@ -371,6 +373,8 @@ class _OptionsSheet extends StatelessWidget {
                         if (context.mounted && success) {
                           _showSnack(context, 'تم حذف النص');
                           if (onChanged != null) onChanged!();
+                        } else if (context.mounted) {
+                          _showSnack(context, 'تعذّر حذف النص');
                         }
                       },
                       style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
