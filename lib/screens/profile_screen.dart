@@ -1,4 +1,5 @@
 import 'clubs_screen.dart';
+import 'cowrite_screen.dart';
 import 'ask_writer_screen.dart';
 import '../widgets/invite_sheet.dart';
 import 'dart:convert';
@@ -279,6 +280,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             _menuOption(Icons.groups_2_outlined, 'أندية القراءة', () {
               Navigator.pop(context);
               Navigator.push(context, MaterialPageRoute(builder: (_) => const ClubsScreen()));
+            }),
+            _menuOption(Icons.edit_note, 'الكتابة المشتركة', () {
+              Navigator.pop(context);
+              Navigator.push(context, MaterialPageRoute(builder: (_) => const CoWriteListScreen()));
             }),
             _menuOption(Icons.question_answer_outlined, 'أسئلة القرّاء لي', () {
               Navigator.pop(context);

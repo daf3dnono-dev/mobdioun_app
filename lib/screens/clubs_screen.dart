@@ -245,8 +245,7 @@ class _ClubScreenState extends State<ClubScreen> {
                     Row(children: [
                       Text('${c['members_count']} عضو', style: GoogleFonts.cairo(fontSize: 12, color: AppColors.mediumBrown)),
                       const Spacer(),
-                      if (true)
-                        OutlinedButton(
+                      OutlinedButton(
                           onPressed: _join,
                           child: Text(member ? 'مغادرة' : 'انضمام', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
                         ),
