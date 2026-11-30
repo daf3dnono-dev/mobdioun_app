@@ -289,6 +289,8 @@ class _VoiceRoomScreenState extends State<VoiceRoomScreen> {
     setState(() => _connecting = false);
     await _refresh();
     _poll = Timer.periodic(const Duration(seconds: 3), (_) => _refresh());
+    _pollChat();
+    _chatT = Timer.periodic(const Duration(seconds: 2), (_) => _pollChat());
   }
 
   void _onRoomChange() {
@@ -368,6 +370,7 @@ class _VoiceRoomScreenState extends State<VoiceRoomScreen> {
   @override
   void dispose() {
     _poll?.cancel();
+    _chatT?.cancel();
     if (!_left) {
       _vpost('/voice/${widget.roomId}/leave');
       _room?.disconnect();
@@ -443,6 +446,131 @@ class _VoiceRoomScreenState extends State<VoiceRoomScreen> {
         ]),
       ),
     );
+  }
+
+  // ===== دردشة الغرفة =====
+  final List<Map> _chat = [];
+  int _chatLast = 0, _chatSeen = 0;
+  bool _chatOpen = false;
+  Timer? _chatT;
+  void Function()? _chatRefresh;
+
+  Future<void> _pollChat() async {
+    final r = await _vget('/voice/${widget.roomId}/chat?after=$_chatLast');
+    if (!mounted || r is! List || r.isEmpty) return;
+    for (final m in r) {
+      _chat.add(Map.from(m as Map));
+      _chatLast = m['id'] as int;
+    }
+    if (_chatOpen) _chatSeen = _chatLast;
+    setState(() {});
+    _chatRefresh?.call();
+  }
+
+  Future<void> _openChat() async {
+    _chatOpen = true;
+    _chatSeen = _chatLast;
+    setState(() {});
+    final ctl = TextEditingController();
+    final scroll = ScrollController();
+    await showModalBottomSheet(
+      context: context,
+      backgroundColor: _vDark2,
+      isScrollControlled: true,
+      builder: (ctx) => StatefulBuilder(builder: (ctx, setS) {
+        _chatRefresh = () {
+          if (ctx.mounted) {
+            setS(() {});
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (scroll.hasClients) scroll.animateTo(scroll.position.maxScrollExtent, duration: const Duration(milliseconds: 200), curve: Curves.easeOut);
+            });
+          }
+        };
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (scroll.hasClients) scroll.jumpTo(scroll.position.maxScrollExtent);
+        });
+        Future<void> send() async {
+          final t = ctl.text.trim();
+          if (t.isEmpty) return;
+          ctl.clear();
+          await _vpost('/voice/${widget.roomId}/chat', {'text': t});
+          await _pollChat();
+        }
+        return Directionality(
+          textDirection: TextDirection.rtl,
+          child: Padding(
+            padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+            child: SafeArea(
+              child: SizedBox(
+                height: MediaQuery.of(ctx).size.height * 0.6,
+                child: Column(children: [
+                  const SizedBox(height: 14),
+                  Text('دردشة الغرفة', style: GoogleFonts.cairo(fontWeight: FontWeight.w900, fontSize: 16, color: Colors.white)),
+                  Expanded(
+                    child: _chat.isEmpty
+                        ? Center(child: Text('ابدأ الحديث 👋', style: GoogleFonts.cairo(color: Colors.white54)))
+                        : ListView.builder(
+                            controller: scroll,
+                            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                            itemCount: _chat.length,
+                            itemBuilder: (_, i) {
+                              final m = _chat[i];
+                              final mine = m['mine'] == true;
+                              final u = m['user'] as Map;
+                              return Align(
+                                alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
+                                child: Container(
+                                  margin: const EdgeInsets.symmetric(vertical: 3),
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                  constraints: BoxConstraints(maxWidth: MediaQuery.of(ctx).size.width * 0.75),
+                                  decoration: BoxDecoration(color: mine ? AppColors.copper : Colors.white.withOpacity(0.1), borderRadius: BorderRadius.circular(14)),
+                                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                    if (!mine) Text(u['name'].toString(), style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.w800, color: const Color(0xFFE0A47A))),
+                                    Text(m['text'].toString(), style: GoogleFonts.cairo(fontSize: 14, color: Colors.white, height: 1.45)),
+                                  ]),
+                                ),
+                              );
+                            },
+                          ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
+                    child: Row(children: [
+                      Expanded(
+                        child: TextField(
+                          controller: ctl,
+                          maxLength: 300,
+                          style: GoogleFonts.cairo(color: Colors.white),
+                          onSubmitted: (_) => send(),
+                          decoration: InputDecoration(
+                            counterText: '',
+                            hintText: 'اكتب رسالة...',
+                            hintStyle: GoogleFonts.cairo(color: Colors.white38),
+                            filled: true,
+                            fillColor: Colors.white.withOpacity(0.08),
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      GestureDetector(
+                        onTap: send,
+                        child: Container(width: 44, height: 44, decoration: BoxDecoration(color: AppColors.copper, shape: BoxShape.circle), child: const Icon(Icons.send_rounded, color: Colors.white, size: 20)),
+                      ),
+                    ]),
+                  ),
+                ]),
+              ),
+            ),
+          ),
+        );
+      }),
+    );
+    _chatOpen = false;
+    _chatRefresh = null;
+    _chatSeen = _chatLast;
+    if (mounted) setState(() {});
   }
 
   Future<void> _invite() async {
@@ -549,6 +677,23 @@ class _VoiceRoomScreenState extends State<VoiceRoomScreen> {
                               Icon(Icons.headphones_rounded, size: 16, color: Colors.white54),
                               const SizedBox(width: 4),
                               Text('${_roster.length}', style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.w800, color: Colors.white70)),
+                              const Spacer(),
+                              GestureDetector(
+                                onTap: _openChat,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                  decoration: BoxDecoration(color: Colors.white.withOpacity(0.1), borderRadius: BorderRadius.circular(20)),
+                                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                    const Icon(Icons.chat_bubble_outline_rounded, size: 15, color: Colors.white70),
+                                    const SizedBox(width: 6),
+                                    Text('دردشة', style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.w800, color: Colors.white70)),
+                                    if (_chatLast > _chatSeen) ...[
+                                      const SizedBox(width: 6),
+                                      const Icon(Icons.circle, size: 8, color: Color(0xFFFF5A5F)),
+                                    ],
+                                  ]),
+                                ),
+                              ),
                             ]),
                           ),
                           Padding(
