@@ -354,4 +354,37 @@ class CourseService {
     }
     return [];
   }
+
+  // ملاحظة المدرّب على تطبيق
+  static Future<bool> teacherFeedback(int submissionId, String feedback) async {
+    final token = await _getToken();
+    if (token == null) return false;
+    try {
+      final r = await http.post(
+        Uri.parse('${AppConstants.apiUrl}/courses/submissions/$submissionId/feedback'),
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
+        body: jsonEncode({'feedback': feedback}),
+      ).timeout(const Duration(seconds: 10));
+      return r.statusCode == 200;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  // شهادة الإتمام: ترجع الرابط أو رسالة بالمطلوب
+  static Future<Map<String, dynamic>> claimCertificate(int courseId) async {
+    final token = await _getToken();
+    if (token == null) return {'success': false, 'message': 'يجب تسجيل الدخول'};
+    try {
+      final r = await http.post(
+        Uri.parse('${AppConstants.apiUrl}/courses/$courseId/certificate'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 10));
+      final d = jsonDecode(utf8.decode(r.bodyBytes));
+      if (r.statusCode == 200) return {'success': true, 'url': d['url']};
+      return {'success': false, 'message': d['detail']?.toString() ?? 'خطأ'};
+    } catch (_) {
+      return {'success': false, 'message': 'تعذّر الاتصال'};
+    }
+  }
 }

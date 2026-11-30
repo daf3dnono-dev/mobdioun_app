@@ -1,3 +1,4 @@
+import 'package:share_plus/share_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
@@ -54,6 +55,16 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
         _isOwner = course != null && user != null && course['instructor']?['id'] == user['id'];
         _isLoading = false;
       });
+    }
+  }
+
+  Future<void> _claimCertificate() async {
+    final r = await CourseService.claimCertificate(widget.courseId);
+    if (!mounted) return;
+    if (r['success'] == true) {
+      await SharePlus.instance.share(ShareParams(text: 'شهادة إتمام دورة على مبدعون: ${r['url']}'));
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text((r['message'] ?? 'خطأ').toString())));
     }
   }
 
@@ -288,6 +299,18 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                     ],
                   ),
                 ),
+                if (!_isOwner)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: _claimCertificate,
+                        icon: const Icon(Icons.workspace_premium),
+                        label: Text('شهادة الإتمام', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+                      ),
+                    ),
+                  ),
               ] else ...[
                 SizedBox(
                   width: double.infinity,

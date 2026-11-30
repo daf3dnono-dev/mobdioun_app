@@ -107,6 +107,32 @@ class _LessonScreenState extends State<LessonScreen> {
     }
   }
 
+  Future<void> _writeFeedback(Map<String, dynamic> submission) async {
+    final c = TextEditingController(text: (submission['teacher_feedback'] ?? '').toString());
+    final v = await showDialog<String>(
+      context: context,
+      builder: (ctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: const Text('ملاحظتك على التطبيق'),
+          content: TextField(controller: c, maxLines: 5, maxLength: 1500, decoration: const InputDecoration(hintText: 'اكتب ملاحظة بنّاءة للطالب')),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
+            TextButton(onPressed: () => Navigator.pop(ctx, c.text.trim()), child: const Text('حفظ')),
+          ],
+        ),
+      ),
+    );
+    if (v == null) return;
+    final ok = await CourseService.teacherFeedback(submission['id'], v);
+    if (!mounted) return;
+    if (ok) {
+      setState(() => submission['teacher_feedback'] = v.isEmpty ? null : v);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تعذّر الحفظ')));
+    }
+  }
+
   Future<void> _markBest(int submissionId) async {
     final result = await CourseService.markBestSubmission(submissionId);
     if (mounted && result['success']) {
@@ -404,6 +430,20 @@ class _LessonScreenState extends State<LessonScreen> {
               textAlign: TextAlign.right,
             ),
           ),
+          if ((submission['teacher_feedback'] ?? '').toString().isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: AppColors.copper.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text('ملاحظة المدرّب: ${submission['teacher_feedback']}',
+                  textDirection: TextDirection.rtl,
+                  style: GoogleFonts.cairo(fontSize: 12, height: 1.7, fontWeight: FontWeight.bold, color: AppColors.darkBrown)),
+            ),
+          ],
           const SizedBox(height: 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -435,6 +475,17 @@ class _LessonScreenState extends State<LessonScreen> {
                     ),
                   ],
                   if (_isInstructor) ...[
+                    const SizedBox(width: 12),
+                    GestureDetector(
+                      onTap: () => _writeFeedback(submission),
+                      child: Row(
+                        children: [
+                          Icon(Icons.edit_note, size: 18, color: AppColors.copper),
+                          const SizedBox(width: 4),
+                          Text('ملاحظة', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.copper, fontWeight: FontWeight.bold)),
+                        ],
+                      ),
+                    ),
                     const SizedBox(width: 12),
                     GestureDetector(
                       onTap: () => _markBest(submissionId),
