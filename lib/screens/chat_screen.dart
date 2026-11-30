@@ -187,6 +187,19 @@ class _ChatScreenState extends State<ChatScreen> {
     return '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
   }
 
+  String? _seenText() {
+    final raw = _other?['last_seen'];
+    if (raw == null) return null;
+    final t = DateTime.tryParse(raw.toString())?.toLocal();
+    if (t == null) return null;
+    final d = DateTime.now().difference(t);
+    if (d.inMinutes < 5) return 'متصل الآن';
+    if (d.inMinutes < 60) return 'آخر ظهور قبل ${d.inMinutes} دقيقة';
+    if (d.inHours < 24) return 'آخر ظهور قبل ${d.inHours} ساعة';
+    if (d.inDays < 7) return 'آخر ظهور قبل ${d.inDays} يوم';
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final name = (_other?['full_name'] ?? _other?['username'] ?? '').toString();
@@ -265,6 +278,8 @@ class _ChatScreenState extends State<ChatScreen> {
                     Text('@${_other!['username']}',
                         textDirection: TextDirection.ltr,
                         style: GoogleFonts.cairo(fontSize: 11, color: AppColors.mediumBrown)),
+                  if (_seenText() != null)
+                    Text(_seenText()!, style: GoogleFonts.cairo(fontSize: 10.5, color: AppColors.copper)),
                 ]),
               ),
             ]),

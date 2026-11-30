@@ -1,3 +1,4 @@
+import '../widgets/last_seen_tile.dart';
 import 'package:flutter/material.dart';
 import 'muted_words_screen.dart';
 import '../main.dart' show ThemeController;
@@ -54,6 +55,7 @@ class SettingsScreen extends StatelessWidget {
           const SizedBox(height: 16),
           _sectionTitle('التفضيلات'),
           const SizedBox(height: 8),
+          const LastSeenTile(),
           _settingItem(
             icon: Icons.palette_outlined,
             title: 'المظهر',
