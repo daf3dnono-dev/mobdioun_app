@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
+import 'package:share_plus/share_plus.dart';
 import 'package:livekit_client/livekit_client.dart' as lk;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../utils/app_colors.dart';
@@ -767,6 +768,13 @@ class _VoiceRoomScreenState extends State<VoiceRoomScreen> {
     if (mounted) setState(() {});
   }
 
+  void _shareRoom() {
+    final t = (_info?['title'] ?? 'غرفة صوتية').toString();
+    SharePlus.instance.share(ShareParams(
+      text: '🎙️ تعال نتحدث في غرفة "$t" على مبدعون\nhttps://kuzan.duckdns.org/room/${widget.roomId}',
+    ));
+  }
+
   Future<void> _invite() async {
     final list = await _vget('/voice/${widget.roomId}/invitable');
     if (!mounted) return;
@@ -953,6 +961,8 @@ class _VoiceRoomScreenState extends State<VoiceRoomScreen> {
                               ),
                               if (canSpeak)
                                 Row(children: [
+                                  _circle(Icons.ios_share_rounded, _shareRoom),
+                                  const SizedBox(width: 12),
                                   if (_role == 'host') ...[
                                     _circle(Icons.person_add_alt_1_rounded, _invite),
                                     const SizedBox(width: 12),
@@ -965,7 +975,11 @@ class _VoiceRoomScreenState extends State<VoiceRoomScreen> {
                                       bg: _micOn ? _vGreen : AppColors.copper, fg: _micOn ? _vDark1 : Colors.white, size: 62),
                                 ])
                               else
-                                _circle(Icons.back_hand_rounded, _toggleHand, bg: _hand ? const Color(0xFFFFC857) : const Color(0x22FFFFFF), fg: _hand ? _vDark1 : Colors.white, size: 62),
+                                Row(children: [
+                                  _circle(Icons.ios_share_rounded, _shareRoom),
+                                  const SizedBox(width: 12),
+                                  _circle(Icons.back_hand_rounded, _toggleHand, bg: _hand ? const Color(0xFFFFC857) : const Color(0x22FFFFFF), fg: _hand ? _vDark1 : Colors.white, size: 62),
+                                ]),
                             ]),
                           ),
                         ]),
