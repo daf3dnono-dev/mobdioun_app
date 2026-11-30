@@ -11,6 +11,9 @@ import 'screens/login_screen.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'screens/main_navigation.dart';
 import 'screens/onboarding_screen.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'services/call_push.dart';
 
 void main() {
   // كل طلبات http في التطبيق تمر عبر AuthClient (تجديد التوكن تلقائياً)
@@ -21,6 +24,7 @@ Future<void> _main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
     await Firebase.initializeApp();
+    if (!kIsWeb) FirebaseMessaging.onBackgroundMessage(callPushBackgroundHandler);
     // تهيئة الإشعارات بعد تسجيل الدخول
   } catch (e) {
     // تجاهل لو فشل (للتطوير)

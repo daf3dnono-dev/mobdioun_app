@@ -1,5 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter_callkit_incoming/entities/entities.dart';
+import 'package:flutter_callkit_incoming/flutter_callkit_incoming.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
@@ -35,7 +38,44 @@ class CallWatcher {
   static int? _shownId;
   static bool _busy = false;
 
+  static StreamSubscription? _ev;
+
+  static void _openAccepted(Map<String, dynamic>? extra) {
+    if (extra == null) return;
+    final id = int.tryParse('${extra['call_id']}');
+    if (id == null) return;
+    _shownId = id;
+    final user = {'id': int.tryParse('${extra['caller_id']}'), 'name': extra['name'], 'avatar_url': extra['avatar_url']};
+    appNavigatorKey.currentState?.push(MaterialPageRoute(
+        fullscreenDialog: true, builder: (_) => CallScreen(callId: id, user: user, incoming: true, autoAccept: true)));
+  }
+
+  static Future<void> _bindCallkit() async {
+    if (kIsWeb) return;
+    try {
+      _ev?.cancel();
+      _ev = FlutterCallkitIncoming.onEvent.listen((e) async {
+        if (e is CallEventActionCallAccept) {
+          _openAccepted(e.callKitParams.extra);
+        } else if (e is CallEventActionCallDecline) {
+          final id = e.callKitParams.extra?['call_id'];
+          if (id != null) _cReq('POST', '/calls/$id/decline');
+        }
+      });
+      FlutterCallkitIncoming.requestNotificationPermission({}).catchError((_) => false);
+      FlutterCallkitIncoming.requestFullIntentPermission().catchError((_) => false);
+      final act = await FlutterCallkitIncoming.activeCalls();
+      for (final c in act) {
+        if (c.isAccepted) {
+          _openAccepted(c.extra);
+          await FlutterCallkitIncoming.endAllCalls();
+        }
+      }
+    } catch (_) {}
+  }
+
   static void start() {
+    _bindCallkit();
     _t?.cancel();
     _t = Timer.periodic(const Duration(seconds: 3), (_) => _check());
   }
@@ -81,7 +121,8 @@ class CallScreen extends StatefulWidget {
   final Map user;
   final bool incoming;
   final Map? creds;
-  const CallScreen({super.key, required this.callId, required this.user, required this.incoming, this.creds});
+  final bool autoAccept;
+  const CallScreen({super.key, required this.callId, required this.user, required this.incoming, this.creds, this.autoAccept = false});
   @override
   State<CallScreen> createState() => _CallScreenState();
 }
@@ -100,6 +141,7 @@ class _CallScreenState extends State<CallScreen> {
     super.initState();
     _poll = Timer.periodic(const Duration(seconds: 2), (_) => _refresh());
     if (!widget.incoming) _note = 'جارٍ الاتصال...';
+    if (widget.autoAccept) WidgetsBinding.instance.addPostFrameCallback((_) => _accept());
   }
 
   @override
