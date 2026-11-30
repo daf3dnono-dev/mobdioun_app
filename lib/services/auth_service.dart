@@ -43,6 +43,7 @@ class AuthService {
     required String password,
     String? gender,
     String? fullName,
+    String? referrer,
   }) async {
     try {
       final body = <String, dynamic>{
@@ -51,6 +52,7 @@ class AuthService {
         'password': password,
       };
       if (gender != null) body['gender'] = gender;
+      if (referrer != null && referrer.trim().isNotEmpty) body['referrer'] = referrer.trim();
       if (fullName != null && fullName.isNotEmpty) {
         body['full_name'] = fullName;
       }

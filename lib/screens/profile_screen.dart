@@ -1,3 +1,4 @@
+import '../widgets/invite_sheet.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -268,6 +269,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             _menuOption(Icons.settings_outlined, 'الإعدادات', () {
               Navigator.pop(context);
               Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsScreen()));
+            }),
+            _menuOption(Icons.card_giftcard_outlined, 'ادعُ أصدقاءك', () {
+              Navigator.pop(context);
+              InviteSheet.show(context, (_user?['username'] ?? '').toString());
             }),
             _menuOption(Icons.insights_outlined, 'إحصائياتي ككاتب', () {
               Navigator.pop(context);

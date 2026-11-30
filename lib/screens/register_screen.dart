@@ -17,6 +17,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _emailController = TextEditingController();
   final _usernameController = TextEditingController();
   final _fullNameController = TextEditingController();
+  final _referrerController = TextEditingController();
   final _passwordController = TextEditingController();
 
   String? _selectedGender;
@@ -77,6 +78,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       password: _passwordController.text,
       gender: _selectedGender,
       fullName: _fullNameController.text.trim(),
+      referrer: _referrerController.text.trim(),
     );
 
     if (mounted) {
@@ -280,6 +282,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     textDirection: TextDirection.rtl,
                     style: GoogleFonts.cairo(color: AppColors.darkBrown),
                     decoration: _inputDecoration('الاسم الكامل (اختياري)', Icons.person_outline),
+                  ),
+                  const SizedBox(height: 16),
+
+                  TextFormField(
+                    controller: _referrerController,
+                    textInputAction: TextInputAction.next,
+                    textDirection: TextDirection.ltr,
+                    style: GoogleFonts.cairo(color: AppColors.darkBrown),
+                    decoration: _inputDecoration('يوزر من دعاك (اختياري)', Icons.card_giftcard_outlined),
                   ),
                   const SizedBox(height: 16),
 
