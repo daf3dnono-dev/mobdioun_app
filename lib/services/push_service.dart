@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:developer' as developer;
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -30,6 +31,7 @@ class PushService {
 
   // طلب الأذونات وحفظ Token
   static Future<void> initialize() async {
+    if (kIsWeb) return;
     try {
       // طلب الإذن
       NotificationSettings settings = await _messaging.requestPermission(

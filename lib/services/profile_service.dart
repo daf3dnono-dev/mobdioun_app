@@ -1,5 +1,5 @@
+import 'package:image_picker/image_picker.dart';
 import 'dart:convert';
-import 'dart:io';
 import 'dart:developer' as developer;
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -12,7 +12,7 @@ class ProfileService {
   }
 
   // رفع الصورة الشخصية
-  static Future<Map<String, dynamic>> uploadAvatar(File imageFile) async {
+  static Future<Map<String, dynamic>> uploadAvatar(XFile imageFile) async {
     final token = await _getToken();
     if (token == null) {
       return {'success': false, 'message': 'يجب تسجيل الدخول'};
@@ -24,7 +24,7 @@ class ProfileService {
         Uri.parse('${AppConstants.apiUrl}/users/me/avatar'),
       );
       request.headers['Authorization'] = 'Bearer $token';
-      request.files.add(await http.MultipartFile.fromPath('file', imageFile.path));
+      request.files.add(await http.MultipartFile.fromBytes('file', await imageFile.readAsBytes(), filename: imageFile.name));
 
       final streamedResponse = await request.send().timeout(const Duration(seconds: 30));
       final response = await http.Response.fromStream(streamedResponse);
@@ -44,7 +44,7 @@ class ProfileService {
   }
 
   // رفع صورة الغلاف
-  static Future<Map<String, dynamic>> uploadCover(File imageFile) async {
+  static Future<Map<String, dynamic>> uploadCover(XFile imageFile) async {
     final token = await _getToken();
     if (token == null) {
       return {'success': false, 'message': 'يجب تسجيل الدخول'};
@@ -56,7 +56,7 @@ class ProfileService {
         Uri.parse('${AppConstants.apiUrl}/users/me/cover'),
       );
       request.headers['Authorization'] = 'Bearer $token';
-      request.files.add(await http.MultipartFile.fromPath('file', imageFile.path));
+      request.files.add(await http.MultipartFile.fromBytes('file', await imageFile.readAsBytes(), filename: imageFile.name));
 
       final streamedResponse = await request.send().timeout(const Duration(seconds: 30));
       final response = await http.Response.fromStream(streamedResponse);

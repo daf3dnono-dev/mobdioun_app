@@ -1,5 +1,5 @@
+import 'package:image_picker/image_picker.dart';
 import 'dart:convert';
-import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../utils/app_colors.dart';
@@ -53,13 +53,13 @@ class MessageService {
   }
 
   /// يرفع صورة محادثة ويرجع الرابط أو null
-  static Future<String?> uploadImage(File f) async {
+  static Future<String?> uploadImage(XFile f) async {
     try {
       final h = await _headers();
       if (h == null) return null;
       final req = http.MultipartRequest('POST', Uri.parse('${AppConstants.apiUrl}/messages/image'));
       req.headers['Authorization'] = h['Authorization']!;
-      req.files.add(await http.MultipartFile.fromPath('file', f.path));
+      req.files.add(await http.MultipartFile.fromBytes('file', await f.readAsBytes(), filename: f.name));
       final res = await http.Response.fromStream(await req.send().timeout(const Duration(seconds: 40)));
       if (res.statusCode == 200) return jsonDecode(res.body)['image_url'];
     } catch (_) {}

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import '../services/community_service.dart';
@@ -30,7 +31,7 @@ class _ChatScreenState extends State<ChatScreen> {
   bool _sending = false;
   Timer? _timer;
   Map<String, dynamic>? _replyTo;
-  File? _pendingImage;
+  XFile? _pendingImage;
 
   @override
   void initState() {
@@ -117,7 +118,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
   Future<void> _pickImage() async {
     final x = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 1600, imageQuality: 85);
-    if (x != null && mounted) setState(() => _pendingImage = File(x.path));
+    if (x != null && mounted) setState(() => _pendingImage = x);
   }
 
   void _messageMenu(Map<String, dynamic> m, bool mine) {
@@ -424,7 +425,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 color: AppColors.cream,
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                 child: Row(children: [
-                  ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.file(_pendingImage!, width: 48, height: 48, fit: BoxFit.cover)),
+                  ClipRRect(borderRadius: BorderRadius.circular(8), child: (kIsWeb ? Image.network(_pendingImage!.path, width: 48, height: 48, fit: BoxFit.cover) : Image.file(File(_pendingImage!.path), width: 48, height: 48, fit: BoxFit.cover))),
                   const SizedBox(width: 10),
                   Expanded(child: Text('صورة مرفقة', style: GoogleFonts.cairo(fontSize: 12, color: AppColors.mediumBrown))),
                   InkWell(onTap: () => setState(() => _pendingImage = null), child: Icon(Icons.close, size: 18, color: AppColors.mediumBrown)),

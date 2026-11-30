@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -67,8 +66,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
       setState(() => _isUploadingAvatar = true);
 
-      final file = File(pickedFile.path);
-      final result = await ProfileService.uploadAvatar(file);
+      final result = await ProfileService.uploadAvatar(pickedFile);
 
       if (mounted) {
         if (result['success']) {
