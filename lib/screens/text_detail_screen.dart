@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../services/reading_progress.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -102,7 +103,22 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
     _loadBookmarkStatus();
     _loadComments();
     _loadRepostStatus();
+    _liveTimer = Timer.periodic(const Duration(seconds: 8), (_) => _pollComments());
   }
+
+  Timer? _liveTimer;
+
+  Future<void> _pollComments() async {
+    if (!mounted || _isLoadingComments) return;
+    try {
+      final result = await InteractionsService.getComments(widget.text['id']);
+      if (!mounted || result['success'] != true) return;
+      final fresh = result['comments'] as List;
+      String sig(List l) => l.map((c) => '${c['id']}:${c['likes_count'] ?? 0}:${(c['replies'] as List?)?.length ?? 0}').join(',');
+      if (sig(fresh) != sig(_comments)) setState(() => _comments = fresh);
+    } catch (_) {}
+  }
+
 
   Future<void> _loadFullText() async {
     final result = await TextService.getTextById(widget.text['id']);
@@ -147,6 +163,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
     if (_restored && widget.text['id'] != null && _longEnough) {
       ReadingProgress.save(_fullText ?? widget.text, _pct);
     }
+    _liveTimer?.cancel();
     _scroll.dispose();
     _commentController.dispose();
     super.dispose();

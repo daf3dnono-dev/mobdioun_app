@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../services/muted_words.dart';
 import '../widgets/continue_reading_card.dart';
@@ -66,13 +67,33 @@ class _HomeScreenState extends State<HomeScreen> {
     _scrollController.addListener(_onScroll);
     homeScrollTop.addListener(_scrollTop);
     homeRefresh.addListener(_onExternalRefresh);
+    _liveTimer = Timer.periodic(const Duration(seconds: 25), (_) => _checkNew());
   }
+
+  Timer? _liveTimer;
+  bool _hasNew = false;
+
+  Future<void> _checkNew() async {
+    if (!mounted || _isLoading || _texts.isEmpty || _hasNew) return;
+    try {
+      final result = (_selectedFilter == 'لك' || _selectedFilter == 'متابعاتي')
+          ? await FeedService.forYou(limit: 5, mode: _selectedFilter == 'متابعاتي' ? 'following' : 'for_you')
+          : await TextService.getTexts(limit: 5);
+      if (!mounted || result['success'] != true) return;
+      final raw = (result['texts'] as List).map((t) => t['id']).toSet();
+      final have = _texts.take(30).map((t) => t['id']).toSet();
+      final fresh = raw.difference(have);
+      if (fresh.isNotEmpty && _scrollController.hasClients) setState(() => _hasNew = true);
+    } catch (_) {}
+  }
+
 
   @override
   void dispose() {
     _scrollController.removeListener(_onScroll);
     homeScrollTop.removeListener(_scrollTop);
     homeRefresh.removeListener(_onExternalRefresh);
+    _liveTimer?.cancel();
     _scrollController.dispose();
     super.dispose();
   }
@@ -129,7 +150,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _loadTexts() async {
-    setState(() => _isLoading = true);
+    setState(() { _isLoading = true; _hasNew = false; });
 
     String? typeFilter;
     if (_selectedFilter == 'خواطر') {
@@ -227,6 +248,22 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.paperWhite,
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerTop,
+      floatingActionButton: _hasNew
+          ? Padding(
+              padding: const EdgeInsets.only(top: 56),
+              child: FloatingActionButton.extended(
+                heroTag: 'newPosts',
+                backgroundColor: AppColors.copper,
+                onPressed: () {
+                  if (_scrollController.hasClients) _scrollController.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+                  _loadTexts();
+                },
+                icon: Icon(Icons.arrow_upward, color: AppColors.onAccent, size: 18),
+                label: Text('نصوص جديدة', style: GoogleFonts.cairo(color: AppColors.onAccent, fontWeight: FontWeight.w800, fontSize: 13)),
+              ),
+            )
+          : null,
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: _loadTexts,

@@ -67,7 +67,7 @@ class MainNavigationState extends State<MainNavigation> {
   Widget build(BuildContext context) {
     return Scaffold(
       floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
-      floatingActionButton: _currentIndex == 3 ? null : _hakeemFab(),
+      floatingActionButton: _currentIndex == 3 ? _hakeemFab() : null,
       body: IndexedStack(
         index: _currentIndex,
         children: _screens,
