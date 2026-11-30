@@ -69,5 +69,6 @@ class AiService {
 
   static Future<Map<String, dynamic>> suggestTitles(String content) => _tool('suggest-titles', content);
   static Future<Map<String, dynamic>> fixGrammar(String content) => _tool('fix-grammar', content);
+  static Future<Map<String, dynamic>> tashkeel(String content) => _tool('tashkeel', content);
   static Future<Map<String, dynamic>> summarize(String content) => _tool('summarize', content);
 }

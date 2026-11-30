@@ -1,3 +1,4 @@
+import '../widgets/poem_view.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../services/reading_progress.dart';
@@ -600,6 +601,12 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
                           ),
                           const SizedBox(height: 12),
                         ],
+                        if (textType == 'قصيدة' && PoemView.hasVerses(content))
+                          PoemView(
+                            text: content,
+                            style: _reading.bodyStyle().copyWith(color: _reading.isPlain ? AppColors.darkBrown : _reading.textColor),
+                          )
+                        else
                         HashtagText(
                           text: content,
                           baseStyle: _reading.bodyStyle().copyWith(color: _reading.isPlain ? AppColors.darkBrown : _reading.textColor),

@@ -301,6 +301,45 @@ class _WriteScreenState extends State<WriteScreen> {
     if (ok == true) setState(() => _contentController.text = fixed);
   }
 
+  Future<void> _aiTashkeel() async {
+    final text = _contentController.text.trim();
+    if (text.length < 5) return _toast('اكتب نصاً أولاً');
+    setState(() => _aiBusy = true);
+    final r = await AiService.tashkeel(text);
+    if (!mounted) return;
+    setState(() => _aiBusy = false);
+    if (r['success'] != true) return _toast(r['message']);
+    final out = (r['data']['vowelled'] ?? '').toString().trim();
+    if (out.isEmpty) return _toast('تعذّر التشكيل');
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: const Text('النص بعد التشكيل'),
+          content: SingleChildScrollView(child: Text(out, style: const TextStyle(fontSize: 18, height: 1.9))),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
+            TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('استبدال')),
+          ],
+        ),
+      ),
+    );
+    if (ok == true) setState(() => _contentController.text = out);
+  }
+
+  void _insertVerse() {
+    final c = _contentController;
+    final sel = c.selection;
+    final at = sel.isValid ? sel.start : c.text.length;
+    final prefix = (at > 0 && c.text[at - 1] != '\n') ? '\n' : '';
+    const t = 'صدر البيت * عجز البيت\n';
+    c.value = TextEditingValue(
+      text: c.text.replaceRange(at, at, prefix + t),
+      selection: TextSelection.collapsed(offset: at + prefix.length + t.length),
+    );
+  }
+
   Widget _aiBar() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
@@ -322,6 +361,20 @@ class _WriteScreenState extends State<WriteScreen> {
             label: const Text('تصحيح لغوي'),
             onPressed: _aiBusy ? null : _aiFix,
           ),
+          const SizedBox(width: 8),
+          ActionChip(
+            avatar: const Icon(Icons.text_fields, size: 16),
+            label: const Text('تشكيل'),
+            onPressed: _aiBusy ? null : _aiTashkeel,
+          ),
+          if (_selectedType == 'قصيدة') ...[
+            const SizedBox(width: 8),
+            ActionChip(
+              avatar: const Icon(Icons.view_column_outlined, size: 16),
+              label: const Text('بيت بشطرين'),
+              onPressed: _insertVerse,
+            ),
+          ],
         ],
       ),
     );
