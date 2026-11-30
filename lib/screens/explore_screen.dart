@@ -125,7 +125,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: Column(
-                        children: _trendingTexts.map<Widget>((t) => _textCard(t)).toList(),
+                        children: _trendingTexts.take(5).map<Widget>((t) => _textCard(t)).toList(),
                       ),
                     ),
                     const SizedBox(height: 24),
@@ -137,7 +137,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: Column(
-                        children: _topTexts.map<Widget>((t) => _textCard(t)).toList(),
+                        children: _topTexts.take(5).map<Widget>((t) => _textCard(t)).toList(),
                       ),
                     ),
                     const SizedBox(height: 24),
