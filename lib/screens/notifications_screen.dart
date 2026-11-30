@@ -16,6 +16,7 @@ class NotificationsScreen extends StatefulWidget {
 
 class _NotificationsScreenState extends State<NotificationsScreen> {
   List<dynamic> _notifications = [];
+  List<dynamic> _display = [];
   bool _isLoading = true;
 
   @override
@@ -30,9 +31,39 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     if (mounted) {
       setState(() {
         _notifications = notifs;
+        _display = _collapse(notifs);
         _isLoading = false;
       });
     }
+  }
+
+  /// دمج إشعارات الإعجاب/إعادة النشر لنفس النص (والمتابعة) في نفس اليوم: "فلان و5 آخرين ...".
+  List<dynamic> _collapse(List<dynamic> src) {
+    final out = <dynamic>[];
+    final index = <String, Map<String, dynamic>>{};
+    for (final n in src) {
+      final type = n['type'];
+      if (type != 'like' && type != 'repost' && type != 'follow') {
+        out.add(n);
+        continue;
+      }
+      final key = '$type|${type == 'follow' ? '' : n['text_id']}|${_group(n['created_at'])}';
+      final head = index[key];
+      if (head == null) {
+        final m = Map<String, dynamic>.from(n);
+        m['_count'] = 1;
+        m['_all_read'] = n['is_read'] == true;
+        index[key] = m;
+        out.add(m);
+      } else {
+        head['_count'] = (head['_count'] as int) + 1;
+        if (n['is_read'] != true) head['_all_read'] = false;
+      }
+    }
+    for (final m in index.values) {
+      m['is_read'] = m['_all_read'];
+    }
+    return out;
   }
 
   Future<void> _markAllAsRead() async {
@@ -42,6 +73,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         for (var notif in _notifications) {
           notif['is_read'] = true;
         }
+        _display = _collapse(_notifications);
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -103,6 +135,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final actor = notif['actor'];
     final name = actor['full_name'] ?? actor['username'] ?? 'مستخدم';
     final type = notif['type'];
+    final extra = ((notif['_count'] as int?) ?? 1) - 1;
+    if (extra > 0) {
+      final who = '$name و$extra ${extra == 1 ? 'آخر' : 'آخرين'}';
+      if (type == 'like') return '$who أعجبوا بنصك';
+      if (type == 'repost') return '$who أعادوا نشر نصك';
+      if (type == 'follow') return '$who بدأوا بمتابعتك';
+    }
 
     switch (type) {
       case 'like':
@@ -273,11 +312,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   color: AppColors.copper,
                   child: ListView.builder(
                     padding: const EdgeInsets.all(12),
-                    itemCount: _notifications.length,
+                    itemCount: _display.length,
                     itemBuilder: (context, index) {
-                      final card = _buildNotificationCard(_notifications[index]);
-                      final g = _group(_notifications[index]['created_at']);
-                      final prev = index == 0 ? null : _group(_notifications[index - 1]['created_at']);
+                      final card = _buildNotificationCard(_display[index]);
+                      final g = _group(_display[index]['created_at']);
+                      final prev = index == 0 ? null : _group(_display[index - 1]['created_at']);
                       if (g == prev) return card;
                       return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Padding(

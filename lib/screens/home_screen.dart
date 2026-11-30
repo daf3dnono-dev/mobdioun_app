@@ -1,3 +1,4 @@
+import '../widgets/draft_reminder_card.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../services/muted_words.dart';
@@ -277,6 +278,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 delegate: _ChipsHeader(child: _buildFilterChips(), color: AppColors.paperWhite),
               ),
               const SliverToBoxAdapter(child: DailyPromptCard()),
+              const SliverToBoxAdapter(child: DraftReminderCard()),
               const SliverToBoxAdapter(child: ContinueReadingCard()),
               if (_isLoading)
                  SliverFillRemaining(

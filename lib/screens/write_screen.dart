@@ -12,7 +12,8 @@ import '../services/ai_service.dart';
 import '../services/draft_service.dart';
 
 class WriteScreen extends StatefulWidget {
-  const WriteScreen({super.key});
+  final Map<String, dynamic>? draft;
+  const WriteScreen({super.key, this.draft});
 
   @override
   State<WriteScreen> createState() => _WriteScreenState();
@@ -37,6 +38,13 @@ class _WriteScreenState extends State<WriteScreen> {
   @override
   void initState() {
     super.initState();
+    final d = widget.draft;
+    if (d != null) {
+      _draftId = d['id'];
+      _titleController.text = (d['title'] ?? '').toString();
+      _contentController.text = (d['content'] ?? '').toString();
+      _selectedType = (d['text_type'] ?? 'خاطرة').toString();
+    }
     _contentController.addListener(_updateWordCount);
     _contentController.addListener(_scheduleAutosave);
     _titleController.addListener(_scheduleAutosave);
