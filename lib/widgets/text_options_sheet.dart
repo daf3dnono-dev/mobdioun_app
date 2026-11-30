@@ -10,6 +10,7 @@ import '../services/text_service.dart';
 import '../screens/edit_text_screen.dart';
 import 'package:share_plus/share_plus.dart';
 import 'share_card.dart';
+import 'send_to_chat_sheet.dart';
 import 'report_sheet.dart';
 import '../services/series_service.dart';
 
@@ -119,6 +120,16 @@ class _OptionsSheet extends StatelessWidget {
               },
             ),
 
+            Divider(height: 1, color: AppColors.darkBeige),
+            _option(
+              context,
+              icon: Icons.send_outlined,
+              title: 'إرسال في رسالة',
+              onTap: () {
+                Navigator.pop(context);
+                SendToChatSheet.show(context, textId, authorName);
+              },
+            ),
             Divider(height: 1, color: AppColors.darkBeige),
             _option(
               context,

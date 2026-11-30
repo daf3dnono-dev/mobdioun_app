@@ -18,6 +18,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
   bool _loading = true;
   Timer? _timer;
   final _searchC = TextEditingController();
+  bool _inReq = false;
   String _q = '';
 
   @override
@@ -221,9 +222,12 @@ class _MessagesScreenState extends State<MessagesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final reqs = _items.where((c) => c['is_request'] == true).toList();
+    final base = _inReq ? reqs : _items.where((c) => c['is_request'] != true).toList();
+    if (_inReq && reqs.isEmpty) _inReq = false;
     final shown = _q.isEmpty
-        ? _items
-        : _items.where((c) {
+        ? base
+        : base.where((c) {
             final u = Map<String, dynamic>.from(c['user']);
             return (_name(u) + ' ' + (u['username'] ?? '').toString()).toLowerCase().contains(_q.toLowerCase());
           }).toList();
@@ -265,6 +269,29 @@ class _MessagesScreenState extends State<MessagesScreen> {
                   ),
                 ),
               ),
+              if (!_inReq && reqs.isNotEmpty)
+                InkWell(
+                  onTap: () => setState(() => _inReq = true),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                    child: Row(children: [
+                      Icon(Icons.mark_email_unread_outlined, color: AppColors.copper),
+                      const SizedBox(width: 12),
+                      Expanded(child: Text('طلبات المراسلة (${reqs.length})', style: GoogleFonts.cairo(fontWeight: FontWeight.w800, color: AppColors.darkBrown))),
+                      Icon(Icons.chevron_left, color: AppColors.mediumBrown),
+                    ]),
+                  ),
+                ),
+              if (_inReq)
+                Container(
+                  width: double.infinity,
+                  color: AppColors.cream,
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                  child: Row(children: [
+                    IconButton(icon: Icon(Icons.arrow_forward, color: AppColors.darkBrown), onPressed: () => setState(() => _inReq = false)),
+                    Expanded(child: Text('رسائل من أعضاء لا تتابعهم. ردّك عليهم ينقل المحادثة إلى قائمتك.', style: GoogleFonts.cairo(fontSize: 12, color: AppColors.mediumBrown))),
+                  ]),
+                ),
               Expanded(
                 child: _loading
                     ? Center(child: CircularProgressIndicator(color: AppColors.copper))
