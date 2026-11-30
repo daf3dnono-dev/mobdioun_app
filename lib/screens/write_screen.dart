@@ -328,6 +328,17 @@ class _WriteScreenState extends State<WriteScreen> {
     if (ok == true) setState(() => _contentController.text = out);
   }
 
+  void _wrapSel(String m) {
+    final c = _contentController;
+    final sel = c.selection;
+    if (!sel.isValid || sel.isCollapsed) return _toast('حدّد الكلمات أولاً');
+    final inner = c.text.substring(sel.start, sel.end);
+    c.value = TextEditingValue(
+      text: c.text.replaceRange(sel.start, sel.end, '$m$inner$m'),
+      selection: TextSelection(baseOffset: sel.start, extentOffset: sel.end + m.length * 2),
+    );
+  }
+
   void _insertVerse() {
     final c = _contentController;
     final sel = c.selection;
@@ -343,7 +354,9 @@ class _WriteScreenState extends State<WriteScreen> {
   Widget _aiBar() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-      child: Row(
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
         children: [
           if (_aiBusy)
             const Padding(
@@ -367,6 +380,18 @@ class _WriteScreenState extends State<WriteScreen> {
             label: const Text('تشكيل'),
             onPressed: _aiBusy ? null : _aiTashkeel,
           ),
+          const SizedBox(width: 8),
+          ActionChip(
+            avatar: const Icon(Icons.format_bold, size: 16),
+            label: const Text('عريض'),
+            onPressed: () => _wrapSel('**'),
+          ),
+          const SizedBox(width: 8),
+          ActionChip(
+            avatar: const Icon(Icons.format_italic, size: 16),
+            label: const Text('مائل'),
+            onPressed: () => _wrapSel('__'),
+          ),
           if (_selectedType == 'قصيدة') ...[
             const SizedBox(width: 8),
             ActionChip(
@@ -376,6 +401,7 @@ class _WriteScreenState extends State<WriteScreen> {
             ),
           ],
         ],
+      ),
       ),
     );
   }

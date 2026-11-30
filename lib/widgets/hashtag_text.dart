@@ -88,12 +88,33 @@ class HashtagText extends StatelessWidget {
       ));
     }
 
+    final fmt = RegExp(r'\*\*(.+?)\*\*|__(.+?)__', dotAll: true);
+    final out = <InlineSpan>[];
+    for (final sp in spans) {
+      if (sp is TextSpan && sp.recognizer == null && sp.text != null && (sp.text!.contains('**') || sp.text!.contains('__'))) {
+        final t = sp.text!;
+        var last = 0;
+        for (final m in fmt.allMatches(t)) {
+          if (m.start > last) out.add(TextSpan(text: t.substring(last, m.start), style: defaultStyle));
+          if (m.group(1) != null) {
+            out.add(TextSpan(text: m.group(1), style: defaultStyle.copyWith(fontWeight: FontWeight.w900)));
+          } else {
+            out.add(TextSpan(text: m.group(2), style: defaultStyle.copyWith(fontStyle: FontStyle.italic)));
+          }
+          last = m.end;
+        }
+        if (last < t.length) out.add(TextSpan(text: t.substring(last), style: defaultStyle));
+      } else {
+        out.add(sp);
+      }
+    }
+
     return RichText(
       textDirection: TextDirection.rtl,
       textAlign: TextAlign.right,
       maxLines: maxLines,
       overflow: overflow ?? TextOverflow.clip,
-      text: TextSpan(children: spans, style: defaultStyle),
+      text: TextSpan(children: out, style: defaultStyle),
     );
   }
 }
