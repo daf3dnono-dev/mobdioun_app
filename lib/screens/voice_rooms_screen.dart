@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
@@ -598,7 +599,10 @@ class _VoiceRoomScreenState extends State<VoiceRoomScreen> {
         width: r * 2 + 34,
         child: Column(children: [
           Stack(clipBehavior: Clip.none, children: [
-            _avatar(u, r, speaking: _speaking.contains(id), dark: true),
+            KeyedSubtree(
+              key: _tileKeys.putIfAbsent(u['id'] as int, () => GlobalKey()),
+              child: _avatar(u, r, speaking: _speaking.contains(id), dark: true),
+            ),
             if (u['hand'] == true)
               Positioned(left: -4, top: -4, child: Container(
                 padding: const EdgeInsets.all(4),
@@ -633,26 +637,35 @@ class _VoiceRoomScreenState extends State<VoiceRoomScreen> {
   }
 
   int _giftLast = 0;
-  Map? _giftBanner;
   int _giftsLeft = 15;
+  final Map<int, GlobalKey> _tileKeys = {};
+  final GlobalKey _layerKey = GlobalKey();
+  final List<Map<String, dynamic>> _flights = [];
 
-  String _nameOf(dynamic id) {
-    for (final u in _roster) {
-      if ((u as Map)['id'] == id) return u['name'].toString();
-    }
-    return '';
+  Offset? _centerOf(int uid, RenderBox? layer) {
+    if (layer == null || !layer.attached) return null;
+    final ctx = _tileKeys[uid]?.currentContext;
+    if (ctx == null) return null;
+    final box = ctx.findRenderObject() as RenderBox?;
+    if (box == null || !box.attached) return null;
+    final l = layer.globalToLocal(box.localToGlobal(box.size.center(Offset.zero)));
+    if (l.dy < -60 || l.dy > layer.size.height + 60) return null;
+    return l;
   }
 
-  void _showGift(String emoji, String from, String to) {
-    for (var i = 0; i < 6; i++) {
-      Future.delayed(Duration(milliseconds: 150 * i), () {
-        if (mounted) _spawn(emoji);
+  /// الهدية تطير من مرسلها إلى المُهدى إليه ثم تجوب الغرفة أمام الجميع، بلا نصوص.
+  void _flyGift(String emoji, int fromId, int toId) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final layer = _layerKey.currentContext?.findRenderObject() as RenderBox?;
+      final size = layer?.attached == true ? layer!.size : MediaQuery.of(context).size;
+      final from = _centerOf(fromId, layer) ?? Offset(size.width / 2, size.height * 0.8);
+      final to = _centerOf(toId, layer) ?? Offset(size.width / 2, size.height * 0.35);
+      final id = _fid++;
+      setState(() => _flights.add({'id': id, 'e': emoji, 'from': from, 'to': to}));
+      Future.delayed(const Duration(milliseconds: 1150), () {
+        if (mounted) { _spawn(emoji); _spawn('✨'); }
       });
-    }
-    setState(() => _giftBanner = {'e': emoji, 't': '$from أهدى $to'});
-    final cur = _giftBanner;
-    Future.delayed(const Duration(milliseconds: 3200), () {
-      if (mounted && identical(_giftBanner, cur)) setState(() => _giftBanner = null);
     });
   }
 
@@ -661,7 +674,7 @@ class _VoiceRoomScreenState extends State<VoiceRoomScreen> {
     if (!mounted || g is! List) return;
     for (final x in g) {
       _giftLast = x['id'] as int;
-      if (x['from_id'] != _meId) _showGift(x['emoji'].toString(), x['from_name'].toString(), _nameOf(x['to_id']));
+      if (x['from_id'] != _meId) _flyGift(x['emoji'].toString(), x['from_id'] as int, x['to_id'] as int);
     }
   }
 
@@ -718,7 +731,7 @@ class _VoiceRoomScreenState extends State<VoiceRoomScreen> {
                           if (!mounted) return;
                           Navigator.pop(ctx);
                           if (r['success'] == true) {
-                            _showGift(kinds[kind]!, 'أنت', _nameOf(to));
+                            _flyGift(kinds[kind]!, _meId, to!);
                           } else {
                             ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text((r['message'] ?? 'خطأ').toString())));
                           }
@@ -752,18 +765,20 @@ class _VoiceRoomScreenState extends State<VoiceRoomScreen> {
     return Positioned.fill(
       child: IgnorePointer(
         child: LayoutBuilder(
+          key: _layerKey,
           builder: (_, c) => Stack(
             children: [
-              if (_giftBanner != null)
-                Positioned(
-                  top: 90, left: 0, right: 0,
-                  child: Center(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-                      decoration: BoxDecoration(color: const Color(0xCC3A241A), borderRadius: BorderRadius.circular(30), border: Border.all(color: AppColors.copper)),
-                      child: Text('${_giftBanner!['e']}  ${_giftBanner!['t']}', style: GoogleFonts.cairo(fontWeight: FontWeight.w800, color: Colors.white, fontSize: 14)),
-                    ),
-                  ),
+              for (final fl in _flights)
+                _GiftFlight(
+                  key: ValueKey('gf${fl['id']}'),
+                  emoji: fl['e'] as String,
+                  from: fl['from'] as Offset,
+                  to: fl['to'] as Offset,
+                  area: Size(c.maxWidth, c.maxHeight),
+                  onEnd: () {
+                    _flights.removeWhere((z) => z['id'] == fl['id']);
+                    if (mounted) setState(() {});
+                  },
                 ),
               for (final f in _floats)
                 Positioned(
@@ -1173,6 +1188,80 @@ class _VoiceRoomScreenState extends State<VoiceRoomScreen> {
         ]),
         ),
       ),
+    );
+  }
+}
+
+/// هدية طائرة: من مرسلها إلى المُهدى إليه، ثم تجوب الغرفة أمام الجميع وتتلاشى.
+class _GiftFlight extends StatefulWidget {
+  final String emoji;
+  final Offset from;
+  final Offset to;
+  final Size area;
+  final VoidCallback onEnd;
+  const _GiftFlight({super.key, required this.emoji, required this.from, required this.to, required this.area, required this.onEnd});
+
+  @override
+  State<_GiftFlight> createState() => _GiftFlightState();
+}
+
+class _GiftFlightState extends State<_GiftFlight> with SingleTickerProviderStateMixin {
+  late final AnimationController _c;
+
+  @override
+  void initState() {
+    super.initState();
+    _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 4400))
+      ..forward().whenComplete(widget.onEnd);
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  Offset _pos(double t) {
+    if (t < 0.27) {
+      final s = Curves.easeInOut.transform(t / 0.27);
+      final p = Offset.lerp(widget.from, widget.to, s)!;
+      final lift = 70 * math.sin(math.pi * s);
+      return p - Offset(0, lift);
+    }
+    final s = Curves.easeInOut.transform((t - 0.27) / 0.73);
+    final center = Offset(widget.area.width / 2, widget.area.height * 0.36);
+    final rx = widget.area.width * 0.32;
+    final ry = widget.area.height * 0.17;
+    final a0 = math.atan2(widget.to.dy - center.dy, widget.to.dx - center.dx);
+    final a = a0 + 2 * math.pi * 1.4 * s;
+    final orbit = center + Offset(rx * math.cos(a), ry * math.sin(a));
+    final start = center + Offset(rx * math.cos(a0), ry * math.sin(a0));
+    return orbit + (widget.to - start) * (1 - s);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (_, __) {
+        final t = _c.value;
+        final p = _pos(t);
+        final op = t > 0.88 ? (1 - (t - 0.88) / 0.12) : 1.0;
+        final scale = t < 0.27
+            ? 1.0 + Curves.easeOut.transform(t / 0.27) * 0.5
+            : 1.5 + 0.12 * math.sin(t * 22);
+        return Positioned(
+          left: p.dx - 26,
+          top: p.dy - 26,
+          child: Opacity(
+            opacity: op.clamp(0.0, 1.0),
+            child: Transform.scale(
+              scale: scale,
+              child: Text(widget.emoji, style: const TextStyle(fontSize: 34)),
+            ),
+          ),
+        );
+      },
     );
   }
 }

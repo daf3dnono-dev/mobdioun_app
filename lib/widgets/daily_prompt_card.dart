@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import '../screens/main_navigation.dart';
@@ -78,9 +77,7 @@ class _DailyPromptCardState extends State<DailyPromptCard> {
                     backgroundColor: AppColors.darkBrown,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
                 onPressed: () {
-                  Clipboard.setData(ClipboardData(text: tag));
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                      content: Text('نسخنا $tag، ألصقه في نصك للمشاركة في التحدّي')));
+                  challengeTag.value = tag;
                   context.findAncestorStateOfType<MainNavigationState>()?.changeTab(2);
                 },
                 icon:  Icon(Icons.edit_outlined, size: 16, color: AppColors.lightBeige),

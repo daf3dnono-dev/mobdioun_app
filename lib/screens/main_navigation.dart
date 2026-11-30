@@ -16,6 +16,9 @@ import 'chat_screen.dart';
 import 'call_screen.dart';
 import '../services/message_service.dart';
 
+/// هاشتاق التحدّي المطلوب إنزاله في المحرّر تلقائياً عند الضغط على «اكتب الآن».
+final ValueNotifier<String?> challengeTag = ValueNotifier<String?>(null);
+
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
 

@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import '../utils/app_colors.dart';
+import 'ticket_thread_screen.dart';
 
 class MyTicketsScreen extends StatefulWidget {
   const MyTicketsScreen({super.key});
@@ -94,7 +95,13 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
                       final t = _tickets[index];
                       final hasResponse = t['admin_response'] != null;
                       
-                      return Padding(
+                      return GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () async {
+                          await Navigator.push(context, MaterialPageRoute(builder: (_) => TicketThreadScreen(ticketId: t['id'] as int, isAdmin: false)));
+                          _load();
+                        },
+                        child: Padding(
                         padding: const EdgeInsets.only(bottom: 12),
                         child: Container(
                           padding: const EdgeInsets.all(16),
@@ -182,7 +189,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
                             ],
                           ),
                         ),
-                      );
+                      ));
                     },
                   ),
                 ),

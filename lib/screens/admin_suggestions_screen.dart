@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
+import 'ticket_thread_screen.dart';
 import '../services/admin_service.dart';
 
 class AdminSuggestionsScreen extends StatefulWidget {
@@ -135,7 +136,13 @@ class _AdminSuggestionsScreenState extends State<AdminSuggestionsScreen> {
                       final user = s['user'] ?? {};
                       final hasResponse = s['admin_response'] != null;
                       
-                      return Padding(
+                      return GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () async {
+                          await Navigator.push(context, MaterialPageRoute(builder: (_) => TicketThreadScreen(ticketId: s['id'] as int, isAdmin: true)));
+                          _load();
+                        },
+                        child: Padding(
                         padding: const EdgeInsets.only(bottom: 8),
                         child: Container(
                           padding: const EdgeInsets.all(16),
@@ -229,7 +236,7 @@ class _AdminSuggestionsScreenState extends State<AdminSuggestionsScreen> {
                             ],
                           ),
                         ),
-                      );
+                      ));
                     },
                   ),
                 ),

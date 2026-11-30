@@ -49,6 +49,22 @@ class _WriteScreenState extends State<WriteScreen> {
     _contentController.addListener(_scheduleAutosave);
     _titleController.addListener(_scheduleAutosave);
     _restoreAutosave();
+    challengeTag.addListener(_insertChallengeTag);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _insertChallengeTag());
+  }
+
+  /// هاشتاق التحدّي ينزل تلقائياً أسفل النص عند القدوم من بطاقة التحدّي.
+  void _insertChallengeTag() {
+    final t = challengeTag.value;
+    if (t == null || !mounted) return;
+    challengeTag.value = null;
+    final c = _contentController.text;
+    if (c.contains(t)) return;
+    final next = c.trim().isEmpty ? '$t\n' : '${c.trimRight()}\n\n$t';
+    _contentController.value = TextEditingValue(
+      text: next,
+      selection: TextSelection.collapsed(offset: next.length),
+    );
   }
 
   Timer? _autosaveTimer;
@@ -88,6 +104,7 @@ class _WriteScreenState extends State<WriteScreen> {
   @override
   void dispose() {
     _autosaveTimer?.cancel();
+    challengeTag.removeListener(_insertChallengeTag);
     _titleController.dispose();
     _contentController.dispose();
     super.dispose();

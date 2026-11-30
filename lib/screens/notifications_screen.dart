@@ -4,6 +4,7 @@ import '../services/auth_service.dart';
 import 'package:flutter/material.dart';
 import 'admin_reports_screen.dart';
 import 'admin_suggestions_screen.dart';
+import 'my_tickets_screen.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
 import '../services/notification_service.dart';
@@ -104,6 +105,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
     if (type == 'admin_report') {
       Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminReportsScreen()));
+    } else if (type == 'ticket_reply' || type == 'ticket_closed') {
+      Navigator.push(context, MaterialPageRoute(builder: (_) => const MyTicketsScreen()));
     } else if (type == 'admin_ticket') {
       Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminSuggestionsScreen()));
     } else if (type == 'admin_signup' || type == 'admin_spam') {
@@ -199,6 +202,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         return 'رفعت الإدارة القيد عن حسابك';
       case 'admin_report':
         return 'بلاغ جديد من $name';
+      case 'ticket_reply':
+        return 'ردّ الدعم على تذكرتك';
+      case 'ticket_closed':
+        return 'تم إغلاق تذكرتك بعد حل المشكلة';
       case 'admin_ticket':
         return 'رسالة دعم أو اقتراح جديد من $name';
       case 'admin_signup':
@@ -244,6 +251,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         return Icons.lock_open;
       case 'admin_report':
         return Icons.flag;
+      case 'ticket_reply':
+      case 'ticket_closed':
       case 'admin_ticket':
         return Icons.support_agent;
       case 'admin_signup':
