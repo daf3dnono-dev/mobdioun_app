@@ -32,18 +32,27 @@ Future<Map<String, dynamic>> _vpost(String path, [Map body = const {}]) async {
   }
 }
 
-Widget _avatar(Map u, double r, {bool speaking = false}) {
+const _vGreen = Color(0xFF3DDC84);
+const _vDark1 = Color(0xFF1B120E);
+const _vDark2 = Color(0xFF3A241A);
+
+Widget _avatar(Map u, double r, {bool speaking = false, bool dark = false}) {
   final url = (u['avatar_url'] ?? '').toString();
   final full = url.isEmpty ? null : (url.startsWith('http') ? url : '${AppConstants.baseUrl}$url');
   final name = (u['name'] ?? '?').toString();
-  return Container(
+  return AnimatedContainer(
+    duration: const Duration(milliseconds: 250),
     padding: const EdgeInsets.all(3),
-    decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: speaking ? const Color(0xFF2E9E5B) : Colors.transparent, width: 3)),
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      border: Border.all(color: speaking ? _vGreen : (dark ? Colors.white12 : Colors.transparent), width: speaking ? 3 : 2),
+      boxShadow: speaking ? [BoxShadow(color: _vGreen.withOpacity(0.55), blurRadius: 18, spreadRadius: 2)] : const [],
+    ),
     child: CircleAvatar(
       radius: r,
-      backgroundColor: AppColors.cream,
+      backgroundColor: dark ? const Color(0xFF4A3025) : AppColors.cream,
       backgroundImage: full != null ? NetworkImage(full) : null,
-      child: full == null ? Text(name.isEmpty ? '?' : name.characters.first, style: GoogleFonts.cairo(fontWeight: FontWeight.w900, fontSize: r * 0.8, color: AppColors.copper)) : null,
+      child: full == null ? Text(name.isEmpty ? '?' : name.characters.first, style: GoogleFonts.cairo(fontWeight: FontWeight.w900, fontSize: r * 0.8, color: dark ? const Color(0xFFE8B48F) : AppColors.copper)) : null,
     ),
   );
 }
@@ -175,32 +184,51 @@ class _VoiceRoomsScreenState extends State<VoiceRoomsScreen> {
     return GestureDetector(
       onTap: () => _open(r['id'] as int),
       child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(color: AppColors.cream, borderRadius: BorderRadius.circular(18), border: Border(right: BorderSide(color: const Color(0xFF2E9E5B), width: 4))),
+        margin: const EdgeInsets.only(bottom: 14),
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [_vDark2, _vDark1]),
+          borderRadius: BorderRadius.circular(26),
+          boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.18), blurRadius: 16, offset: const Offset(0, 6))],
+        ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            const Icon(Icons.circle, size: 9, color: Color(0xFF2E9E5B)),
-            const SizedBox(width: 6),
-            Text('مباشر', style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.w900, color: const Color(0xFF2E9E5B))),
-          ]),
-          const SizedBox(height: 4),
-          Text(r['title'].toString(), style: GoogleFonts.cairo(fontSize: 16, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
-          if ((r['description'] ?? '').toString().isNotEmpty)
-            Text(r['description'].toString(), style: GoogleFonts.cairo(fontSize: 12, color: AppColors.mediumBrown)),
-          const SizedBox(height: 8),
-          Row(children: [
-            for (final s in speakers.take(4)) Padding(padding: const EdgeInsets.only(left: 4), child: _avatar(s as Map, 16)),
-            const Spacer(),
-            Icon(Icons.headphones, size: 16, color: AppColors.copper),
-            const SizedBox(width: 4),
-            Text('${r['count']}', style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.copper)),
-          ]),
-          if (host != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text('المنظّم: ${host['name']}', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.mediumBrown)),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(color: _vGreen.withOpacity(0.15), borderRadius: BorderRadius.circular(20)),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(Icons.circle, size: 8, color: _vGreen),
+                const SizedBox(width: 6),
+                Text('مباشر', style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.w900, color: _vGreen)),
+              ]),
             ),
+            const Spacer(),
+            Icon(Icons.headphones_rounded, size: 16, color: Colors.white54),
+            const SizedBox(width: 5),
+            Text('${r['count']}', style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.w800, color: Colors.white70)),
+          ]),
+          const SizedBox(height: 12),
+          Text(r['title'].toString(), style: GoogleFonts.cairo(fontSize: 19, fontWeight: FontWeight.w900, color: Colors.white, height: 1.3)),
+          if ((r['description'] ?? '').toString().isNotEmpty)
+            Padding(padding: const EdgeInsets.only(top: 4), child: Text(r['description'].toString(), style: GoogleFonts.cairo(fontSize: 12.5, color: Colors.white60))),
+          const SizedBox(height: 16),
+          Row(children: [
+            SizedBox(
+              height: 48,
+              width: 48.0 + (speakers.take(4).length - 1).clamp(0, 3) * 30,
+              child: Stack(children: [
+                for (var i = 0; i < speakers.take(4).length; i++)
+                  Positioned(right: i * 30.0, child: _avatar(speakers[i] as Map, 17, dark: true)),
+              ]),
+            ),
+            const SizedBox(width: 10),
+            if (host != null) Expanded(child: Text('مع ${host['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: GoogleFonts.cairo(fontSize: 12.5, fontWeight: FontWeight.w700, color: Colors.white70))),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(color: AppColors.copper, borderRadius: BorderRadius.circular(20)),
+              child: Text('انضم', style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.w900, color: Colors.white)),
+            ),
+          ]),
         ]),
       ),
     );
@@ -393,19 +421,34 @@ class _VoiceRoomScreenState extends State<VoiceRoomScreen> {
     return GestureDetector(
       onTap: () => _manage(u),
       child: SizedBox(
-        width: r * 2 + 40,
+        width: r * 2 + 34,
         child: Column(children: [
           Stack(clipBehavior: Clip.none, children: [
-            _avatar(u, r, speaking: _speaking.contains(id)),
+            _avatar(u, r, speaking: _speaking.contains(id), dark: true),
             if (u['hand'] == true)
-              const Positioned(left: -2, top: -2, child: Text('✋', style: TextStyle(fontSize: 20))),
+              Positioned(left: -4, top: -4, child: Container(
+                padding: const EdgeInsets.all(4),
+                decoration: const BoxDecoration(color: Color(0xFFFFC857), shape: BoxShape.circle),
+                child: const Text('✋', style: TextStyle(fontSize: 14)),
+              )),
             if (u['role'] == 'host')
-              Positioned(right: -2, bottom: -2, child: Icon(Icons.star_rounded, size: 20, color: AppColors.copper)),
+              Positioned(right: -2, bottom: -2, child: Container(
+                padding: const EdgeInsets.all(3),
+                decoration: BoxDecoration(color: AppColors.copper, shape: BoxShape.circle, border: Border.all(color: _vDark1, width: 2)),
+                child: const Icon(Icons.star_rounded, size: 14, color: Colors.white),
+              )),
           ]),
-          const SizedBox(height: 4),
-          Text(u['name'].toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.darkBrown)),
+          const SizedBox(height: 6),
+          Text(u['name'].toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: GoogleFonts.cairo(fontSize: r > 30 ? 13 : 11.5, fontWeight: FontWeight.w700, color: Colors.white)),
         ]),
       ),
+    );
+  }
+
+  Widget _circle(IconData icon, VoidCallback onTap, {Color bg = const Color(0x22FFFFFF), Color fg = Colors.white, double size = 54}) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(width: size, height: size, decoration: BoxDecoration(color: bg, shape: BoxShape.circle), child: Icon(icon, color: fg, size: size * 0.46)),
     );
   }
 
@@ -422,68 +465,86 @@ class _VoiceRoomScreenState extends State<VoiceRoomScreen> {
       child: Directionality(
         textDirection: TextDirection.rtl,
         child: Scaffold(
-          backgroundColor: AppColors.paperWhite,
-          appBar: AppBar(
-            backgroundColor: AppColors.paperWhite,
-            elevation: 0,
-            automaticallyImplyLeading: false,
-            title: Text((_info?['title'] ?? 'غرفة صوتية').toString(), style: GoogleFonts.cairo(fontWeight: FontWeight.w900, color: AppColors.darkBrown, fontSize: 17)),
-            actions: [
-              TextButton(
-                onPressed: _error != null ? () => Navigator.pop(context) : _leave,
-                child: Text(_role == 'host' ? 'إنهاء' : '✌️ غادر بهدوء', style: GoogleFonts.cairo(fontWeight: FontWeight.w900, color: Colors.red.shade700)),
-              ),
-            ],
-          ),
-          body: _connecting
-              ? const Center(child: CircularProgressIndicator())
-              : _error != null
-                  ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(_error!, textAlign: TextAlign.center, style: GoogleFonts.cairo(color: AppColors.mediumBrown))))
-                  : Column(children: [
-                      Expanded(
-                        child: ListView(padding: const EdgeInsets.all(16), children: [
+          backgroundColor: _vDark1,
+          body: Container(
+            decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [_vDark2, _vDark1])),
+            child: SafeArea(
+              child: _connecting
+                  ? const Center(child: CircularProgressIndicator(color: Colors.white))
+                  : _error != null
+                      ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisSize: MainAxisSize.min, children: [
+                          Text(_error!, textAlign: TextAlign.center, style: GoogleFonts.cairo(color: Colors.white70, height: 1.7)),
+                          const SizedBox(height: 14),
+                          OutlinedButton(onPressed: () => Navigator.pop(context), child: Text('رجوع', style: GoogleFonts.cairo(color: Colors.white))),
+                        ])))
+                      : Column(children: [
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+                            child: Row(children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                decoration: BoxDecoration(color: _vGreen.withOpacity(0.15), borderRadius: BorderRadius.circular(20)),
+                                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                  const Icon(Icons.circle, size: 8, color: _vGreen),
+                                  const SizedBox(width: 6),
+                                  Text('مباشر', style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.w900, color: _vGreen)),
+                                ]),
+                              ),
+                              const SizedBox(width: 10),
+                              Icon(Icons.headphones_rounded, size: 16, color: Colors.white54),
+                              const SizedBox(width: 4),
+                              Text('${_roster.length}', style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.w800, color: Colors.white70)),
+                            ]),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(20, 14, 20, 4),
+                            child: Align(alignment: Alignment.centerRight, child: Text((_info?['title'] ?? 'غرفة صوتية').toString(), style: GoogleFonts.cairo(fontSize: 22, fontWeight: FontWeight.w900, color: Colors.white, height: 1.35))),
+                          ),
                           if ((_info?['description'] ?? '').toString().isNotEmpty)
-                            Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(_info!['description'].toString(), style: GoogleFonts.cairo(fontSize: 13, color: AppColors.mediumBrown))),
-                          Text('المنصة', style: GoogleFonts.cairo(fontWeight: FontWeight.w900, color: AppColors.copper)),
-                          const SizedBox(height: 8),
-                          Wrap(spacing: 8, runSpacing: 12, children: [for (final u in stage) _tile(u as Map, 34)]),
-                          const SizedBox(height: 22),
-                          Text('المستمعون (${listeners.length})', style: GoogleFonts.cairo(fontWeight: FontWeight.w900, color: AppColors.mediumBrown)),
-                          const SizedBox(height: 8),
-                          Wrap(spacing: 4, runSpacing: 10, children: [for (final u in listeners) _tile(u as Map, 24)]),
-                        ]),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-                        decoration: BoxDecoration(color: AppColors.cream, border: Border(top: BorderSide(color: AppColors.darkBeige))),
-                        child: SafeArea(
-                          top: false,
-                          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                            if (canSpeak) ...[
-                              FilledButton.icon(
-                                style: FilledButton.styleFrom(backgroundColor: _micOn ? const Color(0xFF2E9E5B) : AppColors.copper, foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 14)),
-                                onPressed: () => _setMic(!_micOn),
-                                icon: Icon(_micOn ? Icons.mic : Icons.mic_off),
-                                label: Text(_micOn ? 'أنت تتحدث' : 'ميكروفونك مكتوم', style: GoogleFonts.cairo(fontWeight: FontWeight.w900)),
-                              ),
-                              if (_role == 'speaker') ...[
-                                const SizedBox(width: 10),
-                                OutlinedButton(
-                                  onPressed: () => _vpost('/voice/${widget.roomId}/demote', {'user_id': _meId}),
-                                  child: Text('انزل من المنصة', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
-                                ),
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                              child: Align(alignment: Alignment.centerRight, child: Text(_info!['description'].toString(), style: GoogleFonts.cairo(fontSize: 13, color: Colors.white60))),
+                            ),
+                          Expanded(
+                            child: ListView(padding: const EdgeInsets.fromLTRB(16, 10, 16, 20), children: [
+                              Center(child: Wrap(alignment: WrapAlignment.center, spacing: 10, runSpacing: 18, children: [for (final u in stage) _tile(u as Map, 38)])),
+                              const SizedBox(height: 28),
+                              if (listeners.isNotEmpty) ...[
+                                Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: Text('المستمعون · ${listeners.length}', style: GoogleFonts.cairo(fontWeight: FontWeight.w800, fontSize: 13, color: Colors.white54))),
+                                const SizedBox(height: 12),
+                                Wrap(alignment: WrapAlignment.start, spacing: 2, runSpacing: 14, children: [for (final u in listeners) _tile(u as Map, 27)]),
                               ],
-                            ] else
-                              FilledButton.icon(
-                                style: FilledButton.styleFrom(backgroundColor: _hand ? AppColors.darkBrown : AppColors.copper, foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 14)),
-                                onPressed: _toggleHand,
-                                icon: const Text('✋', style: TextStyle(fontSize: 18)),
-                                label: Text(_hand ? 'خفض يدك' : 'ارفع يدك للتحدث', style: GoogleFonts.cairo(fontWeight: FontWeight.w900)),
+                            ]),
+                          ),
+                          Container(
+                            margin: const EdgeInsets.fromLTRB(16, 4, 16, 14),
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                            decoration: BoxDecoration(color: Colors.white.withOpacity(0.08), borderRadius: BorderRadius.circular(36), border: Border.all(color: Colors.white10)),
+                            child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                              GestureDetector(
+                                onTap: _leave,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                                  decoration: BoxDecoration(color: const Color(0x33FF5A5F), borderRadius: BorderRadius.circular(30)),
+                                  child: Text(_role == 'host' ? 'إنهاء' : '✌️ غادر بهدوء', style: GoogleFonts.cairo(fontWeight: FontWeight.w900, color: const Color(0xFFFF8A8E), fontSize: 13)),
+                                ),
                               ),
-                          ]),
-                        ),
-                      ),
-                    ]),
+                              if (canSpeak)
+                                Row(children: [
+                                  if (_role == 'speaker') ...[
+                                    _circle(Icons.arrow_downward_rounded, () => _vpost('/voice/${widget.roomId}/demote', {'user_id': _meId})),
+                                    const SizedBox(width: 12),
+                                  ],
+                                  _circle(_micOn ? Icons.mic_rounded : Icons.mic_off_rounded, () => _setMic(!_micOn),
+                                      bg: _micOn ? _vGreen : AppColors.copper, fg: _micOn ? _vDark1 : Colors.white, size: 62),
+                                ])
+                              else
+                                _circle(Icons.back_hand_rounded, _toggleHand, bg: _hand ? const Color(0xFFFFC857) : const Color(0x22FFFFFF), fg: _hand ? _vDark1 : Colors.white, size: 62),
+                            ]),
+                          ),
+                        ]),
+            ),
+          ),
         ),
       ),
     );
