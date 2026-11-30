@@ -445,6 +445,61 @@ class _VoiceRoomScreenState extends State<VoiceRoomScreen> {
     );
   }
 
+  Future<void> _invite() async {
+    final list = await _vget('/voice/${widget.roomId}/invitable');
+    if (!mounted) return;
+    final people = list is List ? list : [];
+    final sent = <int>{};
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: _vDark2,
+      isScrollControlled: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setS) => Directionality(
+          textDirection: TextDirection.rtl,
+          child: SafeArea(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.65),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                const SizedBox(height: 14),
+                Text('ادعُ للانضمام إلى الغرفة', style: GoogleFonts.cairo(fontWeight: FontWeight.w900, fontSize: 16, color: Colors.white)),
+                const SizedBox(height: 6),
+                Flexible(
+                  child: people.isEmpty
+                      ? Padding(padding: const EdgeInsets.all(28), child: Text('لا يوجد متابِعون أو متابَعون لدعوتهم بعد', style: GoogleFonts.cairo(color: Colors.white60)))
+                      : ListView.builder(
+                          shrinkWrap: true,
+                          itemCount: people.length,
+                          itemBuilder: (_, i) {
+                            final u = people[i] as Map;
+                            final done = sent.contains(u['id']);
+                            return ListTile(
+                              leading: _avatar(u, 20, dark: true),
+                              title: Text(u['name'].toString(), style: GoogleFonts.cairo(color: Colors.white, fontWeight: FontWeight.w700)),
+                              subtitle: Text('@${u['username']}', style: GoogleFonts.cairo(color: Colors.white54, fontSize: 12)),
+                              trailing: FilledButton(
+                                style: FilledButton.styleFrom(backgroundColor: done ? Colors.white24 : AppColors.copper, foregroundColor: Colors.white),
+                                onPressed: done
+                                    ? null
+                                    : () async {
+                                        final r = await _vpost('/voice/${widget.roomId}/invite', {'user_ids': [u['id']]});
+                                        if (r['success'] == true) setS(() => sent.add(u['id'] as int));
+                                      },
+                                child: Text(done ? 'تمت الدعوة ✓' : 'دعوة', style: GoogleFonts.cairo(fontWeight: FontWeight.w900)),
+                              ),
+                            );
+                          },
+                        ),
+                ),
+                const SizedBox(height: 10),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _circle(IconData icon, VoidCallback onTap, {Color bg = const Color(0x22FFFFFF), Color fg = Colors.white, double size = 54}) {
     return GestureDetector(
       onTap: onTap,
@@ -531,6 +586,10 @@ class _VoiceRoomScreenState extends State<VoiceRoomScreen> {
                               ),
                               if (canSpeak)
                                 Row(children: [
+                                  if (_role == 'host') ...[
+                                    _circle(Icons.person_add_alt_1_rounded, _invite),
+                                    const SizedBox(width: 12),
+                                  ],
                                   if (_role == 'speaker') ...[
                                     _circle(Icons.arrow_downward_rounded, () => _vpost('/voice/${widget.roomId}/demote', {'user_id': _meId})),
                                     const SizedBox(width: 12),

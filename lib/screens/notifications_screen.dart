@@ -1,3 +1,4 @@
+import 'voice_rooms_screen.dart';
 import 'ask_writer_screen.dart';
 import '../services/auth_service.dart';
 import 'package:flutter/material.dart';
@@ -107,6 +108,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminSuggestionsScreen()));
     } else if (type == 'admin_signup' || type == 'admin_spam') {
       Navigator.push(context, MaterialPageRoute(builder: (_) => UserProfileScreen(userId: actor['id'], initialUser: actor)));
+    } else if (type == 'room_live' || type == 'room_invite') {
+      final m = RegExp(r'room:(\d+)').firstMatch((notif['note'] ?? '').toString());
+      if (m != null) {
+        Navigator.push(context, MaterialPageRoute(builder: (_) => VoiceRoomScreen(roomId: int.parse(m.group(1)!))));
+      }
     } else if (type == 'question' || type == 'answer') {
       final me = await AuthService.getUser();
       if (!mounted) return;
@@ -171,6 +177,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         return '$name أعاد نشر نصك';
       case 'mention':
         return '$name ذكرك في نص';
+      case 'room_live':
+        return '$name بدأ غرفة صوتية مباشرة';
+      case 'room_invite':
+        return '$name يدعوك للانضمام إلى غرفته الصوتية';
       case 'question':
         return '$name وجّه لك سؤالاً';
       case 'answer':
@@ -212,6 +222,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         return Icons.repeat;
       case 'mention':
         return Icons.alternate_email;
+      case 'room_live':
+      case 'room_invite':
+        return Icons.mic;
       case 'question':
       case 'answer':
         return Icons.question_answer;

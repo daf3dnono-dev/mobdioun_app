@@ -11,6 +11,7 @@ import '../services/auth_service.dart';
 import '../services/message_service.dart';
 import '../utils/app_colors.dart';
 import 'user_profile_screen.dart';
+import 'call_screen.dart';
 import '../widgets/report_sheet.dart';
 
 class ChatScreen extends StatefulWidget {
@@ -214,6 +215,14 @@ class _ChatScreenState extends State<ChatScreen> {
           elevation: 0,
           iconTheme: IconThemeData(color: AppColors.darkBrown),
           actions: [
+            IconButton(
+              tooltip: 'مكالمة صوتية',
+              icon: Icon(Icons.call_outlined, color: AppColors.darkBrown),
+              onPressed: () async {
+                final err = await CallWatcher.dial(context, widget.userId);
+                if (err != null && mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
+              },
+            ),
             PopupMenuButton<String>(
               icon: Icon(Icons.more_vert, color: AppColors.darkBrown),
               onSelected: (v) {

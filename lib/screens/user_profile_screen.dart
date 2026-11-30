@@ -16,7 +16,6 @@ import 'text_detail_screen.dart';
 import 'followers_screen.dart';
 import '../widgets/profile_header.dart';
 import 'chat_screen.dart';
-import 'call_screen.dart';
 import '../widgets/report_sheet.dart';
 
 class UserProfileScreen extends StatefulWidget {
@@ -87,11 +86,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         });
       }
     }
-  }
-
-  Future<void> _call() async {
-    final err = await CallWatcher.dial(context, widget.userId);
-    if (err != null && mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
   }
 
   void _openMessages() {
@@ -170,8 +164,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               ProfileCircleBtn(icon: Icons.chat_bubble_outline, onTap: _openMessages),
-                              const SizedBox(width: 8),
-                              ProfileCircleBtn(icon: Icons.call_outlined, onTap: _call),
                               const SizedBox(width: 8),
                               ProfilePillBtn(
                                 label: _isFollowing ? 'متابَع' : 'متابعة',
