@@ -9,6 +9,10 @@ import 'profile_screen.dart';
 import 'assistant_screen.dart';
 import 'account_setup_screen.dart';
 import 'dart:async';
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
+import 'chat_screen.dart';
 import '../services/message_service.dart';
 
 class MainNavigation extends StatefulWidget {
@@ -62,6 +66,8 @@ class MainNavigationState extends State<MainNavigation> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
+      floatingActionButton: _currentIndex == 3 ? null : _hakeemFab(),
       body: IndexedStack(
         index: _currentIndex,
         children: _screens,
@@ -95,6 +101,32 @@ class MainNavigationState extends State<MainNavigation> {
         ),
       ),
     );
+  }
+
+  Widget _hakeemFab() {
+    return FloatingActionButton(
+      heroTag: 'hakeemFab',
+      mini: true,
+      backgroundColor: AppColors.cream,
+      elevation: 4,
+      tooltip: 'حكيم',
+      onPressed: _openHakeem,
+      child: ClipOval(child: Image.asset('assets/images/logo.png', width: 36, height: 36, fit: BoxFit.cover)),
+    );
+  }
+
+  Future<void> _openHakeem() async {
+    try {
+      final tk = (await SharedPreferences.getInstance()).getString('access_token');
+      final r = await http.get(Uri.parse('${AppConstants.apiUrl}/messages/hakeem'), headers: {if (tk != null) 'Authorization': 'Bearer $tk'}).timeout(const Duration(seconds: 10));
+      if (r.statusCode == 200) {
+        final u = jsonDecode(r.body) as Map<String, dynamic>;
+        if (!mounted) return;
+        Navigator.push(context, MaterialPageRoute(builder: (_) => ChatScreen(userId: u['id'], user: u)));
+        return;
+      }
+    } catch (_) {}
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تعذّر فتح حكيم الآن')));
   }
 
   Widget _buildNavItem(int index, IconData icon, IconData activeIcon, String label) {
