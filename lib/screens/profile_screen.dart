@@ -15,6 +15,7 @@ import 'login_screen.dart';
 import 'edit_profile_screen.dart';
 import 'admin_screen.dart';
 import 'settings_screen.dart';
+import 'writer_stats_screen.dart';
 import 'suggestion_screen.dart';
 import 'text_detail_screen.dart';
 import '../widgets/quote_card.dart';
@@ -267,6 +268,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             _menuOption(Icons.settings_outlined, 'الإعدادات', () {
               Navigator.pop(context);
               Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsScreen()));
+            }),
+            _menuOption(Icons.insights_outlined, 'إحصائياتي ككاتب', () {
+              Navigator.pop(context);
+              Navigator.push(context, MaterialPageRoute(builder: (_) => const WriterStatsScreen()));
             }),
             _menuOption(Icons.lightbulb_outline, 'صندوق المقترحات', () {
               Navigator.pop(context);
