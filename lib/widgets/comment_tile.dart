@@ -1,3 +1,4 @@
+import 'text_link_card.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../screens/user_profile_screen.dart';
@@ -228,6 +229,8 @@ class _CommentTileState extends State<CommentTile> {
             textAlign: TextAlign.right,
           ),
         ),
+        if (TextLinkCard.idIn(c['content']) != null)
+          TextLinkCard(textId: TextLinkCard.idIn(c['content'])!),
         const SizedBox(height: 6),
         Row(children: [
           InkWell(

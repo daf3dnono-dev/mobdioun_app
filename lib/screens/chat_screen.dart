@@ -1,3 +1,4 @@
+import '../widgets/text_link_card.dart';
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -381,6 +382,8 @@ class _ChatScreenState extends State<ChatScreen> {
                                               color: mine
                                                   ? AppColors.lightBeige
                                                   : AppColors.darkBrown)),
+                                      if (m['deleted'] != true && TextLinkCard.idIn(m['content']) != null)
+                                        TextLinkCard(key: ValueKey('tl${m['id']}'), textId: TextLinkCard.idIn(m['content'])!),
                                       const SizedBox(height: 2),
                                       Row(mainAxisSize: MainAxisSize.min, children: [
                                         Text(_time(m['created_at']),
