@@ -64,13 +64,6 @@ class SettingsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           _settingItem(
-            icon: Icons.language,
-            title: 'اللغة',
-            subtitle: 'العربية',
-            onTap: () => _showComingSoon(context, 'تغيير اللغة'),
-          ),
-          const SizedBox(height: 8),
-          _settingItem(
             icon: Icons.notifications_outlined,
             title: 'الإشعارات',
             subtitle: 'تحكم في أنواع الإشعارات',

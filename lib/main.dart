@@ -115,7 +115,6 @@ class MobdiounApp extends StatelessWidget {
       ],
       supportedLocales: const [
         Locale('ar', 'SA'),
-        Locale('en', 'US'),
       ],
       locale: const Locale('ar', 'SA'),
       builder: (context, child) {
