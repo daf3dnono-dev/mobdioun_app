@@ -13,6 +13,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'chat_screen.dart';
+import 'call_screen.dart';
 import '../services/message_service.dart';
 
 class MainNavigation extends StatefulWidget {
@@ -40,6 +41,7 @@ class MainNavigationState extends State<MainNavigation> {
   void initState() {
     super.initState();
     _refreshUnread();
+    CallWatcher.start();
     _unreadTimer = Timer.periodic(const Duration(seconds: 20), (_) => _refreshUnread());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -55,6 +57,7 @@ class MainNavigationState extends State<MainNavigation> {
   @override
   void dispose() {
     _unreadTimer?.cancel();
+    CallWatcher.stop();
     super.dispose();
   }
 
