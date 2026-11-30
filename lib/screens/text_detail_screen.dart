@@ -1,3 +1,4 @@
+import 'package:flutter_tts/flutter_tts.dart';
 import '../widgets/generated_cover.dart';
 import '../widgets/poem_view.dart';
 import 'dart:async';
@@ -135,6 +136,52 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
 
   final ScrollController _scroll = ScrollController();
   Map? _fullText;
+  FlutterTts? _tts;
+  bool _speaking = false;
+
+  Future<void> _toggleListen(String content) async {
+    if (_speaking) {
+      _speaking = false;
+      await _tts?.stop();
+      if (mounted) setState(() {});
+      return;
+    }
+    final title = (widget.text['title'] ?? '').toString();
+    final body = (_fullText?['content'] ?? content)
+        .toString()
+        .replaceAll('**', '')
+        .replaceAll('__', '')
+        .replaceAll(' * ', '، ');
+    final chunks = <String>[];
+    final all = title.isEmpty ? body : '$title.\n$body';
+    for (final para in all.split(RegExp(r'\n+'))) {
+      var rest = para.trim();
+      while (rest.length > 1500) {
+        var cut = rest.lastIndexOf(RegExp(r'[.،؟!\s]'), 1500);
+        if (cut < 200) cut = 1500;
+        chunks.add(rest.substring(0, cut));
+        rest = rest.substring(cut).trim();
+      }
+      if (rest.isNotEmpty) chunks.add(rest);
+    }
+    if (chunks.isEmpty) return;
+    final tts = _tts ??= FlutterTts();
+    try {
+      await tts.setLanguage('ar');
+      await tts.setSpeechRate(0.42);
+      await tts.awaitSpeakCompletion(true);
+    } catch (_) {}
+    setState(() => _speaking = true);
+    for (final c in chunks) {
+      if (!_speaking || !mounted) break;
+      try {
+        await tts.speak(c);
+      } catch (_) {
+        break;
+      }
+    }
+    if (mounted) setState(() => _speaking = false);
+  }
   double _restorePct = 0;
   bool _restored = false;
   double _pct = 0;
@@ -165,6 +212,8 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
     if (_restored && widget.text['id'] != null && _longEnough) {
       ReadingProgress.save(_fullText ?? widget.text, _pct);
     }
+    _speaking = false;
+    _tts?.stop();
     _liveTimer?.cancel();
     _scroll.dispose();
     _commentController.dispose();
@@ -471,6 +520,11 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
         ),
         centerTitle: true,
         actions: [
+          IconButton(
+            tooltip: _speaking ? 'إيقاف الاستماع' : 'استمع للنص',
+            icon: Icon(_speaking ? Icons.stop_circle_outlined : Icons.headphones_outlined, color: AppColors.darkBrown),
+            onPressed: () => _toggleListen(content.toString()),
+          ),
           IconButton(
             tooltip: 'وضع القراءة',
             icon:  Icon(Icons.text_fields, color: AppColors.darkBrown),
