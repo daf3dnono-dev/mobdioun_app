@@ -12,6 +12,7 @@ import '../services/message_service.dart';
 import '../utils/app_colors.dart';
 import 'user_profile_screen.dart';
 import 'call_screen.dart';
+import 'voice_rooms_screen.dart';
 import '../widgets/report_sheet.dart';
 
 class ChatScreen extends StatefulWidget {
@@ -203,6 +204,38 @@ class _ChatScreenState extends State<ChatScreen> {
     return null;
   }
 
+  Widget _roomCard(String content) {
+    final id = int.parse(RegExp(r'\[\[room:(\d+)\]\]').firstMatch(content)!.group(1)!);
+    final title = content.replaceAll(RegExp(r'\s*\[\[room:\d+\]\]'), '').replaceFirst('🎙️ دعوة إلى غرفة صوتية:', '').trim();
+    return GestureDetector(
+      onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => VoiceRoomScreen(roomId: id))),
+      child: Container(
+        width: 230,
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(colors: [Color(0xFF1B120E), Color(0xFF3A241A)], begin: Alignment.topRight, end: Alignment.bottomLeft),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            const Icon(Icons.mic, color: Color(0xFFC47B4A), size: 18),
+            const SizedBox(width: 6),
+            Text('دعوة إلى غرفة صوتية', style: GoogleFonts.cairo(fontSize: 12, color: const Color(0xFFC47B4A), fontWeight: FontWeight.w700)),
+          ]),
+          const SizedBox(height: 6),
+          Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: GoogleFonts.cairo(fontSize: 15, color: Colors.white, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 10),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            decoration: BoxDecoration(color: const Color(0xFFC47B4A), borderRadius: BorderRadius.circular(10)),
+            child: Center(child: Text('انضم الآن', style: GoogleFonts.cairo(fontSize: 13, color: Colors.white, fontWeight: FontWeight.w700))),
+          ),
+        ]),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final name = (_other?['full_name'] ?? _other?['username'] ?? '').toString();
@@ -383,6 +416,8 @@ class _ChatScreenState extends State<ChatScreen> {
                                                 fontSize: 13,
                                                 fontStyle: FontStyle.italic,
                                                 color: (mine ? AppColors.lightBeige : AppColors.mediumBrown).withValues(alpha: 0.7)))
+                                      else if (RegExp(r'\[\[room:(\d+)\]\]').hasMatch((m['content'] ?? '').toString()))
+                                        _roomCard(m['content'].toString())
                                       else if ((m['content'] ?? '').toString().isNotEmpty)
                                       Text(m['content'] ?? '',
                                           style: GoogleFonts.cairo(
