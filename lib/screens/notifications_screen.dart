@@ -212,6 +212,20 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         return 'عضو جديد انضم: $name';
       case 'admin_spam':
         return '$name تجاوز حدود النشر (احتمال سبام)';
+      case 'announcement':
+        return 'إعلان من إدارة مبدعون';
+      case 'report_resolved':
+        return 'تمت مراجعة بلاغك';
+      case 'mod_takedown':
+        return 'سحبت الإدارة أحد نصوصك لمخالفة القواعد';
+      case 'mod_voiceban':
+        return 'تم حظرك مؤقتاً من الغرف الصوتية';
+      case 'mod_voiceban_lift':
+        return 'رُفع حظر الغرف الصوتية عنك';
+      case 'mod_moderator':
+        return 'منحتك الإدارة صلاحية المشرف';
+      case 'mod_moderator_off':
+        return 'سُحبت عنك صلاحية المشرف';
       default:
         return 'إشعار جديد';
     }
@@ -249,6 +263,19 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         return Icons.timer_outlined;
       case 'mod_lift':
         return Icons.lock_open;
+      case 'announcement':
+        return Icons.campaign_outlined;
+      case 'report_resolved':
+        return Icons.task_alt;
+      case 'mod_takedown':
+        return Icons.remove_circle_outline;
+      case 'mod_voiceban':
+        return Icons.mic_off_outlined;
+      case 'mod_voiceban_lift':
+        return Icons.mic_none;
+      case 'mod_moderator':
+      case 'mod_moderator_off':
+        return Icons.shield_outlined;
       case 'admin_report':
         return Icons.flag;
       case 'ticket_reply':

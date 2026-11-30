@@ -169,10 +169,37 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
   }
 
   Future<void> _ignoreReport(int reportId) async {
-    final success = await AdminService.resolveReport(reportId);
+    final noteC = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: Text('حلّ البلاغ', style: GoogleFonts.cairo(fontWeight: FontWeight.w800)),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text('سيصل للمبلّغ إشعار بأن بلاغه رُوجع.', style: GoogleFonts.cairo(fontSize: 12)),
+            const SizedBox(height: 8),
+            TextField(
+              controller: noteC,
+              maxLines: 2,
+              decoration: const InputDecoration(
+                hintText: 'ملاحظة للمبلّغ (اختياري)',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('إلغاء')),
+            TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('تأكيد')),
+          ],
+        ),
+      ),
+    );
+    if (ok != true) return;
+    final success = await AdminService.resolveReportWithNote(reportId, noteC.text.trim());
     if (success && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('تم تجاهل البلاغ', style: GoogleFonts.cairo()), backgroundColor: AppColors.darkBrown),
+        SnackBar(content: Text('تم حلّ البلاغ', style: GoogleFonts.cairo()), backgroundColor: AppColors.darkBrown),
       );
       _load();
     }

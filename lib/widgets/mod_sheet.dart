@@ -25,7 +25,15 @@ class ModSheet extends StatefulWidget {
 
 class _ModSheetState extends State<ModSheet> {
   Map<String, dynamic>? _h;
+  List<dynamic> _notes = [];
   bool _busy = false;
+  final _noteC = TextEditingController();
+
+  @override
+  void dispose() {
+    _noteC.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -35,7 +43,50 @@ class _ModSheetState extends State<ModSheet> {
 
   Future<void> _load() async {
     final h = await AdminService.modHistory(widget.userId);
-    if (mounted) setState(() => _h = h);
+    final n = await AdminService.adminNotes(widget.userId);
+    if (mounted) setState(() { _h = h; _notes = n; });
+  }
+
+  Future<void> _toggleModerator() async {
+    final isMod = _h?['role'] == 'moderator';
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: Text(isMod ? 'سحب صلاحية المشرف' : 'منح صلاحية المشرف',
+              style: GoogleFonts.cairo(fontWeight: FontWeight.w800)),
+          content: Text(
+              isMod
+                  ? 'سيتم سحب صلاحية المشرف من @${widget.username}.'
+                  : 'المشرف يستطيع مراجعة البلاغات وسحب المحتوى المخالف فقط، بلا عقوبات ولا بث. منح @${widget.username} صلاحية المشرف؟',
+              style: GoogleFonts.cairo()),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('إلغاء')),
+            TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('تأكيد')),
+          ],
+        ),
+      ),
+    );
+    if (ok != true) return;
+    setState(() => _busy = true);
+    final r = await AdminService.toggleModerator(widget.userId);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(r['success'] == true ? 'تم' : (r['message'] ?? 'تعذّر التنفيذ'))));
+    _load();
+  }
+
+  Future<void> _addNote() async {
+    final note = _noteC.text.trim();
+    if (note.isEmpty) return;
+    setState(() => _busy = true);
+    final err = await AdminService.addAdminNote(widget.userId, note);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (err == null) _noteC.clear();
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err ?? 'تم حفظ الملاحظة')));
+    _load();
   }
 
   static const _kinds = {
@@ -44,6 +95,11 @@ class _ModSheetState extends State<ModSheet> {
     'unsuspend': ['رفع الإيقاف', Icons.lock_open],
     'ban': ['حظر', Icons.block],
     'unban': ['رفع الحظر', Icons.lock_open],
+    'voice_ban': ['حظر الغرف الصوتية', Icons.mic_off_outlined],
+    'voice_unban': ['رفع حظر الغرف', Icons.mic_none],
+    'takedown': ['سحب محتوى', Icons.remove_circle_outline],
+    'moderator_grant': ['منح صلاحية المشرف', Icons.shield_outlined],
+    'moderator_revoke': ['سحب صلاحية المشرف', Icons.shield_outlined],
   };
 
   Future<void> _run(String action, {String? title, bool needReason = true, bool needHours = false}) async {
@@ -111,6 +167,9 @@ class _ModSheetState extends State<ModSheet> {
     final h = _h;
     final banned = h?['is_banned'] == true;
     final susp = h?['suspended'] == true;
+    final isMod = h?['role'] == 'moderator';
+    final isAdminRole = h?['role'] == 'admin';
+    final voiceBanned = h?['voice_banned_until'] != null;
     return Directionality(
       textDirection: TextDirection.rtl,
       child: SafeArea(
@@ -126,11 +185,15 @@ class _ModSheetState extends State<ModSheet> {
                 const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator()))
               else ...[
                 Text(
-                  banned
-                      ? 'الحالة: محظور · ${h['ban_reason'] ?? ''}'
-                      : susp
-                          ? 'الحالة: موقوف حتى ${_date(h['suspended_until'])}'
-                          : 'الحالة: عادي · ${h['warnings']} تحذير',
+                  [
+                    banned
+                        ? 'محظور · ${h['ban_reason'] ?? ''}'
+                        : susp
+                            ? 'موقوف حتى ${_date(h['suspended_until'])}'
+                            : 'عادي · ${h['warnings']} تحذير',
+                    if (isAdminRole) 'أدمن' else if (isMod) 'مشرف',
+                    if (voiceBanned) 'محظور من الغرف حتى ${_date(h['voice_banned_until'])}',
+                  ].join(' · '),
                   style: GoogleFonts.cairo(
                       fontSize: 13, fontWeight: FontWeight.w700, color: banned || susp ? AppColors.error : AppColors.copper),
                 ),
@@ -143,6 +206,14 @@ class _ModSheetState extends State<ModSheet> {
                     _btn('رفع الإيقاف', Icons.lock_open, () => _run('unsuspend', title: 'رفع الإيقاف', needReason: false)),
                   if (!banned) _btn('حظر', Icons.block, () => _run('ban', title: 'حظر الحساب', ), danger: true),
                   if (banned) _btn('رفع الحظر', Icons.lock_open, () => _run('unban', title: 'رفع الحظر', needReason: false)),
+                  if (!voiceBanned)
+                    _btn('حظر الغرف الصوتية', Icons.mic_off_outlined,
+                        () => _run('voice-ban', title: 'حظر من الغرف الصوتية', needHours: true))
+                  else
+                    _btn('رفع حظر الغرف', Icons.mic_none,
+                        () => _run('voice-unban', title: 'رفع حظر الغرف الصوتية', needReason: false)),
+                  if (!isAdminRole)
+                    _btn(isMod ? 'سحب صلاحية المشرف' : 'منح صلاحية المشرف', Icons.shield_outlined, _toggleModerator),
                 ]),
                 if (_busy) const Padding(padding: EdgeInsets.only(top: 8), child: LinearProgressIndicator()),
                 const SizedBox(height: 14),
@@ -164,6 +235,57 @@ class _ModSheetState extends State<ModSheet> {
                                     style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.darkBrown)),
                                 subtitle: Text('${a['reason'] ?? ''}\n${_date(a['created_at'])} · بواسطة ${a['admin']}',
                                     style: GoogleFonts.cairo(fontSize: 11, color: AppColors.mediumBrown)),
+                              ),
+                          ],
+                        ),
+                ),
+                const SizedBox(height: 14),
+                Text('ملاحظات الإدارة', style: GoogleFonts.cairo(fontWeight: FontWeight.w800, color: AppColors.darkBrown)),
+                const SizedBox(height: 6),
+                Row(children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _noteC,
+                      maxLines: 2,
+                      minLines: 1,
+                      decoration: const InputDecoration(
+                        hintText: 'ملاحظة داخلية عن العضو (لا يراها)',
+                        border: OutlineInputBorder(),
+                        isDense: true,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton(onPressed: _busy ? null : _addNote, icon: Icon(Icons.send, color: AppColors.copper)),
+                ]),
+                const SizedBox(height: 6),
+                Flexible(
+                  child: _notes.isEmpty
+                      ? Text('لا ملاحظات', style: GoogleFonts.cairo(fontSize: 12, color: AppColors.mediumBrown))
+                      : ListView(
+                          shrinkWrap: true,
+                          children: [
+                            for (final n in _notes)
+                              ListTile(
+                                dense: true,
+                                contentPadding: EdgeInsets.zero,
+                                leading: Icon(Icons.sticky_note_2_outlined, color: AppColors.copper, size: 20),
+                                title: Text('${n['note']}',
+                                    style: GoogleFonts.cairo(fontSize: 13, color: AppColors.darkBrown)),
+                                subtitle: Text('${_date(n['created_at'])} · بواسطة ${n['admin']}',
+                                    style: GoogleFonts.cairo(fontSize: 11, color: AppColors.mediumBrown)),
+                                trailing: IconButton(
+                                  icon: Icon(Icons.delete_outline, size: 18, color: AppColors.error),
+                                  onPressed: _busy
+                                      ? null
+                                      : () async {
+                                          setState(() => _busy = true);
+                                          await AdminService.deleteAdminNote(widget.userId, n['id'] as int);
+                                          if (!mounted) return;
+                                          setState(() => _busy = false);
+                                          _load();
+                                        },
+                                ),
                               ),
                           ],
                         ),

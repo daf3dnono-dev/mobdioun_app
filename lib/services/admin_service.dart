@@ -301,6 +301,136 @@ class AdminService {
     return null;
   }
 
+  // ===== الدفعة الموسّعة: مشرف / حظر غرف / سحب محتوى / بث / سجل / ملاحظات =====
+
+  /// منح/سحب صلاحية مشرف. يرجع {success, role} أو {success:false, message}
+  static Future<Map<String, dynamic>> toggleModerator(int userId) async {
+    final token = await _getToken();
+    if (token == null) return {'success': false, 'message': 'غير مسجّل'};
+    try {
+      final r = await http.post(Uri.parse('${AppConstants.apiUrl}/admin/users/$userId/toggle-moderator'),
+          headers: {'Authorization': 'Bearer $token'}).timeout(const Duration(seconds: 15));
+      if (r.statusCode == 200) {
+        final d = jsonDecode(utf8.decode(r.bodyBytes));
+        return {'success': true, 'role': d['role']};
+      }
+      final d = jsonDecode(utf8.decode(r.bodyBytes));
+      return {'success': false, 'message': d['detail'] is String ? d['detail'] : 'تعذّر التنفيذ'};
+    } catch (e) {
+      return {'success': false, 'message': 'تعذّر الاتصال بالسيرفر'};
+    }
+  }
+
+  /// حظر من الغرف الصوتية (action: voice-ban | voice-unban). يرجع null لو نجح أو رسالة الخطأ.
+  static Future<String?> voiceBanAction(int userId, String action, {String reason = '', int? hours}) async {
+    return modAction(userId, action, reason: reason, hours: hours);
+  }
+
+  /// سحب نص مخالف مع سبب يصل لصاحبه. يرجع null لو نجح أو رسالة الخطأ.
+  static Future<String?> takedownText(int textId, String reason) async {
+    final token = await _getToken();
+    if (token == null) return 'غير مسجّل';
+    try {
+      final r = await http.post(Uri.parse('${AppConstants.apiUrl}/admin/texts/$textId/takedown'),
+          headers: {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'},
+          body: jsonEncode({'reason': reason})).timeout(const Duration(seconds: 15));
+      if (r.statusCode == 200) return null;
+      final d = jsonDecode(utf8.decode(r.bodyBytes));
+      return d['detail'] is String ? d['detail'] : 'تعذّر التنفيذ';
+    } catch (e) {
+      return 'تعذّر الاتصال بالسيرفر';
+    }
+  }
+
+  /// إعلان عام (kind: announce) أو رسالة جماعية خاصة (kind: broadcast-dm). يرجع (null, count) أو (خطأ, 0).
+  static Future<(String?, int)> broadcast(String kind, String content) async {
+    final token = await _getToken();
+    if (token == null) return ('غير مسجّل', 0);
+    try {
+      final r = await http.post(Uri.parse('${AppConstants.apiUrl}/admin/$kind'),
+          headers: {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'},
+          body: jsonEncode({'content': content})).timeout(const Duration(seconds: 30));
+      if (r.statusCode == 200) {
+        final d = jsonDecode(utf8.decode(r.bodyBytes));
+        final c = (d['count'] as num?)?.toInt() ?? 0;
+        return (null, c);
+      }
+      final d = jsonDecode(utf8.decode(r.bodyBytes));
+      return (d['detail'] is String ? d['detail'] as String : 'تعذّر الإرسال', 0);
+    } catch (e) {
+      return ('تعذّر الاتصال بالسيرفر', 0);
+    }
+  }
+
+  /// سجل إجراءات الإشراف العام.
+  static Future<List<dynamic>> modLog({int limit = 150}) async {
+    final token = await _getToken();
+    if (token == null) return [];
+    try {
+      final r = await http.get(Uri.parse('${AppConstants.apiUrl}/admin/mod-log?limit=$limit'),
+          headers: {'Authorization': 'Bearer $token'}).timeout(const Duration(seconds: 15));
+      if (r.statusCode == 200) return jsonDecode(utf8.decode(r.bodyBytes));
+    } catch (e) {
+      developer.log('Error: $e', name: 'AdminService');
+    }
+    return [];
+  }
+
+  /// ملاحظات الإدارة على عضو.
+  static Future<List<dynamic>> adminNotes(int userId) async {
+    final token = await _getToken();
+    if (token == null) return [];
+    try {
+      final r = await http.get(Uri.parse('${AppConstants.apiUrl}/admin/users/$userId/notes'),
+          headers: {'Authorization': 'Bearer $token'}).timeout(const Duration(seconds: 15));
+      if (r.statusCode == 200) return jsonDecode(utf8.decode(r.bodyBytes));
+    } catch (e) {
+      developer.log('Error: $e', name: 'AdminService');
+    }
+    return [];
+  }
+
+  static Future<String?> addAdminNote(int userId, String note) async {
+    final token = await _getToken();
+    if (token == null) return 'غير مسجّل';
+    try {
+      final r = await http.post(Uri.parse('${AppConstants.apiUrl}/admin/users/$userId/notes'),
+          headers: {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'},
+          body: jsonEncode({'note': note})).timeout(const Duration(seconds: 15));
+      if (r.statusCode == 201 || r.statusCode == 200) return null;
+      final d = jsonDecode(utf8.decode(r.bodyBytes));
+      return d['detail'] is String ? d['detail'] : 'تعذّر الحفظ';
+    } catch (e) {
+      return 'تعذّر الاتصال بالسيرفر';
+    }
+  }
+
+  static Future<bool> deleteAdminNote(int userId, int noteId) async {
+    final token = await _getToken();
+    if (token == null) return false;
+    try {
+      final r = await http.delete(Uri.parse('${AppConstants.apiUrl}/admin/users/$userId/notes/$noteId'),
+          headers: {'Authorization': 'Bearer $token'}).timeout(const Duration(seconds: 10));
+      return r.statusCode == 204;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /// حلّ البلاغ مع ملاحظة اختيارية تصل للمبلّغ.
+  static Future<bool> resolveReportWithNote(int reportId, String note) async {
+    final token = await _getToken();
+    if (token == null) return false;
+    try {
+      final r = await http.patch(Uri.parse('${AppConstants.apiUrl}/admin/reports/$reportId/resolve'),
+          headers: {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'},
+          body: jsonEncode({'note': note})).timeout(const Duration(seconds: 10));
+      return r.statusCode == 200;
+    } catch (e) {
+      return false;
+    }
+  }
+
   /// action: warn | suspend | unsuspend | ban | unban . يرجع null لو نجح أو رسالة الخطأ.
   static Future<String?> modAction(int userId, String action, {String reason = '', int? hours}) async {
     final token = await _getToken();

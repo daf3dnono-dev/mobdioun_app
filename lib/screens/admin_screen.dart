@@ -6,6 +6,8 @@ import '../services/admin_service.dart';
 import 'admin_suggestions_screen.dart';
 import 'admin_reports_screen.dart';
 import 'admin_stats_screen.dart';
+import 'admin_broadcast_screen.dart';
+import 'admin_mod_log_screen.dart';
 
 class AdminScreen extends StatefulWidget {
   const AdminScreen({super.key});
@@ -229,6 +231,22 @@ class _AdminScreenState extends State<AdminScreen> {
               MaterialPageRoute(builder: (_) => const AdminSuggestionsScreen()),
             ),
           ),
+          IconButton(
+            icon:  Icon(Icons.campaign_outlined, color: AppColors.darkBrown),
+            tooltip: 'البث الجماعي',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const AdminBroadcastScreen()),
+            ),
+          ),
+          IconButton(
+            icon:  Icon(Icons.receipt_long_outlined, color: AppColors.darkBrown),
+            tooltip: 'سجل الإشراف',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const AdminModLogScreen()),
+            ),
+          ),
         ],
       ),
       body: Column(
@@ -360,7 +378,7 @@ class _AdminScreenState extends State<AdminScreen> {
     final user = _users[index];
     final fullName = user['full_name'] ?? user['username'] ?? 'المستخدم';
     final isAdmin = (user['role']?.toString().toUpperCase()) == 'ADMIN';
-    
+
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => Dialog(
@@ -417,12 +435,58 @@ class _AdminScreenState extends State<AdminScreen> {
     }
   }
 
+  Future<void> _toggleModerator(int index) async {
+    final user = _users[index];
+    final fullName = user['full_name'] ?? user['username'] ?? '';
+    final isMod = (user['role']?.toString().toUpperCase()) == 'MODERATOR';
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.paperWhite,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Text(
+          isMod ? 'سحب صلاحية المشرف من $fullName؟' : 'منح $fullName صلاحية المشرف؟',
+          style: GoogleFonts.cairo(fontWeight: FontWeight.w800, color: AppColors.darkBrown),
+          textAlign: TextAlign.center,
+        ),
+        content: Text(
+          'المشرف يراجع البلاغات ويسحب المحتوى المخالف فقط، بلا عقوبات ولا بث.',
+          style: GoogleFonts.cairo(color: AppColors.mediumBrown, fontSize: 13),
+          textAlign: TextAlign.center,
+        ),
+        actions: [
+          Row(children: [
+            Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(context, false), child: Text('إلغاء', style: GoogleFonts.cairo(color: AppColors.darkBrown)))),
+            const SizedBox(width: 8),
+            Expanded(
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(backgroundColor: AppColors.copper),
+                onPressed: () => Navigator.pop(context, true),
+                child: Text('تأكيد', style: GoogleFonts.cairo(color: AppColors.onAccent)),
+              ),
+            ),
+          ]),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    final result = await AdminService.toggleModerator(user['id']);
+    if (!mounted) return;
+    if (result['success'] == true) {
+      setState(() => _users[index]['role'] = result['role']);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تم', style: GoogleFonts.cairo())));
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(result['message'] ?? 'تعذّر التنفيذ', style: GoogleFonts.cairo())));
+    }
+  }
+
   Widget _buildUserCard(Map<String, dynamic> user, int index) {
     final isVerified = user['is_verified'] == true;
     final isFeatured = user['is_featured'] == true;
     final isActive = user['is_active'] == true;
     final avatarUrl = user['avatar_url'];
     final isAdmin = (user['role']?.toString().toUpperCase()) == 'ADMIN';
+    final isMod = (user['role']?.toString().toUpperCase()) == 'MODERATOR';
 
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
@@ -548,6 +612,13 @@ class _AdminScreenState extends State<AdminScreen> {
                 color: isAdmin ? AppColors.darkBrown : AppColors.mediumBrown,
                 onTap: () => _toggleAdmin(index),
               ),
+              if (!isAdmin)
+                _adminAction(
+                  icon: isMod ? Icons.shield : Icons.shield_outlined,
+                  label: isMod ? 'إلغاء مشرف' : 'منح مشرف',
+                  color: isMod ? AppColors.copper : AppColors.mediumBrown,
+                  onTap: () => _toggleModerator(index),
+                ),
             ],
           ),
         ],
