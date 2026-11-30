@@ -9,6 +9,7 @@ import 'package:http/http.dart' as http;
 import 'package:livekit_client/livekit_client.dart' as lk;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../services/auth_client.dart';
+import '../services/call_push.dart';
 import '../utils/app_colors.dart';
 
 Future<Map<String, String>> _ch() async {
@@ -39,6 +40,22 @@ class CallWatcher {
   static bool _busy = false;
 
   static StreamSubscription? _ev;
+
+  /// فتح شاشة الرنين من إشعار الدفع (شاشة القفل / الإجراءات).
+  static void openFromPush(Map<String, dynamic> extra, {String? action}) {
+    final id = int.tryParse('${extra['call_id']}');
+    if (id == null) return;
+    if (action == 'decline') {
+      _cReq('POST', '/calls/$id/decline');
+      CallPush.cancelRing(id);
+      return;
+    }
+    if (_shownId == id) return;
+    _shownId = id;
+    final user = {'id': int.tryParse('${extra['caller_id']}'), 'name': extra['name'], 'avatar_url': extra['avatar_url']};
+    appNavigatorKey.currentState?.push(MaterialPageRoute(
+        fullscreenDialog: true, builder: (_) => CallScreen(callId: id, user: user, incoming: true, autoAccept: action == 'accept')));
+  }
 
   static void _openAccepted(Map<String, dynamic>? extra) {
     if (extra == null) return;
@@ -76,6 +93,7 @@ class CallWatcher {
 
   static void start() {
     _bindCallkit();
+    CallPush.checkLaunch();
     _t?.cancel();
     _t = Timer.periodic(const Duration(seconds: 3), (_) => _check());
   }
@@ -127,7 +145,8 @@ class CallScreen extends StatefulWidget {
   State<CallScreen> createState() => _CallScreenState();
 }
 
-class _CallScreenState extends State<CallScreen> {
+class _CallScreenState extends State<CallScreen> with SingleTickerProviderStateMixin {
+  late final AnimationController _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 2400))..repeat();
   // ringing | connecting | active | over
   String _state = 'ringing';
   String _note = '';
@@ -146,6 +165,8 @@ class _CallScreenState extends State<CallScreen> {
 
   @override
   void dispose() {
+    _pulse.dispose();
+    CallPush.cancelRing(widget.callId);
     _poll?.cancel();
     _tick?.cancel();
     _room?.disconnect();
@@ -188,6 +209,7 @@ class _CallScreenState extends State<CallScreen> {
   }
 
   Future<void> _accept() async {
+    CallPush.cancelRing(widget.callId);
     final r = await _cReq('POST', '/calls/${widget.callId}/accept');
     if (r['success'] != true) {
       _finish((r['message'] ?? 'انتهت المكالمة').toString());
@@ -197,6 +219,7 @@ class _CallScreenState extends State<CallScreen> {
   }
 
   Future<void> _decline() async {
+    CallPush.cancelRing(widget.callId);
     _closing = true;
     await _cReq('POST', '/calls/${widget.callId}/decline');
     if (mounted) Navigator.of(context).pop();
@@ -247,7 +270,7 @@ class _CallScreenState extends State<CallScreen> {
     final url = (widget.user['avatar_url'] ?? '').toString();
     final full = url.isEmpty ? null : (url.startsWith('http') ? url : '${AppConstants.baseUrl}$url');
     final ringingIn = widget.incoming && _state == 'ringing';
-    final status = _state == 'active' ? _timer : (_state == 'connecting' ? 'جارٍ الاتصال بالصوت...' : (ringingIn ? 'مكالمة صوتية واردة' : _note));
+    final status = _state == 'active' ? _timer : (_state == 'connecting' ? 'جارٍ الاتصال بالصوت...' : (ringingIn ? 'مكالمة صوتية' : _note));
     return PopScope(
       canPop: _state == 'over',
       child: Directionality(
@@ -258,15 +281,45 @@ class _CallScreenState extends State<CallScreen> {
             decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF3A241A), Color(0xFF1B120E)])),
             child: SafeArea(
               child: Column(children: [
+                const SizedBox(height: 28),
+                Text('مبدعون', style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.w800, color: const Color(0xFFC47B4A), letterSpacing: 0.5)),
                 const Spacer(flex: 2),
-                Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: _state == 'active' ? const Color(0xFF3DDC84) : Colors.white24, width: 3)),
-                  child: CircleAvatar(
-                    radius: 62,
-                    backgroundColor: const Color(0xFF4A3025),
-                    backgroundImage: full != null ? NetworkImage(full) : null,
-                    child: full == null ? Text(name.isEmpty ? '?' : name.characters.first, style: GoogleFonts.cairo(fontSize: 50, fontWeight: FontWeight.w900, color: const Color(0xFFE8B48F))) : null,
+                SizedBox(
+                  width: 300,
+                  height: 300,
+                  child: AnimatedBuilder(
+                    animation: _pulse,
+                    builder: (_, __) => Stack(alignment: Alignment.center, children: [
+                      Container(
+                        width: 260,
+                        height: 260,
+                        decoration: BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(colors: [(_state == 'active' ? const Color(0xFF3DDC84) : const Color(0xFFC47B4A)).withOpacity(0.38), Colors.transparent])),
+                      ),
+                      for (final k in [0.0, 0.33, 0.66])
+                        Builder(builder: (_) {
+                          final t = (_pulse.value + k) % 1.0;
+                          final ringColor = _state == 'active' ? const Color(0xFF3DDC84) : const Color(0xFFC47B4A);
+                          return Container(
+                            width: 140 + 150 * t,
+                            height: 140 + 150 * t,
+                            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: ringColor.withOpacity((1 - t) * 0.55), width: 2)),
+                          );
+                        }),
+                      Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: _state == 'active' ? const Color(0xFF3DDC84) : const Color(0xFFC47B4A), width: 3.5),
+                          boxShadow: [BoxShadow(color: (_state == 'active' ? const Color(0xFF3DDC84) : const Color(0xFFC47B4A)).withOpacity(0.5), blurRadius: 36)],
+                        ),
+                        child: CircleAvatar(
+                          radius: 62,
+                          backgroundColor: const Color(0xFF4A3025),
+                          backgroundImage: full != null ? NetworkImage(full) : null,
+                          child: full == null ? Text(name.isEmpty ? '?' : name.characters.first, style: GoogleFonts.cairo(fontSize: 50, fontWeight: FontWeight.w900, color: const Color(0xFFE8B48F))) : null,
+                        ),
+                      ),
+                    ]),
                   ),
                 ),
                 const SizedBox(height: 22),

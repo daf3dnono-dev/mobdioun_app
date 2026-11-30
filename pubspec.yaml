@@ -23,6 +23,7 @@ dependencies:
   flutter_tts: ^4.2.3
   livekit_client: ^2.14.0
   flutter_callkit_incoming: ^3.1.6
+  flutter_local_notifications: ^19.4.2
 
 dev_dependencies:
   flutter_test:
