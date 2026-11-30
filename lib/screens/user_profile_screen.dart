@@ -53,6 +53,18 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
 
   bool _viewerIsAdmin = false;
 
+  // تاريخ الانضمام عام: نجلبه إن لم يكن في بيانات المستخدم الأولية
+  Future<void> _ensureJoinDate() async {
+    if (_user != null && _user!['created_at'] != null) return;
+    try {
+      final r = await http.get(Uri.parse('${AppConstants.apiUrl}/users/${widget.userId}/joined')).timeout(const Duration(seconds: 8));
+      if (r.statusCode == 200 && mounted) {
+        final d = jsonDecode(r.body);
+        setState(() => _user = {...?_user, 'created_at': d['created_at']});
+      }
+    } catch (_) {}
+  }
+
   Future<void> _checkOwnProfile() async {
     final currentUser = await AuthService.getUser();
     if (currentUser != null && currentUser['id'] == widget.userId) {
@@ -116,6 +128,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           }
           _isLoading = false;
         });
+        _ensureJoinDate();
       }
     } catch (e) {
       if (mounted) setState(() => _isLoading = false);
