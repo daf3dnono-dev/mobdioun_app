@@ -100,26 +100,34 @@ class _VoiceRoomsScreenState extends State<VoiceRoomsScreen> {
   }
 
   Future<void> _create() async {
-    final t = TextEditingController(), d = TextEditingController();
+    final t = TextEditingController(), d = TextEditingController(), pw = TextEditingController();
+    var priv = false;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => Directionality(
         textDirection: TextDirection.rtl,
-        child: AlertDialog(
+        child: StatefulBuilder(builder: (ctx, setD) => AlertDialog(
           title: const Text('ابدأ غرفة صوتية'),
           content: Column(mainAxisSize: MainAxisSize.min, children: [
             TextField(controller: t, maxLength: 100, decoration: const InputDecoration(hintText: 'موضوع الغرفة')),
             TextField(controller: d, maxLength: 300, maxLines: 2, decoration: const InputDecoration(hintText: 'وصف قصير (اختياري)')),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('غرفة خاصة بكلمة سر'),
+              value: priv,
+              onChanged: (v) => setD(() => priv = v),
+            ),
+            if (priv) TextField(controller: pw, maxLength: 40, decoration: const InputDecoration(hintText: 'كلمة السر (٤ أحرف على الأقل)', prefixIcon: Icon(Icons.lock_outline))),
           ]),
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
             TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('ابدأ الآن')),
           ],
-        ),
+        )),
       ),
     );
     if (ok != true) return;
-    final r = await _vpost('/voice', {'title': t.text, 'description': d.text});
+    final r = await _vpost('/voice', {'title': t.text, 'description': d.text, if (priv && pw.text.trim().isNotEmpty) 'password': pw.text.trim()});
     if (!mounted) return;
     if (r['success'] == true) {
       _open((r['data'] as Map)['id'] as int);
@@ -202,6 +210,10 @@ class _VoiceRoomsScreenState extends State<VoiceRoomsScreen> {
                 Text('مباشر', style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.w900, color: _vGreen)),
               ]),
             ),
+            if (r['locked'] == true) ...[
+              const SizedBox(width: 8),
+              const Icon(Icons.lock_rounded, size: 16, color: Color(0xFFE0A47A)),
+            ],
             const Spacer(),
             Icon(Icons.headphones_rounded, size: 16, color: Colors.white54),
             const SizedBox(width: 5),
@@ -260,9 +272,33 @@ class _VoiceRoomScreenState extends State<VoiceRoomScreen> {
     _join();
   }
 
-  Future<void> _join() async {
-    final r = await _vpost('/voice/${widget.roomId}/join');
+  Future<void> _join([String? pw]) async {
+    final r = await _vpost('/voice/${widget.roomId}/join', pw == null ? {} : {'password': pw});
     if (!mounted) return;
+    if (r['success'] != true && (r['message'] == 'password_required' || r['message'] == 'كلمة السر غير صحيحة')) {
+      final c = TextEditingController();
+      final got = await showDialog<String>(
+        context: context,
+        barrierDismissible: false,
+        builder: (ctx) => Directionality(
+          textDirection: TextDirection.rtl,
+          child: AlertDialog(
+            title: const Text('🔒 غرفة خاصة'),
+            content: TextField(controller: c, obscureText: true, autofocus: true, decoration: InputDecoration(hintText: 'كلمة السر', errorText: pw != null ? 'كلمة السر غير صحيحة' : null)),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
+              TextButton(onPressed: () => Navigator.pop(ctx, c.text), child: const Text('دخول')),
+            ],
+          ),
+        ),
+      );
+      if (!mounted) return;
+      if (got == null || got.isEmpty) {
+        Navigator.pop(context);
+        return;
+      }
+      return _join(got);
+    }
     if (r['success'] != true) {
       setState(() {
         _error = (r['message'] ?? 'تعذّر الدخول').toString();
