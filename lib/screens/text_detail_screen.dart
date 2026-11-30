@@ -1,3 +1,4 @@
+import '../widgets/notes_body.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import '../widgets/generated_cover.dart';
 import '../widgets/poem_view.dart';
@@ -664,10 +665,11 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
                             style: _reading.bodyStyle().copyWith(color: _reading.isPlain ? AppColors.darkBrown : _reading.textColor),
                           )
                         else
-                        HashtagText(
-                          text: content,
-                          baseStyle: _reading.bodyStyle().copyWith(color: _reading.isPlain ? AppColors.darkBrown : _reading.textColor),
-                        ),
+                          NotesBody(
+                            textId: widget.text['id'] ?? 0,
+                            text: content,
+                            style: _reading.bodyStyle().copyWith(color: _reading.isPlain ? AppColors.darkBrown : _reading.textColor),
+                          ),
                       ],
                     ),
                   ),
