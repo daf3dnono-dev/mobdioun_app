@@ -1,3 +1,4 @@
+import 'clubs_screen.dart';
 import 'ask_writer_screen.dart';
 import '../widgets/invite_sheet.dart';
 import 'dart:convert';
@@ -274,6 +275,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             _menuOption(Icons.card_giftcard_outlined, 'ادعُ أصدقاءك', () {
               Navigator.pop(context);
               InviteSheet.show(context, (_user?['username'] ?? '').toString());
+            }),
+            _menuOption(Icons.groups_2_outlined, 'أندية القراءة', () {
+              Navigator.pop(context);
+              Navigator.push(context, MaterialPageRoute(builder: (_) => const ClubsScreen()));
             }),
             _menuOption(Icons.question_answer_outlined, 'أسئلة القرّاء لي', () {
               Navigator.pop(context);
