@@ -253,9 +253,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void _showOptionsMenu() {
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: AppColors.paperWhite,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
-      builder: (context) => Padding(
+      builder: (context) => SafeArea(child: SingleChildScrollView(child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -313,7 +315,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             }, isDanger: true),
           ],
         ),
-      ),
+      ))),
     );
   }
 

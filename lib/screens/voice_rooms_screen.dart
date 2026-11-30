@@ -656,8 +656,10 @@ class _VoiceRoomScreenState extends State<VoiceRoomScreen> {
   Future<void> _invite() async {
     final list = await _vget('/voice/${widget.roomId}/invitable');
     if (!mounted) return;
-    final people = list is List ? list : [];
+    var people = list is List ? list : [];
     final sent = <int>{};
+    Timer? deb;
+    final qc = TextEditingController();
     showModalBottomSheet(
       context: context,
       backgroundColor: _vDark2,
@@ -665,16 +667,40 @@ class _VoiceRoomScreenState extends State<VoiceRoomScreen> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setS) => Directionality(
           textDirection: TextDirection.rtl,
-          child: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+            child: SafeArea(
             child: ConstrainedBox(
               constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.65),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 const SizedBox(height: 14),
                 Text('ادعُ للانضمام إلى الغرفة', style: GoogleFonts.cairo(fontWeight: FontWeight.w900, fontSize: 16, color: Colors.white)),
-                const SizedBox(height: 6),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+                  child: TextField(
+                    controller: qc,
+                    style: GoogleFonts.cairo(color: Colors.white),
+                    onChanged: (v) {
+                      deb?.cancel();
+                      deb = Timer(const Duration(milliseconds: 300), () async {
+                        final r = await _vget('/voice/${widget.roomId}/invitable?q=${Uri.encodeQueryComponent(v.trim())}');
+                        if (r is List) setS(() => people = r);
+                      });
+                    },
+                    decoration: InputDecoration(
+                      hintText: 'ابحث بالاسم أو @المعرّف',
+                      hintStyle: GoogleFonts.cairo(color: Colors.white38, fontSize: 13),
+                      prefixIcon: const Icon(Icons.search_rounded, color: Colors.white54),
+                      filled: true,
+                      fillColor: Colors.white.withOpacity(0.08),
+                      contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
+                    ),
+                  ),
+                ),
                 Flexible(
                   child: people.isEmpty
-                      ? Padding(padding: const EdgeInsets.all(28), child: Text('لا يوجد متابِعون أو متابَعون لدعوتهم بعد', style: GoogleFonts.cairo(color: Colors.white60)))
+                      ? Padding(padding: const EdgeInsets.all(28), child: Text('لا توجد نتائج', style: GoogleFonts.cairo(color: Colors.white60)))
                       : ListView.builder(
                           shrinkWrap: true,
                           itemCount: people.length,
@@ -702,6 +728,7 @@ class _VoiceRoomScreenState extends State<VoiceRoomScreen> {
                 const SizedBox(height: 10),
               ]),
             ),
+          ),
           ),
         ),
       ),
