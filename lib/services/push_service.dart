@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../utils/app_colors.dart';
+import '../widgets/in_app_banner.dart';
+import 'auth_client.dart';
 
 final GlobalKey<ScaffoldMessengerState> appMessengerKey = GlobalKey<ScaffoldMessengerState>();
 
@@ -18,12 +20,9 @@ class PushService {
     FirebaseMessaging.onMessage.listen((m) {
       final n = m.notification;
       if (n == null) return;
-      final text = [n.title, n.body].where((e) => e != null && e.isNotEmpty).join(' - ');
-      appMessengerKey.currentState?.showSnackBar(SnackBar(
-        content: Text(text, textDirection: TextDirection.rtl),
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 4),
-      ));
+      final overlay = appNavigatorKey.currentState?.overlay;
+      if (overlay == null) return;
+      InAppBanner.show(overlay, title: n.title ?? 'مبدعون', body: n.body ?? '');
     });
   }
 
