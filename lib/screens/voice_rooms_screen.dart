@@ -290,6 +290,7 @@ class _VoiceRoomScreenState extends State<VoiceRoomScreen> {
     await _refresh();
     _poll = Timer.periodic(const Duration(seconds: 3), (_) => _refresh());
     _pollChat();
+    _reactT = Timer.periodic(const Duration(milliseconds: 1500), (_) => _pollReact());
     _chatT = Timer.periodic(const Duration(seconds: 2), (_) => _pollChat());
   }
 
@@ -371,6 +372,7 @@ class _VoiceRoomScreenState extends State<VoiceRoomScreen> {
   void dispose() {
     _poll?.cancel();
     _chatT?.cancel();
+    _reactT?.cancel();
     if (!_left) {
       _vpost('/voice/${widget.roomId}/leave');
       _room?.disconnect();
@@ -447,6 +449,84 @@ class _VoiceRoomScreenState extends State<VoiceRoomScreen> {
       ),
     );
   }
+
+  // ===== ردود فعل طائرة =====
+  final List<Map> _floats = [];
+  int _reactLast = 0, _fid = 0;
+  Timer? _reactT;
+  static const _emojis = ['👏', '❤️', '🔥', '😂', '😮', '🎉', '🙏', '💯'];
+
+  void _spawn(String e) {
+    final id = _fid++;
+    _floats.add({'id': id, 'e': e, 'x': 0.1 + (id * 37 % 80) / 100.0});
+    if (_floats.length > 30) _floats.removeAt(0);
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _pollReact() async {
+    final r = await _vget('/voice/${widget.roomId}/reactions?after=$_reactLast');
+    if (!mounted || r is! List) return;
+    for (final x in r) {
+      _reactLast = x['id'] as int;
+      if (x['user_id'] != _meId) _spawn(x['emoji'].toString());
+    }
+  }
+
+  void _react(String e) {
+    _spawn(e);
+    _vpost('/voice/${widget.roomId}/react', {'emoji': e});
+  }
+
+  Widget _floatLayer() {
+    return Positioned.fill(
+      child: IgnorePointer(
+        child: LayoutBuilder(
+          builder: (_, c) => Stack(
+            children: [
+              for (final f in _floats)
+                Positioned(
+                  key: ValueKey(f['id']),
+                  left: c.maxWidth * (f['x'] as double),
+                  bottom: 0,
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0, end: 1),
+                    duration: const Duration(milliseconds: 2800),
+                    onEnd: () {
+                      _floats.removeWhere((z) => z['id'] == f['id']);
+                      if (mounted) setState(() {});
+                    },
+                    builder: (_, t, child) => Transform.translate(
+                      offset: Offset(18 * (1 - 2 * ((t * 3) % 1 - 0.5).abs()), -(c.maxHeight * 0.7) * t - 90),
+                      child: Opacity(opacity: (1 - t * t).clamp(0.0, 1.0), child: Transform.scale(scale: 0.8 + 0.6 * t, child: child)),
+                    ),
+                    child: Text(f['e'].toString(), style: const TextStyle(fontSize: 34)),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _reactStrip() => Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            for (final e in _emojis)
+              GestureDetector(
+                onTap: () => _react(e),
+                child: Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 3),
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(color: Colors.white.withOpacity(0.08), shape: BoxShape.circle),
+                  child: Text(e, style: const TextStyle(fontSize: 20)),
+                ),
+              ),
+          ]),
+        ),
+      );
 
   // ===== دردشة الغرفة =====
   final List<Map> _chat = [];
@@ -649,7 +729,7 @@ class _VoiceRoomScreenState extends State<VoiceRoomScreen> {
         textDirection: TextDirection.rtl,
         child: Scaffold(
           backgroundColor: _vDark1,
-          body: Container(
+          body: Stack(children: [Container(
             decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [_vDark2, _vDark1])),
             child: SafeArea(
               child: _connecting
@@ -716,6 +796,7 @@ class _VoiceRoomScreenState extends State<VoiceRoomScreen> {
                               ],
                             ]),
                           ),
+                          _reactStrip(),
                           Container(
                             margin: const EdgeInsets.fromLTRB(16, 4, 16, 14),
                             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -749,6 +830,8 @@ class _VoiceRoomScreenState extends State<VoiceRoomScreen> {
                         ]),
             ),
           ),
+          _floatLayer(),
+        ]),
         ),
       ),
     );
