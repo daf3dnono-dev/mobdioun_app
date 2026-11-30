@@ -1,3 +1,4 @@
+import '../widgets/generated_cover.dart';
 import '../widgets/poem_view.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -572,6 +573,8 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
+                        if (title != null && title.toString().isNotEmpty && wordCount >= 120)
+                          GeneratedCover(id: widget.text['id'] ?? 0, title: title.toString(), type: textType.toString()),
                         if (title != null && title.toString().isNotEmpty) ...[
                           Text(
                             title,
