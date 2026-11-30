@@ -513,25 +513,28 @@ class _VoiceRoomScreenState extends State<VoiceRoomScreen> {
   }
 
   Future<void> _leave() async {
-    if (_role == 'host') {
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => Directionality(
-          textDirection: TextDirection.rtl,
-          child: AlertDialog(
-            title: const Text('إنهاء الغرفة؟'),
-            content: const Text('مغادرتك كمنظّم تنهي الغرفة للجميع.'),
-            actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
-              TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('إنهاء')),
-            ],
-          ),
-        ),
-      );
-      if (ok != true) return;
-    }
     await _vpost('/voice/${widget.roomId}/leave');
     _leaveLocal('غادرت الغرفة');
+  }
+
+  Future<void> _endRoom() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: const Text('إنهاء الغرفة؟'),
+          content: const Text('ستنتهي الغرفة للجميع. إن أردت المغادرة فقط وتبقى الغرفة مفتوحة، اختر "غادر بهدوء".'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
+            TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('إنهاء الغرفة')),
+          ],
+        ),
+      ),
+    );
+    if (ok != true) return;
+    await _vpost('/voice/${widget.roomId}/end');
+    _leaveLocal('انتهت الغرفة');
   }
 
   @override
@@ -1137,11 +1140,15 @@ class _VoiceRoomScreenState extends State<VoiceRoomScreen> {
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
                                   decoration: BoxDecoration(color: const Color(0x33FF5A5F), borderRadius: BorderRadius.circular(30)),
-                                  child: Text(_role == 'host' ? 'إنهاء' : '✌️ غادر بهدوء', style: GoogleFonts.cairo(fontWeight: FontWeight.w900, color: const Color(0xFFFF8A8E), fontSize: 13)),
+                                  child: Text('✌️ غادر بهدوء', style: GoogleFonts.cairo(fontWeight: FontWeight.w900, color: const Color(0xFFFF8A8E), fontSize: 13)),
                                 ),
                               ),
                               if (canSpeak)
                                 Row(children: [
+                                  if (_role == 'host') ...[
+                                    _circle(Icons.power_settings_new_rounded, _endRoom, bg: const Color(0x33FF5A5F), fg: const Color(0xFFFF8A8E)),
+                                    const SizedBox(width: 10),
+                                  ],
                                   _circle(Icons.card_giftcard_rounded, _giftSheet),
                                   const SizedBox(width: 12),
                                   if (_role == 'speaker') ...[
