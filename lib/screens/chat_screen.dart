@@ -204,6 +204,49 @@ class _ChatScreenState extends State<ChatScreen> {
     return null;
   }
 
+  Widget _callCard(String content, bool mine) {
+    final mt = RegExp(r'\[\[call:([a-z]+)(?::(\d+))?\]\]').firstMatch(content)!;
+    final kind = mt.group(1)!;
+    final secs = int.tryParse(mt.group(2) ?? '') ?? 0;
+    String title;
+    IconData icon;
+    Color col;
+    if (kind == 'missed') {
+      title = mine ? 'لم يردّ' : 'مكالمة فائتة';
+      icon = mine ? Icons.call_made_rounded : Icons.call_missed_rounded;
+      col = mine ? (mine ? AppColors.lightBeige : AppColors.darkBrown) : const Color(0xFFE5484D);
+    } else if (kind == 'declined') {
+      title = mine ? 'رفض المكالمة' : 'رفضتَ المكالمة';
+      icon = Icons.call_end_rounded;
+      col = mine ? AppColors.lightBeige : const Color(0xFFE5484D);
+    } else {
+      final t = '${(secs ~/ 60).toString().padLeft(2, '0')}:${(secs % 60).toString().padLeft(2, '0')}';
+      title = (mine ? 'مكالمة صادرة' : 'مكالمة واردة') + ' • $t';
+      icon = mine ? Icons.call_made_rounded : Icons.call_received_rounded;
+      col = mine ? AppColors.lightBeige : AppColors.darkBrown;
+    }
+    final fg = mine ? AppColors.lightBeige : AppColors.darkBrown;
+    return GestureDetector(
+      onTap: () async {
+        final err = await CallWatcher.dial(context, widget.userId);
+        if (err != null && mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
+      },
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(color: col.withValues(alpha: 0.15), shape: BoxShape.circle),
+          child: Icon(icon, size: 19, color: col),
+        ),
+        const SizedBox(width: 10),
+        Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+          Text(title, style: GoogleFonts.cairo(fontSize: 13.5, fontWeight: FontWeight.w800, color: kind == 'missed' && !mine ? col : fg)),
+          Text('اضغط للاتصال مجدداً', style: GoogleFonts.cairo(fontSize: 10.5, color: fg.withValues(alpha: 0.6))),
+        ]),
+      ]),
+    );
+  }
+
   Widget _roomCard(String content) {
     final id = int.parse(RegExp(r'\[\[room:(\d+)\]\]').firstMatch(content)!.group(1)!);
     final title = content.replaceAll(RegExp(r'\s*\[\[room:\d+\]\]'), '').replaceFirst('🎙️ دعوة إلى غرفة صوتية:', '').trim();
@@ -416,6 +459,8 @@ class _ChatScreenState extends State<ChatScreen> {
                                                 fontSize: 13,
                                                 fontStyle: FontStyle.italic,
                                                 color: (mine ? AppColors.lightBeige : AppColors.mediumBrown).withValues(alpha: 0.7)))
+                                      else if (RegExp(r'\[\[call:([a-z]+)(?::(\d+))?\]\]').hasMatch((m['content'] ?? '').toString()))
+                                        _callCard(m['content'].toString(), mine)
                                       else if (RegExp(r'\[\[room:(\d+)\]\]').hasMatch((m['content'] ?? '').toString()))
                                         _roomCard(m['content'].toString())
                                       else if ((m['content'] ?? '').toString().isNotEmpty)

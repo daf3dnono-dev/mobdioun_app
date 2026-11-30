@@ -108,6 +108,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminSuggestionsScreen()));
     } else if (type == 'admin_signup' || type == 'admin_spam') {
       Navigator.push(context, MaterialPageRoute(builder: (_) => UserProfileScreen(userId: actor['id'], initialUser: actor)));
+    } else if (type == 'room_scheduled') {
+      Navigator.push(context, MaterialPageRoute(builder: (_) => const VoiceRoomsScreen()));
     } else if (type == 'room_live' || type == 'room_invite') {
       final m = RegExp(r'room:(\d+)').firstMatch((notif['note'] ?? '').toString());
       if (m != null) {
@@ -177,6 +179,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         return '$name أعاد نشر نصك';
       case 'mention':
         return '$name ذكرك في نص';
+      case 'room_scheduled':
+        return '$name جدول غرفة صوتية قادمة';
       case 'room_live':
         return '$name بدأ غرفة صوتية مباشرة';
       case 'room_invite':
@@ -222,6 +226,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         return Icons.repeat;
       case 'mention':
         return Icons.alternate_email;
+      case 'room_scheduled':
+        return Icons.schedule;
       case 'room_live':
       case 'room_invite':
         return Icons.mic;

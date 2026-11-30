@@ -66,6 +66,7 @@ class VoiceRoomsScreen extends StatefulWidget {
 
 class _VoiceRoomsScreenState extends State<VoiceRoomsScreen> {
   List _rooms = [];
+  List _planned = [];
   bool _canHost = false, _loading = true;
   Timer? _t;
 
@@ -88,6 +89,7 @@ class _VoiceRoomsScreenState extends State<VoiceRoomsScreen> {
     setState(() {
       if (d is Map) {
         _rooms = (d['rooms'] as List?) ?? [];
+        _planned = (d['scheduled'] as List?) ?? [];
         _canHost = d['can_host'] == true;
       }
       _loading = false;
@@ -102,6 +104,7 @@ class _VoiceRoomsScreenState extends State<VoiceRoomsScreen> {
   Future<void> _create() async {
     final t = TextEditingController(), d = TextEditingController(), pw = TextEditingController();
     var priv = false;
+    DateTime? when;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => Directionality(
@@ -117,6 +120,21 @@ class _VoiceRoomsScreenState extends State<VoiceRoomsScreen> {
               value: priv,
               onChanged: (v) => setD(() => priv = v),
             ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('جدولة لوقت لاحق'),
+              value: when != null,
+              onChanged: (v) async {
+                if (!v) return setD(() => when = null);
+                final now = DateTime.now();
+                final day = await showDatePicker(context: ctx, initialDate: now.add(const Duration(hours: 1)), firstDate: now, lastDate: now.add(const Duration(days: 14)));
+                if (day == null || !ctx.mounted) return;
+                final tm = await showTimePicker(context: ctx, initialTime: TimeOfDay.fromDateTime(now.add(const Duration(hours: 1))));
+                if (tm == null) return;
+                setD(() => when = DateTime(day.year, day.month, day.day, tm.hour, tm.minute));
+              },
+            ),
+            if (when != null) Align(alignment: Alignment.centerRight, child: Text('سيبدأ: ${_fmtWhen(when!.toIso8601String())}', style: const TextStyle(fontWeight: FontWeight.bold))),
             if (priv) TextField(controller: pw, maxLength: 40, decoration: const InputDecoration(hintText: 'كلمة السر (٤ أحرف على الأقل)', prefixIcon: Icon(Icons.lock_outline))),
           ]),
           actions: [
@@ -127,9 +145,12 @@ class _VoiceRoomsScreenState extends State<VoiceRoomsScreen> {
       ),
     );
     if (ok != true) return;
-    final r = await _vpost('/voice', {'title': t.text, 'description': d.text, if (priv && pw.text.trim().isNotEmpty) 'password': pw.text.trim()});
+    final r = await _vpost('/voice', {'title': t.text, 'description': d.text, if (priv && pw.text.trim().isNotEmpty) 'password': pw.text.trim(), if (when != null) 'scheduled_at': when!.toUtc().toIso8601String()});
     if (!mounted) return;
-    if (r['success'] == true) {
+    if (r['success'] == true && when != null) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تمت جدولة الغرفة وأُبلغ متابعوك ✓')));
+      _load();
+    } else if (r['success'] == true) {
       _open((r['data'] as Map)['id'] as int);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text((r['message'] ?? 'خطأ').toString())));
@@ -180,9 +201,66 @@ class _VoiceRoomsScreenState extends State<VoiceRoomsScreen> {
                       ]),
                     ),
                   for (final r in _rooms) _roomCard(r as Map),
+                  if (_planned.isNotEmpty) ...[
+                    Padding(padding: const EdgeInsets.fromLTRB(4, 8, 4, 10), child: Text('قادمة', style: GoogleFonts.cairo(fontSize: 15, fontWeight: FontWeight.w900, color: AppColors.darkBrown))),
+                    for (final r in _planned) _plannedCard(r as Map),
+                  ],
                 ]),
               ),
       ),
+    );
+  }
+
+  String _fmtWhen(String iso) {
+    final d = DateTime.parse(iso).toLocal();
+    final now = DateTime.now();
+    final days = DateTime(d.year, d.month, d.day).difference(DateTime(now.year, now.month, now.day)).inDays;
+    final h = d.hour % 12 == 0 ? 12 : d.hour % 12;
+    final t = '$h:${d.minute.toString().padLeft(2, '0')} ${d.hour >= 12 ? 'م' : 'ص'}';
+    final day = days == 0 ? 'اليوم' : (days == 1 ? 'غداً' : '${d.day}/${d.month}');
+    return '$day $t';
+  }
+
+  Widget _plannedCard(Map r) {
+    final mine = r['mine'] == true;
+    final host = r['host'] as Map?;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: AppColors.cream, borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.darkBeige.withValues(alpha: 0.4))),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Icon(Icons.schedule_rounded, size: 16, color: AppColors.copper),
+          const SizedBox(width: 6),
+          Text(_fmtWhen(r['scheduled_at'].toString()), style: GoogleFonts.cairo(fontSize: 12.5, fontWeight: FontWeight.w800, color: AppColors.copper)),
+          if (r['locked'] == true) ...[const SizedBox(width: 8), Icon(Icons.lock_rounded, size: 14, color: AppColors.mediumBrown)],
+        ]),
+        const SizedBox(height: 6),
+        Text(r['title'].toString(), style: GoogleFonts.cairo(fontSize: 16, fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
+        Text('مع ${host?['name'] ?? ''}', style: GoogleFonts.cairo(fontSize: 12, color: AppColors.mediumBrown)),
+        if (mine)
+          Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: Row(children: [
+              FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: AppColors.copper, foregroundColor: AppColors.onAccent),
+                onPressed: () async {
+                  final x = await _vpost('/voice/${r['id']}/start');
+                  if (x['success'] == true && mounted) _open(r['id'] as int);
+                },
+                child: Text('ابدأ الآن', style: GoogleFonts.cairo(fontWeight: FontWeight.w900)),
+              ),
+              const SizedBox(width: 8),
+              TextButton(
+                onPressed: () async {
+                  await _vpost('/voice/${r['id']}/cancel');
+                  _load();
+                },
+                child: Text('إلغاء', style: GoogleFonts.cairo(color: const Color(0xFFE5484D), fontWeight: FontWeight.w800)),
+              ),
+            ]),
+          ),
+      ]),
     );
   }
 
