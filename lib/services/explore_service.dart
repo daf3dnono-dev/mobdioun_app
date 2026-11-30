@@ -59,6 +59,16 @@ class ExploreService {
     return [];
   }
 
+  static Future<List<dynamic>> getNewWriters({int limit = 10}) async {
+    try {
+      final r = await http.get(Uri.parse('${AppConstants.apiUrl}/explore/new-writers?limit=$limit')).timeout(const Duration(seconds: 10));
+      if (r.statusCode == 200) return jsonDecode(utf8.decode(r.bodyBytes));
+    } catch (e) {
+      developer.log('Error: $e', name: 'ExploreService');
+    }
+    return [];
+  }
+
   static Future<List<dynamic>> getFeaturedWriters({int limit = 10}) async {
     final token = await _getToken();
     try {

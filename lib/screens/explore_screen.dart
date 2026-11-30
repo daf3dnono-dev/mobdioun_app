@@ -19,6 +19,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
   List<dynamic> _trendingTexts = [];
   List<dynamic> _featuredWriters = [];
   List<dynamic> _topWriters = [];
+  List<dynamic> _newWriters = [];
   List<dynamic> _trendingTags = [];
   bool _isLoading = true;
 
@@ -36,6 +37,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
       ExploreService.getTopWriters(),
       ExploreService.getTrendingTags(),
       ExploreService.getTrendingTexts(limit: 5),
+      ExploreService.getNewWriters(limit: 10),
     ]);
     if (mounted) {
       setState(() {
@@ -44,6 +46,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
         _topWriters = results[2];
         _trendingTags = results[3];
         _trendingTexts = results[4];
+        _newWriters = results[5];
         _isLoading = false;
       });
     }
@@ -85,6 +88,21 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     const SizedBox(height: 24),
                   ],
                   
+                  if (_newWriters.isNotEmpty) ...[
+                    _sectionTitle('كتّاب جدد', Icons.fiber_new, AppColors.copper),
+                    SizedBox(
+                      height: 130,
+                      child: ListView.builder(
+                        scrollDirection: Axis.horizontal,
+                        reverse: true,
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        itemCount: _newWriters.length,
+                        itemBuilder: (context, index) => _writerCard(_newWriters[index]),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                  ],
+
                   // أكثر الكتّاب نشاطاً
                   if (_topWriters.isNotEmpty) ...[
                     _sectionTitle('أكثر الكتّاب نشاطاً', Icons.emoji_events, AppColors.copper),
