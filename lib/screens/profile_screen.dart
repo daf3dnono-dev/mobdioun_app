@@ -1,3 +1,4 @@
+import 'ask_writer_screen.dart';
 import '../widgets/invite_sheet.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
@@ -273,6 +274,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             _menuOption(Icons.card_giftcard_outlined, 'ادعُ أصدقاءك', () {
               Navigator.pop(context);
               InviteSheet.show(context, (_user?['username'] ?? '').toString());
+            }),
+            _menuOption(Icons.question_answer_outlined, 'أسئلة القرّاء لي', () {
+              Navigator.pop(context);
+              Navigator.push(context, MaterialPageRoute(builder: (_) => AskWriterScreen(userId: _user?['id'] ?? 0, name: (_user?['full_name'] ?? '').toString(), isMe: true)));
             }),
             _menuOption(Icons.insights_outlined, 'إحصائياتي ككاتب', () {
               Navigator.pop(context);

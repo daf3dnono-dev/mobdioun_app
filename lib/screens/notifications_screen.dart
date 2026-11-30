@@ -1,3 +1,5 @@
+import 'ask_writer_screen.dart';
+import '../services/auth_service.dart';
 import 'package:flutter/material.dart';
 import 'admin_reports_screen.dart';
 import 'admin_suggestions_screen.dart';
@@ -105,6 +107,17 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminSuggestionsScreen()));
     } else if (type == 'admin_signup' || type == 'admin_spam') {
       Navigator.push(context, MaterialPageRoute(builder: (_) => UserProfileScreen(userId: actor['id'], initialUser: actor)));
+    } else if (type == 'question' || type == 'answer') {
+      final me = await AuthService.getUser();
+      if (!mounted) return;
+      final isQ = type == 'question';
+      Navigator.push(context, MaterialPageRoute(
+        builder: (_) => AskWriterScreen(
+          userId: isQ ? (me?['id'] ?? 0) : actor['id'],
+          name: (isQ ? (me?['full_name'] ?? '') : (actor['full_name'] ?? actor['username'] ?? '')).toString(),
+          isMe: isQ,
+        ),
+      ));
     } else if (type == 'follow') {
       // فتح بروفايل المتابِع
       Navigator.push(
@@ -158,6 +171,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         return '$name أعاد نشر نصك';
       case 'mention':
         return '$name ذكرك في نص';
+      case 'question':
+        return '$name وجّه لك سؤالاً';
+      case 'answer':
+        return '$name أجاب عن سؤالك';
       case 'series_chapter':
         return '$name أضاف فصلاً جديداً إلى سلسلة';
       case 'mod_warn':
@@ -195,6 +212,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         return Icons.repeat;
       case 'mention':
         return Icons.alternate_email;
+      case 'question':
+      case 'answer':
+        return Icons.question_answer;
       case 'series_chapter':
         return Icons.menu_book;
       case 'mod_warn':

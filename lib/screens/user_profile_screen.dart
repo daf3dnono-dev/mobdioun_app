@@ -1,3 +1,4 @@
+import 'ask_writer_screen.dart';
 import 'package:flutter/material.dart';
 import '../widgets/mod_sheet.dart';
 import '../utils/join_date.dart';
@@ -267,6 +268,15 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 ),
               ),
               const SizedBox(height: 8),
+              ListTile(
+                leading: Icon(Icons.question_answer_outlined, color: AppColors.copper),
+                title: Text('اسأل $fullName', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, color: AppColors.darkBrown)),
+                onTap: () {
+                  Navigator.pop(context);
+                  Navigator.push(context, MaterialPageRoute(builder: (_) => AskWriterScreen(userId: widget.userId, name: fullName.toString(), isMe: false)));
+                },
+              ),
+              Divider(height: 1, color: AppColors.darkBeige),
               ListTile(
                 leading:  Icon(Icons.flag_outlined, color: AppColors.error),
                 title: Text(
