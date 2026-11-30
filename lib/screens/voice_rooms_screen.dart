@@ -21,6 +21,56 @@ Future<dynamic> _vget(String path) async {
   return null;
 }
 
+Future<dynamic> _vget2(String path) async {
+  try {
+    final r = await http.get(Uri.parse('${AppConstants.apiUrl}$path'), headers: await _vh()).timeout(const Duration(seconds: 12));
+    return jsonDecode(utf8.decode(r.bodyBytes));
+  } catch (_) {
+    return null;
+  }
+}
+
+Future<void> _showLeaderboard(BuildContext context) async {
+  final d = await _vget2('/voice/gifts/leaderboard');
+  if (!context.mounted) return;
+  Widget col(String title, String emoji, List l) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('$emoji $title', style: GoogleFonts.cairo(fontWeight: FontWeight.w900, fontSize: 15, color: AppColors.darkBrown)),
+        const SizedBox(height: 6),
+        if (l.isEmpty) Text('لا شيء بعد هذا الأسبوع', style: GoogleFonts.cairo(fontSize: 12, color: AppColors.mediumBrown)),
+        for (var i = 0; i < l.length; i++)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(children: [
+              SizedBox(width: 26, child: Text(i < 3 ? ['🥇', '🥈', '🥉'][i] : '${i + 1}', style: const TextStyle(fontSize: 16))),
+              Expanded(child: Text((l[i] as Map)['name'].toString(), style: GoogleFonts.cairo(fontWeight: FontWeight.w700, color: AppColors.darkBrown))),
+              Text('${(l[i] as Map)['count']} 🎁', style: GoogleFonts.cairo(fontWeight: FontWeight.w800, color: AppColors.copper)),
+            ]),
+          ),
+      ]);
+  showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: AppColors.paperWhite,
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+    builder: (_) => Directionality(
+      textDirection: TextDirection.rtl,
+      child: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('لوحة الأسبوع', style: GoogleFonts.cairo(fontWeight: FontWeight.w900, fontSize: 20, color: AppColors.darkBrown)),
+            Text('هدايا رمزية مجانية، بلا أي قيمة مالية', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.mediumBrown)),
+            const SizedBox(height: 14),
+            col('الأكثر دعماً', '💖', (d is Map ? d['supporters'] : null) as List? ?? []),
+            const SizedBox(height: 16),
+            col('الأكثر استلاماً', '🌟', (d is Map ? d['supported'] : null) as List? ?? []),
+          ]),
+        ),
+      ),
+    ),
+  );
+}
+
 Future<Map<String, dynamic>> _vpost(String path, [Map body = const {}]) async {
   try {
     final r = await http.post(Uri.parse('${AppConstants.apiUrl}$path'), headers: await _vh(), body: jsonEncode(body)).timeout(const Duration(seconds: 12));
@@ -169,6 +219,7 @@ class _VoiceRoomsScreenState extends State<VoiceRoomsScreen> {
           elevation: 0,
           iconTheme: IconThemeData(color: AppColors.darkBrown),
           title: Text('الغرف الصوتية', style: GoogleFonts.cairo(fontWeight: FontWeight.w900, color: AppColors.darkBrown)),
+          actions: [IconButton(tooltip: 'الأكثر دعماً', icon: Icon(Icons.emoji_events_outlined, color: AppColors.darkBrown), onPressed: () => _showLeaderboard(context))],
         ),
         floatingActionButton: _canHost
             ? FloatingActionButton.extended(
@@ -578,7 +629,109 @@ class _VoiceRoomScreenState extends State<VoiceRoomScreen> {
     if (mounted) setState(() {});
   }
 
+  int _giftLast = 0;
+  Map? _giftBanner;
+  int _giftsLeft = 15;
+
+  String _nameOf(dynamic id) {
+    for (final u in _roster) {
+      if ((u as Map)['id'] == id) return u['name'].toString();
+    }
+    return '';
+  }
+
+  void _showGift(String emoji, String from, String to) {
+    for (var i = 0; i < 6; i++) {
+      Future.delayed(Duration(milliseconds: 150 * i), () {
+        if (mounted) _spawn(emoji);
+      });
+    }
+    setState(() => _giftBanner = {'e': emoji, 't': '$from أهدى $to'});
+    final cur = _giftBanner;
+    Future.delayed(const Duration(milliseconds: 3200), () {
+      if (mounted && identical(_giftBanner, cur)) setState(() => _giftBanner = null);
+    });
+  }
+
+  Future<void> _pollGifts() async {
+    final g = await _vget('/voice/${widget.roomId}/gifts?after=$_giftLast');
+    if (!mounted || g is! List) return;
+    for (final x in g) {
+      _giftLast = x['id'] as int;
+      if (x['from_id'] != _meId) _showGift(x['emoji'].toString(), x['from_name'].toString(), _nameOf(x['to_id']));
+    }
+  }
+
+  Future<void> _giftSheet() async {
+    final left = await _vget('/voice/gifts/left');
+    if (left is Map) _giftsLeft = (left['left'] as int?) ?? _giftsLeft;
+    if (!mounted) return;
+    final stage = _roster.where((u) => (u as Map)['role'] != 'listener' && u['id'] != _meId).toList();
+    String kind = 'rose';
+    int? to = stage.isNotEmpty ? (stage.first as Map)['id'] as int : null;
+    const kinds = {'rose': '🌹', 'heart': '💖', 'star': '⭐'};
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: _vDark2,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (ctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: StatefulBuilder(builder: (ctx, set) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: stage.isEmpty
+                ? Padding(padding: const EdgeInsets.all(20), child: Text('لا يوجد متحدثون لإهدائهم الآن', textAlign: TextAlign.center, style: GoogleFonts.cairo(color: Colors.white70)))
+                : Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('أهدِ متحدثاً 🎁', style: GoogleFonts.cairo(fontWeight: FontWeight.w900, fontSize: 18, color: Colors.white)),
+                    Text('هدايا رمزية مجانية، متبقٍّ لك اليوم: $_giftsLeft', style: GoogleFonts.cairo(fontSize: 11, color: Colors.white54)),
+                    const SizedBox(height: 12),
+                    Wrap(spacing: 8, runSpacing: 8, children: [
+                      for (final u in stage)
+                        ChoiceChip(
+                          label: Text((u as Map)['name'].toString()),
+                          selected: to == u['id'],
+                          onSelected: (_) => set(() => to = u['id'] as int),
+                        ),
+                    ]),
+                    const SizedBox(height: 14),
+                    Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+                      for (final k in kinds.entries)
+                        GestureDetector(
+                          onTap: () => set(() => kind = k.key),
+                          child: Container(
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(shape: BoxShape.circle, color: kind == k.key ? _vGreen.withOpacity(0.25) : Colors.white10, border: Border.all(color: kind == k.key ? _vGreen : Colors.transparent, width: 2)),
+                            child: Text(k.value, style: const TextStyle(fontSize: 32)),
+                          ),
+                        ),
+                    ]),
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        style: FilledButton.styleFrom(backgroundColor: AppColors.copper, padding: const EdgeInsets.symmetric(vertical: 14)),
+                        onPressed: to == null ? null : () async {
+                          final r = await _vpost('/voice/${widget.roomId}/gift', {'to_user_id': to, 'kind': kind});
+                          if (!mounted) return;
+                          Navigator.pop(ctx);
+                          if (r['success'] == true) {
+                            _showGift(kinds[kind]!, 'أنت', _nameOf(to));
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text((r['message'] ?? 'خطأ').toString())));
+                          }
+                        },
+                        child: Text('إرسال الهدية', style: GoogleFonts.cairo(fontWeight: FontWeight.w800, color: Colors.white)),
+                      ),
+                    ),
+                  ]),
+          ),
+        )),
+      ),
+    );
+  }
+
   Future<void> _pollReact() async {
+    _pollGifts();
     final r = await _vget('/voice/${widget.roomId}/reactions?after=$_reactLast');
     if (!mounted || r is! List) return;
     for (final x in r) {
@@ -598,6 +751,17 @@ class _VoiceRoomScreenState extends State<VoiceRoomScreen> {
         child: LayoutBuilder(
           builder: (_, c) => Stack(
             children: [
+              if (_giftBanner != null)
+                Positioned(
+                  top: 90, left: 0, right: 0,
+                  child: Center(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                      decoration: BoxDecoration(color: const Color(0xCC3A241A), borderRadius: BorderRadius.circular(30), border: Border.all(color: AppColors.copper)),
+                      child: Text('${_giftBanner!['e']}  ${_giftBanner!['t']}', style: GoogleFonts.cairo(fontWeight: FontWeight.w800, color: Colors.white, fontSize: 14)),
+                    ),
+                  ),
+                ),
               for (final f in _floats)
                 Positioned(
                   key: ValueKey(f['id']),
@@ -857,6 +1021,19 @@ class _VoiceRoomScreenState extends State<VoiceRoomScreen> {
     );
   }
 
+  Widget _pill(IconData icon, String label, VoidCallback onTap) => GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(color: Colors.white.withOpacity(0.1), borderRadius: BorderRadius.circular(20)),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, size: 15, color: Colors.white70),
+            const SizedBox(width: 5),
+            Text(label, style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.w800, color: Colors.white70)),
+          ]),
+        ),
+      );
+
   Widget _circle(IconData icon, VoidCallback onTap, {Color bg = const Color(0x22FFFFFF), Color fg = Colors.white, double size = 54}) {
     return GestureDetector(
       onTap: onTap,
@@ -907,6 +1084,10 @@ class _VoiceRoomScreenState extends State<VoiceRoomScreen> {
                               const SizedBox(width: 4),
                               Text('${_roster.length}', style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.w800, color: Colors.white70)),
                               const Spacer(),
+                              _pill(Icons.person_add_alt_1_rounded, 'دعوة', _invite),
+                              const SizedBox(width: 6),
+                              _pill(Icons.ios_share_rounded, 'مشاركة', _shareRoom),
+                              const SizedBox(width: 6),
                               GestureDetector(
                                 onTap: _openChat,
                                 child: Container(
@@ -961,12 +1142,8 @@ class _VoiceRoomScreenState extends State<VoiceRoomScreen> {
                               ),
                               if (canSpeak)
                                 Row(children: [
-                                  _circle(Icons.ios_share_rounded, _shareRoom),
+                                  _circle(Icons.card_giftcard_rounded, _giftSheet),
                                   const SizedBox(width: 12),
-                                  if (_role == 'host') ...[
-                                    _circle(Icons.person_add_alt_1_rounded, _invite),
-                                    const SizedBox(width: 12),
-                                  ],
                                   if (_role == 'speaker') ...[
                                     _circle(Icons.arrow_downward_rounded, () => _vpost('/voice/${widget.roomId}/demote', {'user_id': _meId})),
                                     const SizedBox(width: 12),
@@ -976,7 +1153,7 @@ class _VoiceRoomScreenState extends State<VoiceRoomScreen> {
                                 ])
                               else
                                 Row(children: [
-                                  _circle(Icons.ios_share_rounded, _shareRoom),
+                                  _circle(Icons.card_giftcard_rounded, _giftSheet),
                                   const SizedBox(width: 12),
                                   _circle(Icons.back_hand_rounded, _toggleHand, bg: _hand ? const Color(0xFFFFC857) : const Color(0x22FFFFFF), fg: _hand ? _vDark1 : Colors.white, size: 62),
                                 ]),
