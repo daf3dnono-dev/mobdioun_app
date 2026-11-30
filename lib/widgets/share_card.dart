@@ -21,7 +21,18 @@ class _ShareCardDialogState extends State<ShareCardDialog> {
   final _key = GlobalKey();
   bool _busy = false;
 
+  int? _sel;
+
+  List<String> get _parts => (widget.text['content'] ?? '')
+      .toString()
+      .split(RegExp(r'\n+'))
+      .map((e) => e.replaceAll(' * ', '   ').trim())
+      .where((e) => e.length > 3)
+      .toList();
+
   String get _content {
+    final parts = _parts;
+    if (_sel != null && _sel! < parts.length) return parts[_sel!];
     var c = (widget.text['content'] ?? '').toString().trim();
     if (c.length > 600) c = '${c.substring(0, 600).trimRight()}...';
     return c;
@@ -98,6 +109,34 @@ class _ShareCardDialogState extends State<ShareCardDialog> {
                 ),
               ),
             ),
+            if (_parts.length > 1) ...[
+              const SizedBox(height: 10),
+              SizedBox(
+                height: 38,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(left: 6),
+                      child: ChoiceChip(
+                        label: const Text('النص كله'),
+                        selected: _sel == null,
+                        onSelected: (_) => setState(() => _sel = null),
+                      ),
+                    ),
+                    for (var i = 0; i < _parts.length && i < 30; i++)
+                      Padding(
+                        padding: const EdgeInsets.only(left: 6),
+                        child: ChoiceChip(
+                          label: Text(_parts[i].length > 18 ? '${_parts[i].substring(0, 18)}…' : _parts[i]),
+                          selected: _sel == i,
+                          onSelected: (_) => setState(() => _sel = i),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: 12),
             ElevatedButton.icon(
               onPressed: _busy ? null : _share,
