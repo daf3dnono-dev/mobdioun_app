@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
 import '../utils/join_date.dart';
+import 'badges_strip.dart';
 
 /// رأس الملف الشخصي على طريقة X: غلاف، صورة متداخلة، أزرار بجانبها،
 /// اسم، @اسم_المستخدم، نبذة، تاريخ الانضمام، وإحصائيات سطرية قابلة للضغط.
@@ -139,6 +140,7 @@ class ProfileHeader extends StatelessWidget {
                       style: GoogleFonts.cairo(fontSize: 14, height: 1.6, color: bio.isNotEmpty ? AppColors.darkBrown : AppColors.copper)),
                 ),
               Align(alignment: AlignmentDirectional.centerStart, child: JoinDateRow(createdAt: user?['created_at'])),
+              BadgesStrip(key: ValueKey('bd${user?['id']}'), userId: user?['id']),
               const SizedBox(height: 12),
               Wrap(
                 spacing: 18,
