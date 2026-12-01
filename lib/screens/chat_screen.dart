@@ -150,6 +150,15 @@ class _ChatScreenState extends State<ChatScreen> {
                   Clipboard.setData(ClipboardData(text: m['content']));
                 },
               ),
+            if (mine && (m['content'] ?? '').toString().isNotEmpty && !(m['content'] ?? '').toString().startsWith('[['))
+              ListTile(
+                leading: Icon(Icons.edit_outlined, color: AppColors.darkBrown),
+                title: Text('تعديل', style: GoogleFonts.cairo()),
+                onTap: () {
+                  Navigator.pop(c);
+                  _editMessage(m);
+                },
+              ),
             if (mine)
               ListTile(
                 leading: Icon(Icons.delete_outline, color: AppColors.error),
@@ -171,6 +180,42 @@ class _ChatScreenState extends State<ChatScreen> {
                 },
               ),
           ]),
+        ),
+      ),
+    );
+  }
+
+  void _editMessage(Map<String, dynamic> m) {
+    final ctrl = TextEditingController(text: (m['content'] ?? '').toString());
+    showDialog(
+      context: context,
+      builder: (c) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          backgroundColor: AppColors.paperWhite,
+          title: Text('تعديل الرسالة', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, color: AppColors.darkBrown)),
+          content: TextField(
+            controller: ctrl,
+            maxLines: null,
+            autofocus: true,
+            maxLength: 2000,
+            style: GoogleFonts.cairo(color: AppColors.darkBrown),
+            decoration: InputDecoration(border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c), child: Text('إلغاء', style: GoogleFonts.cairo(color: AppColors.mediumBrown))),
+            TextButton(
+              onPressed: () async {
+                final t = ctrl.text.trim();
+                if (t.isEmpty) return;
+                Navigator.pop(c);
+                if (await MessageService.editMessage(m['id'], t)) {
+                  if (mounted) setState(() { m['content'] = t; m['edited'] = true; });
+                }
+              },
+              child: Text('حفظ', style: GoogleFonts.cairo(color: AppColors.copper, fontWeight: FontWeight.bold)),
+            ),
+          ],
         ),
       ),
     );
@@ -390,7 +435,10 @@ class _ChatScreenState extends State<ChatScreen> {
                           itemBuilder: (_, i) {
                             final m = _messages[i];
                             final mine = m['sender_id'] == _myId;
-                            return Align(
+                            return _SwipeReply(
+                              enabled: m['deleted'] != true,
+                              onReply: () => setState(() => _replyTo = m),
+                              child: Align(
                               alignment: mine
                                   ? Alignment.centerRight
                                   : Alignment.centerLeft,
@@ -475,6 +523,15 @@ class _ChatScreenState extends State<ChatScreen> {
                                         TextLinkCard(key: ValueKey('tl${m['id']}'), textId: TextLinkCard.idIn(m['content'])!),
                                       const SizedBox(height: 2),
                                       Row(mainAxisSize: MainAxisSize.min, children: [
+                                        if (m['edited'] == true && m['deleted'] != true)
+                                          Padding(
+                                            padding: const EdgeInsets.only(left: 4),
+                                            child: Text('معدّل',
+                                                style: GoogleFonts.cairo(
+                                                    fontSize: 10,
+                                                    fontStyle: FontStyle.italic,
+                                                    color: (mine ? AppColors.lightBeige : AppColors.mediumBrown).withValues(alpha: 0.7))),
+                                          ),
                                         Text(_time(m['created_at']),
                                             style: GoogleFonts.cairo(
                                                 fontSize: 10,
@@ -494,6 +551,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                     ],
                                   ),
                                 ),
+                              ),
                               ),
                             );
                           },
@@ -580,6 +638,52 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+
+class _SwipeReply extends StatefulWidget {
+  final Widget child;
+  final VoidCallback onReply;
+  final bool enabled;
+  const _SwipeReply({required this.child, required this.onReply, this.enabled = true});
+
+  @override
+  State<_SwipeReply> createState() => _SwipeReplyState();
+}
+
+class _SwipeReplyState extends State<_SwipeReply> {
+  double _dx = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.enabled) return widget.child;
+    return GestureDetector(
+      onHorizontalDragUpdate: (d) {
+        // RTL: اسحب لليسار للرد
+        final v = (_dx + d.delta.dx).clamp(-80.0, 0.0);
+        if (v != _dx) setState(() => _dx = v);
+      },
+      onHorizontalDragEnd: (_) {
+        if (_dx <= -55) widget.onReply();
+        setState(() => _dx = 0);
+      },
+      child: Stack(
+        children: [
+          if (_dx < -8)
+            Positioned.fill(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 16),
+                  child: Icon(Icons.reply, size: 20 + (-_dx / 10).clamp(0, 6), color: AppColors.copper),
+                ),
+              ),
+            ),
+          Transform.translate(offset: Offset(_dx, 0), child: widget.child),
+        ],
       ),
     );
   }

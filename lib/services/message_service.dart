@@ -79,6 +79,19 @@ class MessageService {
     }
   }
 
+  static Future<bool> editMessage(int id, String content) async {
+    try {
+      final h = await _headers();
+      if (h == null) return false;
+      final r = await http
+          .patch(Uri.parse('${AppConstants.apiUrl}/messages/$id'), headers: h, body: jsonEncode({'content': content}))
+          .timeout(const Duration(seconds: 12));
+      return r.statusCode == 200;
+    } catch (_) {
+      return false;
+    }
+  }
+
   static Future<Map<String, dynamic>> send(int userId, String content, {int? replyToId, String? imageUrl}) async {
     try {
       final h = await _headers();

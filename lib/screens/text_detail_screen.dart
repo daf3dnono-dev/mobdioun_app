@@ -594,7 +594,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
                               ],
                             ),
                             Text(
-                              _formatDate(widget.text['created_at']),
+                              '${_formatDate(widget.text['created_at'])}${widget.text['edited_at'] != null ? ' • معدّل' : ''}',
                               style: GoogleFonts.cairo(
                                 fontSize: 11,
                                 color: AppColors.copper,

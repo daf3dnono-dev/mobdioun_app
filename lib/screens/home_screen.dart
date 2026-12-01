@@ -732,7 +732,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ],
                     ),
-                    Text('${readingTime(wordCount)} • ${_formatDate(text['created_at'])}', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.copper)),
+                    Text('${readingTime(wordCount)} • ${_formatDate(text['created_at'])}${text['edited_at'] != null ? ' • معدّل' : ''}', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.copper)),
                   ],
                 ),
               ),
