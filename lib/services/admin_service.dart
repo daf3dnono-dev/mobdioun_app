@@ -417,6 +417,19 @@ class AdminService {
     }
   }
 
+  /// تغيير حالة البلاغ (pending / reviewed / resolved) — للأدمن والمشرف.
+  static Future<bool> setReportStatus(int reportId, String status) async {
+    final token = await _getToken();
+    if (token == null) return false;
+    try {
+      final r = await http.patch(Uri.parse('${AppConstants.apiUrl}/admin/reports/$reportId/status?status=$status'),
+          headers: {'Authorization': 'Bearer $token'}).timeout(const Duration(seconds: 10));
+      return r.statusCode == 200;
+    } catch (e) {
+      return false;
+    }
+  }
+
   /// حلّ البلاغ مع ملاحظة اختيارية تصل للمبلّغ.
   static Future<bool> resolveReportWithNote(int reportId, String note) async {
     final token = await _getToken();

@@ -19,6 +19,7 @@ import '../services/interactions_service.dart';
 import 'login_screen.dart';
 import 'edit_profile_screen.dart';
 import 'admin_screen.dart';
+import 'mod_panel_screen.dart';
 import 'settings_screen.dart';
 import 'writer_stats_screen.dart';
 import 'suggestion_screen.dart';
@@ -270,6 +271,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(builder: (_) => const AdminScreen()),
+                );
+              }),
+            if ((_user?['role']?.toString().toLowerCase()) == 'moderator')
+              _menuOption(Icons.flag_outlined, 'لوحة الإشراف', () {
+                Navigator.pop(context);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const ModPanelScreen()),
                 );
               }),
             _menuOption(Icons.settings_outlined, 'الإعدادات', () {
