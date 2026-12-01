@@ -543,6 +543,7 @@ class _ChatScreenState extends State<ChatScreen> {
                             final mine = m['sender_id'] == _myId;
                             return _SwipeReply(
                               enabled: m['deleted'] != true,
+                              leftAligned: !mine,
                               onReply: () => setState(() => _replyTo = m),
                               child: Align(
                               alignment: mine
@@ -762,7 +763,10 @@ class _SwipeReply extends StatefulWidget {
   final Widget child;
   final VoidCallback onReply;
   final bool enabled;
-  const _SwipeReply({required this.child, required this.onReply, this.enabled = true});
+  // الرسايل الواصلة ملزوقة في الطرف الشمال: السحب لليسار من حافة الشاشة
+  // بيتخطبو متصفح التلفون (رجوع)، عشان كده بنسحبها لليمين بدل اليسار.
+  final bool leftAligned;
+  const _SwipeReply({required this.child, required this.onReply, this.enabled = true, this.leftAligned = false});
 
   @override
   State<_SwipeReply> createState() => _SwipeReplyState();
@@ -774,25 +778,28 @@ class _SwipeReplyState extends State<_SwipeReply> {
   @override
   Widget build(BuildContext context) {
     if (!widget.enabled) return widget.child;
+    final la = widget.leftAligned;
+    final mag = _dx.abs();
     return GestureDetector(
       onHorizontalDragUpdate: (d) {
-        // RTL: اسحب لليسار للرد
-        final v = (_dx + d.delta.dx).clamp(-80.0, 0.0);
+        final v = la
+            ? (_dx + d.delta.dx).clamp(0.0, 80.0)
+            : (_dx + d.delta.dx).clamp(-80.0, 0.0);
         if (v != _dx) setState(() => _dx = v);
       },
       onHorizontalDragEnd: (_) {
-        if (_dx <= -55) widget.onReply();
+        if (_dx.abs() >= 55) widget.onReply();
         setState(() => _dx = 0);
       },
       child: Stack(
         children: [
-          if (_dx < -8)
+          if (mag > 8)
             Positioned.fill(
               child: Align(
-                alignment: Alignment.centerLeft,
+                alignment: la ? Alignment.centerRight : Alignment.centerLeft,
                 child: Padding(
-                  padding: const EdgeInsets.only(left: 16),
-                  child: Icon(Icons.reply, size: 20 + (-_dx / 10).clamp(0, 6), color: AppColors.copper),
+                  padding: EdgeInsets.only(left: la ? 0 : 16, right: la ? 16 : 0),
+                  child: Icon(Icons.reply, size: 20 + (mag / 10).clamp(0, 6), color: AppColors.copper),
                 ),
               ),
             ),
