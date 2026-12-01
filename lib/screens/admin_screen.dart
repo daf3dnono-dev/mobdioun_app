@@ -357,6 +357,52 @@ class _AdminScreenState extends State<AdminScreen> {
     );
   }
 
+  Future<void> _toggleActive(int index) async {
+    final user = _users[index];
+    final isActive = user['is_active'] == true;
+    final name = user['full_name'] ?? user['username'] ?? '';
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (c) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: Text(isActive ? 'تعطيل الحساب' : 'رفع التعطيل عن الحساب',
+              style: GoogleFonts.cairo(fontWeight: FontWeight.w800)),
+          content: Text(
+            isActive
+                ? 'لن يستطيع «$name» تسجيل الدخول حتى يُرفع التعطيل.'
+                : 'سيتمكن «$name» من تسجيل الدخول واستخدام التطبيق من جديد.',
+            style: GoogleFonts.cairo(fontSize: 13),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('إلغاء')),
+            TextButton(
+              onPressed: () => Navigator.pop(c, true),
+              child: Text(isActive ? 'تعطيل' : 'رفع التعطيل',
+                  style: TextStyle(color: isActive ? AppColors.error : AppColors.copper)),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (confirmed != true) return;
+    final result = await AdminService.toggleUserActive(user['id']);
+    if (!mounted) return;
+    if (result['success'] == true) {
+      setState(() => _users[index]['is_active'] = result['is_active']);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(result['is_active'] == true ? 'تم رفع التعطيل' : 'تم تعطيل الحساب',
+            style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+        backgroundColor: AppColors.darkBrown,
+      ));
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text('تعذّر تنفيذ الإجراء', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+        backgroundColor: AppColors.error,
+      ));
+    }
+  }
+
   Future<void> _toggleCoursePermission(int index) async {
     final user = _users[index];
     final result = await AdminService.toggleCoursePermission(user['id']);
@@ -600,6 +646,13 @@ class _AdminScreenState extends State<AdminScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
+              if (!isAdmin)
+                _adminAction(
+                  icon: isActive ? Icons.block : Icons.check_circle_outline,
+                  label: isActive ? 'تعطيل' : 'رفع التعطيل',
+                  color: isActive ? AppColors.error : AppColors.copper,
+                  onTap: () => _toggleActive(index),
+                ),
               _adminAction(
                 icon: user['can_create_courses'] == true ? Icons.school : Icons.school_outlined,
                 label: user['can_create_courses'] == true ? 'مدرّب' : 'منح صلاحية دورات',
