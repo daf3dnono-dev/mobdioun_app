@@ -73,10 +73,18 @@ class _MessagesScreenState extends State<MessagesScreen> {
     _load();
   }
 
+  bool _online(Map u) {
+    final raw = u['last_seen'];
+    if (raw == null) return false;
+    final t = DateTime.tryParse(raw.toString())?.toLocal();
+    if (t == null) return false;
+    return DateTime.now().difference(t).inMinutes < 5;
+  }
+
   Widget _avatar(Map u, double r) {
     final url = (u['avatar_url'] ?? '').toString();
     final n = _name(u);
-    return CircleAvatar(
+    final av = CircleAvatar(
       radius: r,
       backgroundColor: AppColors.darkBrown,
       backgroundImage: url.isNotEmpty ? NetworkImage(url) : null,
@@ -84,6 +92,21 @@ class _MessagesScreenState extends State<MessagesScreen> {
           ? Text(n.isNotEmpty ? n[0] : '?', style: TextStyle(color: AppColors.lightBeige, fontSize: r * 0.8))
           : null,
     );
+    if (!_online(u)) return av;
+    return Stack(children: [
+      av,
+      Positioned(
+        bottom: 0, left: 0,
+        child: Container(
+          width: r * 0.55, height: r * 0.55,
+          decoration: BoxDecoration(
+            color: Colors.green,
+            shape: BoxShape.circle,
+            border: Border.all(color: AppColors.paperWhite, width: 1.5),
+          ),
+        ),
+      ),
+    ]);
   }
 
   void _newMessage() {

@@ -33,6 +33,10 @@ class _ChatScreenState extends State<ChatScreen> {
   bool _loading = true;
   bool _sending = false;
   Timer? _timer;
+  bool _peerTyping = false;
+  int _lastPing = 0;
+  int _pollCount = 0;
+  static const _reactionEmojis = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
   Map<String, dynamic>? _replyTo;
   XFile? _pendingImage;
 
@@ -67,16 +71,78 @@ class _ChatScreenState extends State<ChatScreen> {
 
   Future<void> _poll() async {
     if (!mounted || _messages.isEmpty && _loading) return;
-    final last = _messages.isEmpty ? null : _messages.last['id'] as int;
+    _pollCount++;
+    final full = _pollCount % 5 == 0;
+    final last = full || _messages.isEmpty ? null : _messages.last['id'] as int;
     final data = await MessageService.thread(widget.userId, afterId: last);
     if (!mounted || data == null) return;
     final fresh = List<Map<String, dynamic>>.from(data['messages']);
+    final typing = data['peer_typing'] == true;
+    if (full) {
+      final byId = {for (final m in fresh) m['id']: m};
+      setState(() {
+        for (final m in _messages) {
+          final f = byId[m['id']];
+          if (f != null) {
+            m['reactions'] = f['reactions'];
+            m['read'] = f['read'];
+          }
+        }
+        _peerTyping = typing;
+      });
+      return;
+    }
     final ids = _messages.map((m) => m['id']).toSet();
     final add = fresh.where((m) => !ids.contains(m['id'])).toList();
-    if (add.isNotEmpty) {
-      setState(() => _messages.addAll(add));
-      _toBottom();
+    if (add.isNotEmpty || typing != _peerTyping) {
+      setState(() {
+        _messages.addAll(add);
+        _peerTyping = typing;
+      });
+      if (add.isNotEmpty) _toBottom();
     }
+  }
+
+  void _typingPing() {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    if (now - _lastPing < 2500) return;
+    _lastPing = now;
+    MessageService.typingPing(widget.userId);
+  }
+
+  Future<void> _toggleReaction(Map<String, dynamic> m, String emoji) async {
+    final list = List<Map<String, dynamic>>.from(m['reactions'] ?? const []);
+    final idx = list.indexWhere((r) => r['user_id'] == _myId);
+    final same = idx >= 0 && list[idx]['emoji'] == emoji;
+    final ok = same ? await MessageService.unreact(m['id']) : await MessageService.react(m['id'], emoji);
+    if (!ok || !mounted) return;
+    setState(() {
+      if (idx >= 0) list.removeAt(idx);
+      if (!same) list.add({'emoji': emoji, 'user_id': _myId});
+      m['reactions'] = list;
+    });
+  }
+
+  Widget _reactionPill(Map<String, dynamic> m) {
+    final list = List<Map<String, dynamic>>.from(m['reactions'] ?? const []);
+    if (list.isEmpty) return const SizedBox.shrink();
+    final order = <String>[];
+    final counts = <String, int>{};
+    for (final r in list) {
+      final e = r['emoji'].toString();
+      if (!counts.containsKey(e)) order.add(e);
+      counts[e] = (counts[e] ?? 0) + 1;
+    }
+    final label = order.map((e) => counts[e]! > 1 ? '$e ${counts[e]}' : e).join('  ');
+    return Container(
+      margin: const EdgeInsets.only(top: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: AppColors.darkBeige.withValues(alpha: 0.35),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(label, style: const TextStyle(fontSize: 13)),
+    );
   }
 
   void _toBottom() {
@@ -133,6 +199,30 @@ class _ChatScreenState extends State<ChatScreen> {
         textDirection: TextDirection.rtl,
         child: SafeArea(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 12, bottom: 4),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: _reactionEmojis.map((e) {
+                  final mine0 = (m['reactions'] as List? ?? const [])
+                      .any((r) => r['user_id'] == _myId && r['emoji'] == e);
+                  return InkWell(
+                    onTap: () {
+                      Navigator.pop(c);
+                      _toggleReaction(m, e);
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: mine0 ? AppColors.darkBeige.withValues(alpha: 0.5) : Colors.transparent,
+                      ),
+                      child: Text(e, style: const TextStyle(fontSize: 24)),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
             ListTile(
               leading: Icon(Icons.reply, color: AppColors.darkBrown),
               title: Text('رد', style: GoogleFonts.cairo()),
@@ -390,6 +480,7 @@ class _ChatScreenState extends State<ChatScreen> {
                         builder: (_) => UserProfileScreen(
                             userId: widget.userId, initialUser: Map<String, dynamic>.from(_other!)))),
             child: Row(children: [
+              Stack(children: [
               CircleAvatar(
                 radius: 18,
                 backgroundColor: AppColors.darkBrown,
@@ -400,6 +491,19 @@ class _ChatScreenState extends State<ChatScreen> {
                     ? Text(name.isNotEmpty ? name[0] : '?', style: TextStyle(color: AppColors.lightBeige))
                     : null,
               ),
+              if (_seenText() == 'متصل الآن')
+                Positioned(
+                  bottom: 0, left: 0,
+                  child: Container(
+                    width: 11, height: 11,
+                    decoration: BoxDecoration(
+                      color: Colors.green,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: AppColors.paperWhite, width: 1.5),
+                    ),
+                  ),
+                ),
+              ]),
               const SizedBox(width: 10),
               Flexible(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -410,7 +514,9 @@ class _ChatScreenState extends State<ChatScreen> {
                     Text('@${_other!['username']}',
                         textDirection: TextDirection.ltr,
                         style: GoogleFonts.cairo(fontSize: 11, color: AppColors.mediumBrown)),
-                  if (_seenText() != null)
+                  if (_peerTyping)
+                    Text('يكتب الآن...', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.copper, fontWeight: FontWeight.bold))
+                  else if (_seenText() != null)
                     Text(_seenText()!, style: GoogleFonts.cairo(fontSize: 10.5, color: AppColors.copper)),
                 ]),
               ),
@@ -442,7 +548,11 @@ class _ChatScreenState extends State<ChatScreen> {
                               alignment: mine
                                   ? Alignment.centerRight
                                   : Alignment.centerLeft,
-                              child: GestureDetector(
+                              child: Column(
+                                crossAxisAlignment: mine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                GestureDetector(
                                 onLongPress: () => _messageMenu(m, mine),
                                 child: Container(
                                   margin:
@@ -552,8 +662,11 @@ class _ChatScreenState extends State<ChatScreen> {
                                   ),
                                 ),
                               ),
+                              _reactionPill(m),
+                              ],
                               ),
-                            );
+                            ),
+                          );
                           },
                         ),
             ),
@@ -593,6 +706,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     Expanded(
                       child: TextField(
                         controller: _controller,
+                        onChanged: (_) => _typingPing(),
                         minLines: 1,
                         maxLines: 4,
                         maxLength: 2000,

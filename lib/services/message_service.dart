@@ -92,6 +92,38 @@ class MessageService {
     }
   }
 
+  static Future<bool> react(int id, String emoji) async {
+    try {
+      final h = await _headers();
+      if (h == null) return false;
+      final r = await http.put(Uri.parse('${AppConstants.apiUrl}/messages/$id/reaction'),
+          headers: h, body: jsonEncode({'emoji': emoji}));
+      return r.statusCode == 200;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<bool> unreact(int id) async {
+    try {
+      final h = await _headers();
+      if (h == null) return false;
+      final r = await http.delete(Uri.parse('${AppConstants.apiUrl}/messages/$id/reaction'), headers: h);
+      return r.statusCode == 204 || r.statusCode == 200;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<void> typingPing(int userId) async {
+    try {
+      final h = await _headers();
+      if (h == null) return;
+      await http.post(Uri.parse('${AppConstants.apiUrl}/messages/typing'),
+          headers: h, body: jsonEncode({'peer_id': userId}));
+    } catch (_) {}
+  }
+
   static Future<Map<String, dynamic>> send(int userId, String content, {int? replyToId, String? imageUrl}) async {
     try {
       final h = await _headers();
