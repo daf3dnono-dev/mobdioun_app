@@ -236,6 +236,9 @@ class _CallScreenState extends State<CallScreen> with SingleTickerProviderStateM
         }
         await room.localParticipant?.setMicrophoneEnabled(true).timeout(const Duration(seconds: 8));
         _room = room;
+        room.addListener(() {
+          if (mounted) setState(() {});
+        });
         // السماعة الداخلية افتراضياً (كالمكالمات العادية) مع زر للسماعة الخارجية
         try {
           await lk.AudioManager.instance.setSpeakerOutputPreferred(false);
@@ -263,6 +266,60 @@ class _CallScreenState extends State<CallScreen> with SingleTickerProviderStateM
   }
 
   String _routeId = 'earpiece';
+  bool _camOn = false, _front = true;
+
+  lk.VideoTrack? get _remoteVid {
+    for (final p in _room?.remoteParticipants.values ?? <lk.RemoteParticipant>[]) {
+      for (final pub in p.videoTrackPublications) {
+        final t = pub.track;
+        if (pub.subscribed && !pub.muted && !pub.isScreenShare && t is lk.VideoTrack) return t;
+      }
+    }
+    return null;
+  }
+
+  lk.LocalVideoTrack? get _localVid {
+    for (final pub in _room?.localParticipant?.videoTrackPublications ?? <lk.LocalTrackPublication<lk.LocalVideoTrack>>[]) {
+      final t = pub.track;
+      if (t != null && !pub.isScreenShare) return t;
+    }
+    return null;
+  }
+
+  Future<void> _toggleCam() async {
+    final n = !_camOn;
+    try {
+      if (n && !kIsWeb) {
+        final st = await Permission.camera.request();
+        if (!st.isGranted) return;
+      }
+      await _room?.localParticipant?.setCameraEnabled(n, cameraCaptureOptions: lk.CameraCaptureOptions(cameraPosition: _front ? lk.CameraPosition.front : lk.CameraPosition.back));
+      if (n) {
+        // الفيديو يستخدم المكبّر افتراضياً (الجهاز أمام الوجه)
+        if (_routeId == 'earpiece') {
+          try { await lk.AudioManager.instance.setSpeakerOutputPreferred(true); } catch (_) {}
+          _routeId = 'speaker';
+          _speaker = true;
+        }
+      }
+      if (mounted) setState(() => _camOn = n);
+    } catch (e) {
+      debugPrint('camera toggle failed: $e');
+    }
+  }
+
+  Future<void> _flipCam() async {
+    final t = _localVid;
+    if (t == null) return;
+    final n = !_front;
+    try {
+      await t.setCameraPosition(n ? lk.CameraPosition.front : lk.CameraPosition.back);
+      if (mounted) setState(() => _front = n);
+    } catch (e) {
+      debugPrint('camera flip failed: $e');
+    }
+  }
+
 
   (String, IconData, String) _routeInfo(lk.MediaDevice d) {
     final k = '${d.deviceId} ${d.label}'.toLowerCase();
@@ -391,6 +448,8 @@ class _CallScreenState extends State<CallScreen> with SingleTickerProviderStateM
     final name = (widget.user['name'] ?? '').toString();
     final url = (widget.user['avatar_url'] ?? '').toString();
     final full = url.isEmpty ? null : (url.startsWith('http') ? url : '${AppConstants.baseUrl}$url');
+    final rv = _remoteVid;
+    final lv = _localVid;
     final ringingIn = widget.incoming && _state == 'ringing';
     final active = _state == 'active';
     final over = _state == 'over';
@@ -405,7 +464,10 @@ class _CallScreenState extends State<CallScreen> with SingleTickerProviderStateM
           body: Container(
             width: double.infinity,
             decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF2A1A13), Color(0xFF140D0A)])),
-            child: SafeArea(
+            child: Stack(children: [
+              if (rv != null) Positioned.fill(child: lk.VideoTrackRenderer(rv, fit: lk.VideoViewFit.cover)),
+              if (rv != null) Positioned.fill(child: Container(color: Colors.black.withValues(alpha: 0.25))),
+              SafeArea(
               child: Column(children: [
                 const SizedBox(height: 28),
                 Text(name, style: GoogleFonts.cairo(fontSize: 26, fontWeight: FontWeight.w800, color: Colors.white)),
@@ -433,7 +495,7 @@ class _CallScreenState extends State<CallScreen> with SingleTickerProviderStateM
                     child: Text('تأكد من الإنترنت وحاول مرة أخرى', style: GoogleFonts.cairo(fontSize: 12, color: Colors.white38)),
                   ),
                 Expanded(
-                  child: Center(
+                  child: rv != null ? const SizedBox.shrink() : Center(
                     child: AnimatedBuilder(
                       animation: _pulse,
                       builder: (_, __) => Stack(alignment: Alignment.center, children: [
@@ -469,15 +531,41 @@ class _CallScreenState extends State<CallScreen> with SingleTickerProviderStateM
                             _ctl(Icons.call_rounded, 'ردّ', _accept, bg: const Color(0xFF2E9E5B), fg: Colors.white, size: 76),
                           ])
                         : Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-                            _ctl(_routeId == 'bluetooth' ? Icons.bluetooth_audio_rounded : _routeId == 'wired' ? Icons.headphones_rounded : _speaker ? Icons.volume_up_rounded : Icons.phone_in_talk_rounded, _routeId == 'bluetooth' ? 'بلوتوث' : _routeId == 'wired' ? 'سماعة' : _speaker ? 'مكبّر' : 'الأذن', active ? _pickRoute : () {}, on: _speaker, size: 70),
-                            _ctl(_muted ? Icons.mic_off_rounded : Icons.mic_rounded, _muted ? 'مكتوم' : 'كتم', active ? _toggleMute : () {}, on: _muted, size: 70),
-                            _ctl(Icons.call_end_rounded, 'إنهاء', _hangup, bg: const Color(0xFFE5484D), fg: Colors.white, size: 70),
+                            _ctl(_routeId == 'bluetooth' ? Icons.bluetooth_audio_rounded : _routeId == 'wired' ? Icons.headphones_rounded : _speaker ? Icons.volume_up_rounded : Icons.phone_in_talk_rounded, _routeId == 'bluetooth' ? 'بلوتوث' : _routeId == 'wired' ? 'سماعة' : _speaker ? 'مكبّر' : 'الأذن', active ? _pickRoute : () {}, on: _speaker, size: 62),
+                            _ctl(_camOn ? Icons.videocam_rounded : Icons.videocam_off_rounded, _camOn ? 'إيقاف' : 'كاميرا', active ? _toggleCam : () {}, on: _camOn, size: 62),
+                            _ctl(_muted ? Icons.mic_off_rounded : Icons.mic_rounded, _muted ? 'مكتوم' : 'كتم', active ? _toggleMute : () {}, on: _muted, size: 62),
+                            _ctl(Icons.call_end_rounded, 'إنهاء', _hangup, bg: const Color(0xFFE5484D), fg: Colors.white, size: 66),
                           ]),
                   )
                 else
                   const SizedBox(height: 120),
               ]),
             ),
+              if (_camOn && lv != null)
+                Positioned(
+                  top: 70,
+                  left: 14,
+                  child: SafeArea(
+                    child: Container(
+                      width: 110,
+                      height: 150,
+                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: Colors.white24), color: Colors.black),
+                      clipBehavior: Clip.antiAlias,
+                      child: Stack(children: [
+                        Positioned.fill(child: lk.VideoTrackRenderer(lv, mirrorMode: _front ? lk.VideoViewMirrorMode.mirror : lk.VideoViewMirrorMode.off, fit: lk.VideoViewFit.cover)),
+                        Positioned(
+                          bottom: 4,
+                          right: 4,
+                          child: InkWell(
+                            onTap: _flipCam,
+                            child: Container(padding: const EdgeInsets.all(6), decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.circle), child: const Icon(Icons.cameraswitch_rounded, size: 18, color: Colors.white)),
+                          ),
+                        ),
+                      ]),
+                    ),
+                  ),
+                ),
+            ]),
           ),
         ),
       ),
