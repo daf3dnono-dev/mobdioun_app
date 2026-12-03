@@ -148,7 +148,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => TextDetailScreen(text: {'id': textId, 'author': actor}),
+            builder: (_) => TextDetailScreen(text: {'id': textId, 'author': actor}, focusCommentId: notif['comment_id'] is int ? notif['comment_id'] : null),
           ),
         );
       }

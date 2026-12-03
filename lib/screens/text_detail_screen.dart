@@ -26,8 +26,9 @@ import 'user_profile_screen.dart';
 
 class TextDetailScreen extends StatefulWidget {
   final Map<String, dynamic> text;
+  final int? focusCommentId;
 
-  const TextDetailScreen({super.key, required this.text});
+  const TextDetailScreen({super.key, required this.text, this.focusCommentId});
 
   @override
   State<TextDetailScreen> createState() => _TextDetailScreenState();
@@ -239,7 +240,56 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
         _comments = result['success'] ? result['comments'] : [];
         _isLoadingComments = false;
       });
+      if (widget.focusCommentId != null && !_focusDone) _focusComment();
     }
+  }
+
+  bool _focusDone = false;
+  int? _focusParentId;
+  final GlobalKey _focusKey = GlobalKey();
+
+  /// من إشعار: افتح الثريد، مرّر للتعليق، وجهّز الرد عليه
+  Future<void> _focusComment() async {
+    _focusDone = true;
+    final fid = widget.focusCommentId!;
+    Map? target;
+    int? parent;
+    for (final c in _comments) {
+      if (c['id'] == fid) {
+        target = c as Map;
+        parent = c['id'] as int;
+        break;
+      }
+    }
+    if (target == null) {
+      var tries = 0;
+      for (final c in _comments) {
+        if (((c['replies_count'] ?? 0) as int) <= 0) continue;
+        if (++tries > 12) break;
+        final r = await InteractionsService.getReplies(c['id']);
+        final list = r['success'] == true ? (r['replies'] as List? ?? []) : [];
+        if (!mounted) return;
+        final hit = list.where((x) => x['id'] == fid);
+        if (hit.isNotEmpty) {
+          target = hit.first as Map;
+          parent = c['id'] as int;
+          _replies[parent] = list;
+          _showReplies[parent] = true;
+          break;
+        }
+      }
+    }
+    if (target == null || parent == null || !mounted) return;
+    final u = target['user'] ?? {};
+    setState(() {
+      _focusParentId = parent;
+      _replyingTo = parent;
+      _replyingToName = (u['full_name'] ?? u['username'] ?? 'مستخدم').toString();
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _focusKey.currentContext;
+      if (ctx != null) Scrollable.ensureVisible(ctx, duration: const Duration(milliseconds: 400), alignment: 0.15);
+    });
   }
 
   Future<void> _loadBookmarkStatus() async {
@@ -829,7 +879,9 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
                       ),
                     )
                   else
-                    ..._comments.map((comment) => _buildComment(comment)),
+                    ..._comments.map((comment) => comment['id'] == _focusParentId
+                        ? KeyedSubtree(key: _focusKey, child: _buildComment(comment))
+                        : _buildComment(comment)),
                 ],
               ),
             ),

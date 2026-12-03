@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../utils/app_colors.dart';
 import '../widgets/in_app_banner.dart';
 import 'auth_client.dart';
+import '../screens/text_detail_screen.dart';
 
 final GlobalKey<ScaffoldMessengerState> appMessengerKey = GlobalKey<ScaffoldMessengerState>();
 
@@ -27,6 +28,29 @@ class PushService {
     });
   }
 
+  static bool _openListening = false;
+
+  /// الضغط على إشعار النظام: افتح النص (والتعليق) بدل فتح التطبيق فقط
+  static void _openFromPush(RemoteMessage m) {
+    final tid = int.tryParse('${m.data['text_id'] ?? ''}');
+    if (tid == null) return;
+    final cid = int.tryParse('${m.data['comment_id'] ?? ''}');
+    Future.delayed(const Duration(milliseconds: 600), () {
+      appNavigatorKey.currentState?.push(MaterialPageRoute(
+        builder: (_) => TextDetailScreen(text: {'id': tid}, focusCommentId: cid),
+      ));
+    });
+  }
+
+  static void _listenOpen() {
+    if (_openListening) return;
+    _openListening = true;
+    FirebaseMessaging.onMessageOpenedApp.listen(_openFromPush);
+    FirebaseMessaging.instance.getInitialMessage().then((m) {
+      if (m != null) _openFromPush(m);
+    });
+  }
+
   static final FirebaseMessaging _messaging = FirebaseMessaging.instance;
 
   // طلب الأذونات وحفظ Token
@@ -43,6 +67,7 @@ class PushService {
       if (settings.authorizationStatus == AuthorizationStatus.authorized ||
           settings.authorizationStatus == AuthorizationStatus.provisional) {
         _listenForeground();
+        _listenOpen();
         // الحصول على Token
         final token = await _messaging.getToken();
         if (token != null) {
