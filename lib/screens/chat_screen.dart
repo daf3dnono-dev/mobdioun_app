@@ -50,6 +50,7 @@ class _ChatScreenState extends State<ChatScreen> {
   DateTime _lastActivity = DateTime.now();
   static const _reactionEmojis = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
   Map<String, dynamic>? _replyTo;
+  bool? _peerOnline; // يتحدث لحظياً من WS (presence)
   XFile? _pendingImage;
 
   @override
@@ -136,6 +137,11 @@ class _ChatScreenState extends State<ChatScreen> {
         _poll();
       } else if (t == 'sync') {
         _poll(forceFull: true);
+      } else if (t == 'presence') {
+        final on = e['on'] == true;
+        _peerOnline = on;
+        _other?['last_seen'] = DateTime.now().toUtc().toIso8601String();
+        setState(() {});
       } else if (t == 'typing') {
         _setTyping();
       }
@@ -495,7 +501,11 @@ class _ChatScreenState extends State<ChatScreen> {
     final t = DateTime.tryParse(raw.toString())?.toLocal();
     if (t == null) return null;
     final d = DateTime.now().difference(t);
-    if (d.inSeconds < 75) return 'متصل الآن';
+    if (_peerOnline == false) {
+      if (d.inSeconds < 60) return 'آخر ظهور الآن';
+    } else if (_peerOnline == true ? d.inSeconds < 120 : d.inSeconds < 75) {
+      return 'متصل الآن';
+    }
     if (d.inMinutes < 60) return 'آخر ظهور قبل ${d.inMinutes} دقيقة';
     if (d.inHours < 24) return 'آخر ظهور قبل ${d.inHours} ساعة';
     if (d.inDays < 7) return 'آخر ظهور قبل ${d.inDays} يوم';
