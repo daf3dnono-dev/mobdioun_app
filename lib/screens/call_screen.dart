@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:livekit_client/livekit_client.dart' as lk;
+import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../services/auth_client.dart';
 import '../services/call_push.dart';
@@ -226,6 +227,7 @@ class _CallScreenState extends State<CallScreen> with SingleTickerProviderStateM
             defaultAudioPublishOptions: lk.AudioPublishOptions(dtx: true, red: true, encoding: lk.AudioEncoding(maxBitrate: 32000)),
           ),
         );
+        if (!kIsWeb) { try { await Permission.bluetoothConnect.request(); } catch (_) {} }
         await room.connect(c['url'].toString(), c['token'].toString()).timeout(const Duration(seconds: 15));
         if (!mounted || _state == 'over') {
           room.disconnect();
@@ -260,12 +262,63 @@ class _CallScreenState extends State<CallScreen> with SingleTickerProviderStateM
     _finish('تعذّر الاتصال بالصوت');
   }
 
-  Future<void> _toggleSpeaker() async {
-    final n = !_speaker;
+  String _routeId = 'earpiece';
+
+  (String, IconData, String) _routeInfo(lk.MediaDevice d) {
+    final k = '${d.deviceId} ${d.label}'.toLowerCase();
+    if (k.contains('bluetooth')) return ('bluetooth', Icons.bluetooth_audio_rounded, 'بلوتوث');
+    if (k.contains('wired') || k.contains('headset') || k.contains('headphone')) return ('wired', Icons.headphones_rounded, 'سماعة الرأس');
+    if (k.contains('speaker')) return ('speaker', Icons.volume_up_rounded, 'مكبّر الصوت');
+    return ('earpiece', Icons.phone_in_talk_rounded, 'سماعة الأذن');
+  }
+
+  Future<void> _pickRoute() async {
+    List<lk.MediaDevice> devs = [];
     try {
-      await lk.AudioManager.instance.setSpeakerOutputPreferred(n);
+      devs = await lk.Hardware.instance.audioOutputs();
     } catch (_) {}
-    if (mounted) setState(() => _speaker = n);
+    final opts = <String, (lk.MediaDevice?, IconData, String)>{};
+    for (final d in devs) {
+      final i = _routeInfo(d);
+      opts.putIfAbsent(i.$1, () => (d, i.$2, i.$3));
+    }
+    opts.putIfAbsent('earpiece', () => (null, Icons.phone_in_talk_rounded, 'سماعة الأذن'));
+    opts.putIfAbsent('speaker', () => (null, Icons.volume_up_rounded, 'مكبّر الصوت'));
+    if (!mounted) return;
+    final pick = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: const Color(0xFF1F1511),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+      builder: (c) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: SafeArea(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const SizedBox(height: 12),
+            Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2))),
+            const SizedBox(height: 12),
+            Text('مسار الصوت', style: GoogleFonts.cairo(fontSize: 16, fontWeight: FontWeight.w800, color: Colors.white)),
+            for (final e in opts.entries)
+              ListTile(
+                leading: Icon(e.value.$2, color: _routeId == e.key ? const Color(0xFF3DDC84) : Colors.white70),
+                title: Text(e.value.$3, style: GoogleFonts.cairo(color: Colors.white, fontWeight: FontWeight.w600)),
+                trailing: _routeId == e.key ? const Icon(Icons.check_rounded, color: Color(0xFF3DDC84)) : null,
+                onTap: () => Navigator.pop(c, e.key),
+              ),
+            const SizedBox(height: 8),
+          ]),
+        ),
+      ),
+    );
+    if (pick == null) return;
+    final o = opts[pick]!;
+    try {
+      if (pick == 'speaker' || pick == 'earpiece') {
+        await lk.AudioManager.instance.setSpeakerOutputPreferred(pick == 'speaker');
+      } else if (o.$1 != null) {
+        await lk.Hardware.instance.selectAudioOutput(o.$1!);
+      }
+    } catch (_) {}
+    if (mounted) setState(() { _routeId = pick; _speaker = pick == 'speaker'; });
   }
 
   Future<void> _accept() async {
@@ -416,7 +469,7 @@ class _CallScreenState extends State<CallScreen> with SingleTickerProviderStateM
                             _ctl(Icons.call_rounded, 'ردّ', _accept, bg: const Color(0xFF2E9E5B), fg: Colors.white, size: 76),
                           ])
                         : Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-                            _ctl(_speaker ? Icons.volume_up_rounded : Icons.phone_in_talk_rounded, _speaker ? 'السماعة' : 'الأذن', active ? _toggleSpeaker : () {}, on: _speaker, size: 70),
+                            _ctl(_routeId == 'bluetooth' ? Icons.bluetooth_audio_rounded : _routeId == 'wired' ? Icons.headphones_rounded : _speaker ? Icons.volume_up_rounded : Icons.phone_in_talk_rounded, _routeId == 'bluetooth' ? 'بلوتوث' : _routeId == 'wired' ? 'سماعة' : _speaker ? 'مكبّر' : 'الأذن', active ? _pickRoute : () {}, on: _speaker, size: 70),
                             _ctl(_muted ? Icons.mic_off_rounded : Icons.mic_rounded, _muted ? 'مكتوم' : 'كتم', active ? _toggleMute : () {}, on: _muted, size: 70),
                             _ctl(Icons.call_end_rounded, 'إنهاء', _hangup, bg: const Color(0xFFE5484D), fg: Colors.white, size: 70),
                           ]),
