@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:ui' show FontFeature;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_callkit_incoming/entities/entities.dart';
 import 'package:flutter_callkit_incoming/flutter_callkit_incoming.dart';
@@ -152,12 +153,23 @@ class _CallScreenState extends State<CallScreen> with SingleTickerProviderStateM
   String _note = '';
   lk.Room? _room;
   Timer? _poll, _tick;
-  bool _muted = false, _closing = false;
+  bool _muted = false, _closing = false, _speaker = false, _dup = false, _connBusy = false;
+  static final Set<int> _open = {};
   int _secs = 0;
 
   @override
   void initState() {
     super.initState();
+    if (_open.contains(widget.callId)) {
+      // شاشة ثانية لنفس المكالمة (إشعار + استطلاع): تُغلق فوراً دون المساس بالمكالمة
+      _dup = true;
+      _closing = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) Navigator.of(context).pop();
+      });
+      return;
+    }
+    _open.add(widget.callId);
     _poll = Timer.periodic(const Duration(seconds: 2), (_) => _refresh());
     if (!widget.incoming) _note = 'جارٍ الاتصال...';
     if (widget.autoAccept) WidgetsBinding.instance.addPostFrameCallback((_) => _accept());
@@ -165,6 +177,12 @@ class _CallScreenState extends State<CallScreen> with SingleTickerProviderStateM
 
   @override
   void dispose() {
+    if (_dup) {
+      _pulse.dispose();
+      super.dispose();
+      return;
+    }
+    _open.remove(widget.callId);
     _pulse.dispose();
     CallPush.cancelRing(widget.callId);
     _poll?.cancel();
@@ -193,19 +211,61 @@ class _CallScreenState extends State<CallScreen> with SingleTickerProviderStateM
   }
 
   Future<void> _connect(Map c) async {
+    if (_connBusy || _state == 'active' || _state == 'over') return;
+    _connBusy = true;
     setState(() => _state = 'connecting');
-    try {
-      final room = lk.Room();
-      await room.connect(c['url'].toString(), c['token'].toString());
-      await room.localParticipant?.setMicrophoneEnabled(true);
-      _room = room;
-      _tick = Timer.periodic(const Duration(seconds: 1), (_) {
-        if (mounted) setState(() => _secs++);
-      });
-      if (mounted) setState(() => _state = 'active');
-    } catch (_) {
-      _finish('تعذّر الاتصال بالصوت');
+    Object? lastErr;
+    for (var attempt = 0; attempt < 2; attempt++) {
+      lk.Room? room;
+      try {
+        room = lk.Room(
+          roomOptions: const lk.RoomOptions(
+            adaptiveStream: false,
+            dynacast: false,
+            defaultAudioCaptureOptions: lk.AudioCaptureOptions(echoCancellation: true, noiseSuppression: true, autoGainControl: true, highPassFilter: true),
+            defaultAudioPublishOptions: lk.AudioPublishOptions(dtx: true, red: true, encoding: lk.AudioEncoding(maxBitrate: 32000)),
+          ),
+        );
+        await room.connect(c['url'].toString(), c['token'].toString()).timeout(const Duration(seconds: 15));
+        if (!mounted || _state == 'over') {
+          room.disconnect();
+          _connBusy = false;
+          return;
+        }
+        await room.localParticipant?.setMicrophoneEnabled(true).timeout(const Duration(seconds: 8));
+        _room = room;
+        // السماعة الداخلية افتراضياً (كالمكالمات العادية) مع زر للسماعة الخارجية
+        try {
+          await lk.AudioManager.instance.setSpeakerOutputPreferred(false);
+        } catch (_) {}
+        _tick = Timer.periodic(const Duration(seconds: 1), (_) {
+          if (mounted) setState(() => _secs++);
+        });
+        _connBusy = false;
+        if (mounted) setState(() {
+          _state = 'active';
+          _speaker = false;
+        });
+        return;
+      } catch (e) {
+        lastErr = e;
+        try {
+          await room?.disconnect();
+        } catch (_) {}
+        if (attempt == 0) await Future.delayed(const Duration(milliseconds: 600));
+      }
     }
+    _connBusy = false;
+    debugPrint('call connect failed: $lastErr');
+    _finish('تعذّر الاتصال بالصوت');
+  }
+
+  Future<void> _toggleSpeaker() async {
+    final n = !_speaker;
+    try {
+      await lk.AudioManager.instance.setSpeakerOutputPreferred(n);
+    } catch (_) {}
+    if (mounted) setState(() => _speaker = n);
   }
 
   Future<void> _accept() async {
@@ -242,7 +302,7 @@ class _CallScreenState extends State<CallScreen> with SingleTickerProviderStateM
       _state = 'over';
       _note = msg;
     });
-    Future.delayed(const Duration(milliseconds: 1600), () {
+    Future.delayed(Duration(milliseconds: msg.contains('تعذّر') ? 2600 : 1600), () {
       if (mounted) Navigator.of(context).pop();
     });
   }
@@ -255,14 +315,23 @@ class _CallScreenState extends State<CallScreen> with SingleTickerProviderStateM
 
   String get _timer => '${(_secs ~/ 60).toString().padLeft(2, '0')}:${(_secs % 60).toString().padLeft(2, '0')}';
 
-  Widget _btn(IconData i, Color bg, VoidCallback f, String label, {Color fg = Colors.white}) => Column(children: [
-        GestureDetector(
+  Widget _ctl(IconData i, String label, VoidCallback f, {bool on = false, Color? bg, Color? fg, double size = 64}) {
+    final b = bg ?? (on ? Colors.white : Colors.white.withValues(alpha: 0.12));
+    final c = fg ?? (on ? const Color(0xFF1B120E) : Colors.white);
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+      Material(
+        color: b,
+        shape: const CircleBorder(),
+        child: InkWell(
+          customBorder: const CircleBorder(),
           onTap: f,
-          child: Container(width: 68, height: 68, decoration: BoxDecoration(color: bg, shape: BoxShape.circle), child: Icon(i, color: fg, size: 30)),
+          child: SizedBox(width: size, height: size, child: Icon(i, color: c, size: size * 0.44)),
         ),
-        const SizedBox(height: 8),
-        Text(label, style: GoogleFonts.cairo(fontSize: 12, color: Colors.white70)),
-      ]);
+      ),
+      const SizedBox(height: 8),
+      Text(label, style: GoogleFonts.cairo(fontSize: 12, color: Colors.white70, fontWeight: FontWeight.w600)),
+    ]);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -270,77 +339,90 @@ class _CallScreenState extends State<CallScreen> with SingleTickerProviderStateM
     final url = (widget.user['avatar_url'] ?? '').toString();
     final full = url.isEmpty ? null : (url.startsWith('http') ? url : '${AppConstants.baseUrl}$url');
     final ringingIn = widget.incoming && _state == 'ringing';
-    final status = _state == 'active' ? _timer : (_state == 'connecting' ? 'جارٍ الاتصال بالصوت...' : (ringingIn ? 'مكالمة صوتية' : _note));
+    final active = _state == 'active';
+    final over = _state == 'over';
+    final failed = over && _note.contains('تعذّر');
+    final accent = active ? const Color(0xFF3DDC84) : (failed ? const Color(0xFFE5484D) : const Color(0xFFD99A66));
+    final status = active ? _timer : (_state == 'connecting' ? 'جارٍ الاتصال بالصوت...' : (ringingIn ? 'مكالمة صوتية واردة' : (_note.isEmpty ? 'يرن...' : _note)));
     return PopScope(
-      canPop: _state == 'over',
+      canPop: over,
       child: Directionality(
         textDirection: TextDirection.rtl,
         child: Scaffold(
           body: Container(
             width: double.infinity,
-            decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF3A241A), Color(0xFF1B120E)])),
+            decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF2A1A13), Color(0xFF140D0A)])),
             child: SafeArea(
               child: Column(children: [
                 const SizedBox(height: 28),
-                Text('مبدعون', style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.w800, color: const Color(0xFFC47B4A), letterSpacing: 0.5)),
-                const Spacer(flex: 2),
-                SizedBox(
-                  width: 300,
-                  height: 300,
-                  child: AnimatedBuilder(
-                    animation: _pulse,
-                    builder: (_, __) => Stack(alignment: Alignment.center, children: [
-                      Container(
-                        width: 260,
-                        height: 260,
-                        decoration: BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(colors: [(_state == 'active' ? const Color(0xFF3DDC84) : const Color(0xFFC47B4A)).withOpacity(0.38), Colors.transparent])),
-                      ),
-                      for (final k in [0.0, 0.33, 0.66])
-                        Builder(builder: (_) {
-                          final t = (_pulse.value + k) % 1.0;
-                          final ringColor = _state == 'active' ? const Color(0xFF3DDC84) : const Color(0xFFC47B4A);
-                          return Container(
-                            width: 140 + 150 * t,
-                            height: 140 + 150 * t,
-                            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: ringColor.withOpacity((1 - t) * 0.55), width: 2)),
-                          );
-                        }),
-                      Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(color: _state == 'active' ? const Color(0xFF3DDC84) : const Color(0xFFC47B4A), width: 3.5),
-                          boxShadow: [BoxShadow(color: (_state == 'active' ? const Color(0xFF3DDC84) : const Color(0xFFC47B4A)).withOpacity(0.5), blurRadius: 36)],
-                        ),
-                        child: CircleAvatar(
-                          radius: 62,
+                Text(name, style: GoogleFonts.cairo(fontSize: 26, fontWeight: FontWeight.w800, color: Colors.white)),
+                const SizedBox(height: 2),
+                Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(Icons.lock_outline_rounded, size: 14, color: Colors.white54),
+                  const SizedBox(width: 5),
+                  Text('مكالمة مشفّرة · مبدعون', style: GoogleFonts.cairo(fontSize: 12, color: Colors.white54)),
+                ]),
+                const SizedBox(height: 10),
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 250),
+                  child: Row(key: ValueKey(status), mainAxisSize: MainAxisSize.min, children: [
+                    if (_state == 'connecting') ...[
+                      SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: accent)),
+                      const SizedBox(width: 8),
+                    ],
+                    if (failed) ...[Icon(Icons.error_outline_rounded, size: 18, color: accent), const SizedBox(width: 6)],
+                    Text(status, style: GoogleFonts.cairo(fontSize: 16, color: active || failed ? accent : Colors.white70, fontWeight: FontWeight.w700, fontFeatures: const [FontFeature.tabularFigures()])),
+                  ]),
+                ),
+                if (failed)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text('تأكد من الإنترنت وحاول مرة أخرى', style: GoogleFonts.cairo(fontSize: 12, color: Colors.white38)),
+                  ),
+                Expanded(
+                  child: Center(
+                    child: AnimatedBuilder(
+                      animation: _pulse,
+                      builder: (_, __) => Stack(alignment: Alignment.center, children: [
+                        if (!over)
+                          for (final k in [0.0, 0.5])
+                            Builder(builder: (_) {
+                              final t = (_pulse.value + k) % 1.0;
+                              final d = 230 + 70 * t;
+                              return Container(
+                                width: d,
+                                height: d,
+                                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: accent.withValues(alpha: (1 - t) * (active ? 0.18 : 0.4)), width: 1.5)),
+                              );
+                            }),
+                        CircleAvatar(
+                          radius: 118,
                           backgroundColor: const Color(0xFF4A3025),
                           backgroundImage: full != null ? NetworkImage(full) : null,
-                          child: full == null ? Text(name.isEmpty ? '?' : name.characters.first, style: GoogleFonts.cairo(fontSize: 50, fontWeight: FontWeight.w900, color: const Color(0xFFE8B48F))) : null,
+                          child: full == null ? Text(name.isEmpty ? '?' : name.characters.first, style: GoogleFonts.cairo(fontSize: 90, fontWeight: FontWeight.w900, color: const Color(0xFFE8B48F))) : null,
                         ),
-                      ),
-                    ]),
+                      ]),
+                    ),
                   ),
                 ),
-                const SizedBox(height: 22),
-                Text(name, style: GoogleFonts.cairo(fontSize: 26, fontWeight: FontWeight.w900, color: Colors.white)),
-                const SizedBox(height: 6),
-                Text(status, style: GoogleFonts.cairo(fontSize: 15, color: Colors.white60)),
-                const Spacer(flex: 3),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 48),
-                  child: _state == 'over'
-                      ? const SizedBox(height: 90)
-                      : ringingIn
-                          ? Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-                              _btn(Icons.call_end_rounded, const Color(0xFFE5484D), _decline, 'رفض'),
-                              _btn(Icons.call_rounded, const Color(0xFF2E9E5B), _accept, 'ردّ'),
-                            ])
-                          : Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-                              if (_state == 'active') _btn(_muted ? Icons.mic_off_rounded : Icons.mic_rounded, _muted ? Colors.white : Colors.white24, _toggleMute, _muted ? 'مكتوم' : 'كتم', fg: _muted ? const Color(0xFF1B120E) : Colors.white),
-                              _btn(Icons.call_end_rounded, const Color(0xFFE5484D), _hangup, widget.incoming || _state == 'active' ? 'إنهاء' : 'إلغاء'),
-                            ]),
-                ),
+                if (!over)
+                  Container(
+                    margin: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+                    padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 12),
+                    decoration: BoxDecoration(color: const Color(0xFF1F1511), borderRadius: BorderRadius.circular(36), border: Border.all(color: Colors.white10)),
+                    child: ringingIn
+                        ? Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+                            _ctl(Icons.call_end_rounded, 'رفض', _decline, bg: const Color(0xFFE5484D), fg: Colors.white, size: 76),
+                            _ctl(Icons.call_rounded, 'ردّ', _accept, bg: const Color(0xFF2E9E5B), fg: Colors.white, size: 76),
+                          ])
+                        : Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+                            _ctl(_speaker ? Icons.volume_up_rounded : Icons.phone_in_talk_rounded, _speaker ? 'السماعة' : 'الأذن', active ? _toggleSpeaker : () {}, on: _speaker, size: 70),
+                            _ctl(_muted ? Icons.mic_off_rounded : Icons.mic_rounded, _muted ? 'مكتوم' : 'كتم', active ? _toggleMute : () {}, on: _muted, size: 70),
+                            _ctl(Icons.call_end_rounded, 'إنهاء', _hangup, bg: const Color(0xFFE5484D), fg: Colors.white, size: 70),
+                          ]),
+                  )
+                else
+                  const SizedBox(height: 120),
               ]),
             ),
           ),
