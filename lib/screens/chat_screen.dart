@@ -186,6 +186,11 @@ class _ChatScreenState extends State<ChatScreen> {
       final ids = _messages.map((m) => m['id']).toSet();
       final add = fresh.where((m) => !ids.contains(m['id'])).toList();
       var changed = false;
+      final ls = data['user']?['last_seen'];
+      if (_other != null && ls != _other!['last_seen']) {
+        _other!['last_seen'] = ls;
+        changed = true;
+      }
       if (full) {
         // تحديث الرسائل الموجودة (قراءة/ردود فعل/تعديل/حذف)
         for (final m in _messages) {
@@ -490,7 +495,7 @@ class _ChatScreenState extends State<ChatScreen> {
     final t = DateTime.tryParse(raw.toString())?.toLocal();
     if (t == null) return null;
     final d = DateTime.now().difference(t);
-    if (d.inMinutes < 5) return 'متصل الآن';
+    if (d.inSeconds < 75) return 'متصل الآن';
     if (d.inMinutes < 60) return 'آخر ظهور قبل ${d.inMinutes} دقيقة';
     if (d.inHours < 24) return 'آخر ظهور قبل ${d.inHours} ساعة';
     if (d.inDays < 7) return 'آخر ظهور قبل ${d.inDays} يوم';

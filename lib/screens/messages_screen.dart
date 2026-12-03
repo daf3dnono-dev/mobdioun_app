@@ -78,7 +78,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
     if (raw == null) return false;
     final t = DateTime.tryParse(raw.toString())?.toLocal();
     if (t == null) return false;
-    return DateTime.now().difference(t).inMinutes < 5;
+    return DateTime.now().difference(t).inSeconds < 75;
   }
 
   Widget _avatar(Map u, double r) {
