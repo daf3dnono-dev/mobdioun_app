@@ -24,10 +24,11 @@ class MessageService {
     return 0;
   }
 
-  static Future<List<Map<String, dynamic>>> conversations() async {
+  /// يرجع null عند الفشل (حتى لا تُعرض القائمة فاضية خطأً)
+  static Future<List<Map<String, dynamic>>?> conversations() async {
     try {
       final h = await _headers();
-      if (h == null) return [];
+      if (h == null) return null;
       final r = await http
           .get(Uri.parse('${AppConstants.apiUrl}/messages/conversations'), headers: h)
           .timeout(const Duration(seconds: 12));
@@ -35,7 +36,7 @@ class MessageService {
         return List<Map<String, dynamic>>.from(jsonDecode(utf8.decode(r.bodyBytes)));
       }
     } catch (_) {}
-    return [];
+    return null;
   }
 
   /// يرجع null عند الفشل

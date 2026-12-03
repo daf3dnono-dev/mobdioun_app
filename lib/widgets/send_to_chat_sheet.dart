@@ -10,7 +10,7 @@ class SendToChatSheet {
   static Future<void> show(BuildContext context, int textId, String authorName) async {
     final link = 'https://kuzan.duckdns.org/text/$textId';
     final msg = '${authorName.isNotEmpty ? 'نص لـ $authorName\n' : ''}$link';
-    final recent = (await MessageService.conversations()).map((c) => Map<String, dynamic>.from(c['user'])).toList();
+    final recent = ((await MessageService.conversations()) ?? const <Map<String, dynamic>>[]).map((c) => Map<String, dynamic>.from(c['user'])).toList();
     if (!context.mounted) return;
     final c = TextEditingController();
     List<Map<String, dynamic>> res = [];

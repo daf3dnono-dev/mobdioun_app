@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'dart:convert';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../services/message_service.dart';
 import '../services/search_service.dart';
 import '../utils/app_colors.dart';
@@ -24,6 +26,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
   @override
   void initState() {
     super.initState();
+    _loadCache();
     _load();
     _timer = Timer.periodic(const Duration(seconds: 6), (_) => _load());
   }
@@ -35,13 +38,45 @@ class _MessagesScreenState extends State<MessagesScreen> {
     super.dispose();
   }
 
+  static const _cacheBase = 'conversations_cache_v1';
+
+  Future<String> _cacheKey() async {
+    final prefs = await SharedPreferences.getInstance();
+    // مفتاح خاص بالحساب حتى لا تظهر محادثات مستخدم لمستخدم آخر
+    return '${_cacheBase}_${(prefs.getString('access_token') ?? '').hashCode}';
+  }
+
+  /// عرض فوري من النسخة المحفوظة ثم تحديث بالخلفية
+  Future<void> _loadCache() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(await _cacheKey());
+      if (raw == null || !mounted || !_loading) return;
+      final list = List<Map<String, dynamic>>.from(jsonDecode(raw));
+      setState(() {
+        _items = list;
+        _loading = false;
+      });
+    } catch (_) {}
+  }
+
   Future<void> _load() async {
     final items = await MessageService.conversations();
     if (!mounted) return;
+    if (items == null) {
+      // فشل الشبكة: أبقِ القائمة الحالية. لو ما فيه شيء بعد، ما تعرض "لا محادثات".
+      if (!_loading) return;
+      Future.delayed(const Duration(seconds: 2), () { if (mounted && _loading) _load(); });
+      return;
+    }
     setState(() {
       _items = items;
       _loading = false;
     });
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(await _cacheKey(), jsonEncode(items));
+    } catch (_) {}
   }
 
   String _name(Map u) => (u['full_name'] ?? '').toString().trim().isNotEmpty
