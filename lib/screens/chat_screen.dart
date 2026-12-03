@@ -191,7 +191,7 @@ class _ChatScreenState extends State<ChatScreen> {
         for (final m in _messages) {
           final f = byId[m['id']];
           if (f != null) {
-            for (final k in const ['reactions', 'read', 'content', 'edited', 'deleted', 'image_url']) {
+            for (final k in const ['reactions', 'read', 'content', 'edited', 'deleted', 'image_url', 'reply']) {
               if (m[k] != f[k]) {
                 m[k] = f[k];
                 changed = true;
