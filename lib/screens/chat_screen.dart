@@ -176,7 +176,8 @@ class _ChatScreenState extends State<ChatScreen> {
     try {
       _pollCount++;
       final full = forceFull || _pollCount % 5 == 0;
-      final last = full || _messages.isEmpty ? null : _messages.last['id'] as int;
+      final real = _messages.where((m) => m['pending'] != true).toList();
+      final last = full || real.isEmpty ? null : real.last['id'] as int;
       final data = await MessageService.thread(widget.userId, afterId: last);
       if (!mounted || data == null) return;
       final fresh = List<Map<String, dynamic>>.from(data['messages']);
@@ -285,18 +286,51 @@ class _ChatScreenState extends State<ChatScreen> {
         return;
       }
     }
-    final r = await MessageService.send(widget.userId, text, replyToId: _replyTo?['id'], imageUrl: url);
-    if (!mounted) return;
-    setState(() => _sending = false);
-    if (r['success'] == true) {
-      _lastActivity = DateTime.now();
-      _controller.clear();
+    // إرسال متفائل: الرسالة تظهر فوراً وتفرغ خانة الكتابة وشريط الرد
+    final replied = _replyTo;
+    final tempId = (1 << 40) + DateTime.now().microsecondsSinceEpoch % 1000000;
+    final temp = <String, dynamic>{
+      'id': tempId,
+      'pending': true,
+      'sender_id': _myId,
+      'content': text,
+      'image_url': url,
+      'deleted': false,
+      'edited': false,
+      'read': false,
+      'reactions': [],
+      'created_at': DateTime.now().toUtc().toIso8601String(),
+      if (replied != null)
+        'reply': {'id': replied['id'], 'sender_id': replied['sender_id'], 'deleted': false,
+          'content': (replied['content'] ?? '').toString().isNotEmpty ? replied['content'] : '📷 صورة'},
+    };
+    final pendingImg = _pendingImage;
+    _controller.clear();
+    setState(() {
       _replyTo = null;
       _pendingImage = null;
-      setState(
-          () => _messages.add(Map<String, dynamic>.from(r['message_obj'])));
+      _sending = false;
+      _messages.add(temp);
+    });
+    _toBottom();
+    final r = await MessageService.send(widget.userId, text, replyToId: replied?['id'], imageUrl: url);
+    if (!mounted) return;
+    _messages.removeWhere((m) => m['id'] == tempId);
+    if (r['success'] == true) {
+      _lastActivity = DateTime.now();
+      final real = Map<String, dynamic>.from(r['message_obj']);
+      if (!_messages.any((m) => m['id'] == real['id'])) _messages.add(real);
+      _messages.sort((a, b) => (a['id'] as int).compareTo(b['id'] as int));
+      setState(() => _sending = false);
       _toBottom();
     } else {
+      // فشل: رجّع النص وشريط الرد
+      setState(() {
+        _sending = false;
+        _controller.text = text;
+        _replyTo = replied;
+        _pendingImage = pendingImg;
+      });
       ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(r['message'] ?? 'تعذّر الإرسال')));
     }
@@ -666,7 +700,7 @@ class _ChatScreenState extends State<ChatScreen> {
                             final m = _messages[i];
                             final mine = m['sender_id'] == _myId;
                             return _SwipeReply(
-                              enabled: m['deleted'] != true,
+                              enabled: m['deleted'] != true && m['pending'] != true,
                               leftAligned: !mine,
                               onReply: () => setState(() => _replyTo = m),
                               child: Align(
@@ -678,7 +712,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                 GestureDetector(
-                                onLongPress: () => _messageMenu(m, mine),
+                                onLongPress: m['pending'] == true ? null : () => _messageMenu(m, mine),
                                 child: Container(
                                   margin:
                                       const EdgeInsets.symmetric(vertical: 4),
