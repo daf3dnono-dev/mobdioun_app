@@ -1,9 +1,12 @@
 import '../widgets/text_link_card.dart';
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:web_socket_channel/web_socket_channel.dart';
 import '../services/community_service.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -36,6 +39,15 @@ class _ChatScreenState extends State<ChatScreen> {
   bool _peerTyping = false;
   int _lastPing = 0;
   int _pollCount = 0;
+  bool _polling = false;
+  WebSocketChannel? _ws;
+  StreamSubscription? _wsSub;
+  Timer? _pingTimer;
+  Timer? _wsRetry;
+  Timer? _typingOff;
+  bool _wsUp = false;
+  int _wsFails = 0;
+  DateTime _lastActivity = DateTime.now();
   static const _reactionEmojis = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
   Map<String, dynamic>? _replyTo;
   XFile? _pendingImage;
@@ -51,7 +63,92 @@ class _ChatScreenState extends State<ChatScreen> {
     final me = await AuthService.getUser();
     _myId = me?['id'];
     await _load();
-    _timer = Timer.periodic(const Duration(seconds: 4), (_) => _poll());
+    _scheduleNext();
+    _connectWs();
+  }
+
+  // polling تكيّفي: 1.5ث بنشاط، 5ث لما يهدأ، و10ث كشبكة أمان لما الاتصال اللحظي شغال
+  void _scheduleNext() {
+    _timer?.cancel();
+    if (!mounted) return;
+    final active = DateTime.now().difference(_lastActivity).inSeconds < 60;
+    final ms = _wsUp ? 10000 : (active ? 1500 : 5000);
+    _timer = Timer(Duration(milliseconds: ms), () async {
+      await _poll();
+      _scheduleNext();
+    });
+  }
+
+  Future<void> _connectWs() async {
+    if (!mounted) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('access_token');
+      if (token == null || !mounted) return;
+      final base = AppConstants.apiUrl.replaceFirst('https://', 'wss://').replaceFirst('http://', 'ws://');
+      final ch = WebSocketChannel.connect(Uri.parse('$base/messages/ws?token=${Uri.encodeComponent(token)}'));
+      await ch.ready.timeout(const Duration(seconds: 10));
+      if (!mounted) {
+        ch.sink.close();
+        return;
+      }
+      _ws = ch;
+      _wsUp = true;
+      _wsFails = 0;
+      _wsSub = ch.stream.listen(_onWs, onDone: _wsDown, onError: (_) => _wsDown());
+      _pingTimer?.cancel();
+      _pingTimer = Timer.periodic(const Duration(seconds: 25), (_) {
+        try {
+          _ws?.sink.add('ping');
+        } catch (_) {}
+      });
+      _poll(forceFull: true); // لحاق بأي شيء فات أثناء انقطاع الاتصال
+      _scheduleNext();
+    } catch (_) {
+      _wsDown();
+    }
+  }
+
+  void _wsDown() {
+    _wsUp = false;
+    _pingTimer?.cancel();
+    _wsSub?.cancel();
+    try {
+      _ws?.sink.close();
+    } catch (_) {}
+    _ws = null;
+    if (!mounted) return;
+    _scheduleNext();
+    _wsFails++;
+    final secs = (2 << (_wsFails > 4 ? 4 : _wsFails)).clamp(2, 30);
+    _wsRetry?.cancel();
+    _wsRetry = Timer(Duration(seconds: secs), _connectWs);
+  }
+
+  void _onWs(dynamic raw) {
+    if (!mounted || raw == 'pong') return;
+    try {
+      final e = jsonDecode(raw as String);
+      if (e['frm'] != widget.userId) return;
+      final t = e['t'];
+      if (t == 'dm') {
+        _lastActivity = DateTime.now();
+        _poll();
+      } else if (t == 'sync') {
+        _poll(forceFull: true);
+      } else if (t == 'typing') {
+        _setTyping();
+      }
+    } catch (_) {}
+  }
+
+  void _setTyping() {
+    _lastActivity = DateTime.now();
+    if (!_peerTyping) setState(() => _peerTyping = true);
+    _typingOff?.cancel();
+    _typingOff = Timer(const Duration(seconds: 4), () {
+      if (mounted && _peerTyping) setState(() => _peerTyping = false);
+    });
   }
 
   Future<void> _load() async {
@@ -69,37 +166,55 @@ class _ChatScreenState extends State<ChatScreen> {
     _toBottom();
   }
 
-  Future<void> _poll() async {
+  Future<void> _poll({bool forceFull = false}) async {
     if (!mounted || _messages.isEmpty && _loading) return;
-    _pollCount++;
-    final full = _pollCount % 5 == 0;
-    final last = full || _messages.isEmpty ? null : _messages.last['id'] as int;
-    final data = await MessageService.thread(widget.userId, afterId: last);
-    if (!mounted || data == null) return;
-    final fresh = List<Map<String, dynamic>>.from(data['messages']);
-    final typing = data['peer_typing'] == true;
-    if (full) {
+    if (_polling) {
+      if (forceFull) _pollCount = 4; // الدور الجاي full
+      return;
+    }
+    _polling = true;
+    try {
+      _pollCount++;
+      final full = forceFull || _pollCount % 5 == 0;
+      final last = full || _messages.isEmpty ? null : _messages.last['id'] as int;
+      final data = await MessageService.thread(widget.userId, afterId: last);
+      if (!mounted || data == null) return;
+      final fresh = List<Map<String, dynamic>>.from(data['messages']);
+      final typing = data['peer_typing'] == true;
       final byId = {for (final m in fresh) m['id']: m};
-      setState(() {
+      final ids = _messages.map((m) => m['id']).toSet();
+      final add = fresh.where((m) => !ids.contains(m['id'])).toList();
+      var changed = false;
+      if (full) {
+        // تحديث الرسائل الموجودة (قراءة/ردود فعل/تعديل/حذف)
         for (final m in _messages) {
           final f = byId[m['id']];
           if (f != null) {
-            m['reactions'] = f['reactions'];
-            m['read'] = f['read'];
+            for (final k in const ['reactions', 'read', 'content', 'edited', 'deleted', 'image_url']) {
+              if (m[k] != f[k]) {
+                m[k] = f[k];
+                changed = true;
+              }
+            }
           }
         }
-        _peerTyping = typing;
-      });
-      return;
-    }
-    final ids = _messages.map((m) => m['id']).toSet();
-    final add = fresh.where((m) => !ids.contains(m['id'])).toList();
-    if (add.isNotEmpty || typing != _peerTyping) {
-      setState(() {
+      }
+      // الرسائل الجديدة تُضاف دائماً (كان الـ poll الكامل يتجاهلها فتضيع للأبد)
+      if (add.isNotEmpty) {
+        _lastActivity = DateTime.now();
         _messages.addAll(add);
-        _peerTyping = typing;
-      });
-      if (add.isNotEmpty) _toBottom();
+        _messages.sort((a, b) => (a['id'] as int).compareTo(b['id'] as int));
+        changed = true;
+      }
+      if (typing && !_peerTyping) {
+        _setTyping();
+      }
+      if (changed && mounted) {
+        setState(() {});
+        if (add.isNotEmpty) _toBottom();
+      }
+    } finally {
+      _polling = false;
     }
   }
 
@@ -107,6 +222,7 @@ class _ChatScreenState extends State<ChatScreen> {
     final now = DateTime.now().millisecondsSinceEpoch;
     if (now - _lastPing < 2500) return;
     _lastPing = now;
+    _lastActivity = DateTime.now();
     MessageService.typingPing(widget.userId);
   }
 
@@ -173,6 +289,7 @@ class _ChatScreenState extends State<ChatScreen> {
     if (!mounted) return;
     setState(() => _sending = false);
     if (r['success'] == true) {
+      _lastActivity = DateTime.now();
       _controller.clear();
       _replyTo = null;
       _pendingImage = null;
@@ -314,6 +431,13 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   void dispose() {
     _timer?.cancel();
+    _pingTimer?.cancel();
+    _wsRetry?.cancel();
+    _typingOff?.cancel();
+    _wsSub?.cancel();
+    try {
+      _ws?.sink.close();
+    } catch (_) {}
     _controller.dispose();
     _scroll.dispose();
     super.dispose();
