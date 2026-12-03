@@ -44,6 +44,20 @@ class ThemeController {
     await prefs.setBool('dark_mode', value);
     AppColors.apply(value);
     dark.value = value;
+    _rebuildAll();
+    Future.delayed(const Duration(milliseconds: 120), _rebuildAll);
+    Future.delayed(const Duration(milliseconds: 450), _rebuildAll);
+  }
+
+  /// يعيد بناء كل الشاشات المفتوحة (الألوان ثابتة static فلا تتحدث وحدها)
+  static void _rebuildAll() {
+    void visit(Element e) {
+      e.markNeedsBuild();
+      e.visitChildren(visit);
+    }
+
+    final root = WidgetsBinding.instance.rootElement;
+    if (root != null) visit(root);
   }
 }
 
@@ -60,7 +74,6 @@ class MobdiounApp extends StatelessWidget {
 
   Widget _buildApp(bool isDark) {
     return MaterialApp(
-      key: ValueKey(isDark),
       navigatorKey: appNavigatorKey,
       scaffoldMessengerKey: appMessengerKey,
       title: 'مبدعون',

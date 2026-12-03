@@ -93,15 +93,15 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
   void initState() {
     super.initState();
     _scroll.addListener(_onScroll);
-    ReadingProgress.pctFor(widget.text['id']).then((p) {
+    ReadingProgress.pctFor(_t['id']).then((p) {
       _restorePct = p;
     });
     AuthService.getUser().then((u) {
       if (mounted) setState(() => _myId = u?['id']);
     });
-    _likesCount = widget.text['likes_count'] ?? 0;
-    _commentsCount = widget.text['comments_count'] ?? 0;
-    _viewsCount = widget.text['views_count'] ?? 0;
+    _likesCount = _t['likes_count'] ?? 0;
+    _commentsCount = _t['comments_count'] ?? 0;
+    _viewsCount = _t['views_count'] ?? 0;
     _reading.load().then((_) { if (mounted) setState(() {}); });
     _loadFullText();
     _loadLikeStatus();
@@ -116,7 +116,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
   Future<void> _pollComments() async {
     if (!mounted || _isLoadingComments) return;
     try {
-      final result = await InteractionsService.getComments(widget.text['id']);
+      final result = await InteractionsService.getComments(_t['id']);
       if (!mounted || result['success'] != true) return;
       final fresh = result['comments'] as List;
       String sig(List l) => l.map((c) => '${c['id']}:${c['likes_count'] ?? 0}:${(c['replies'] as List?)?.length ?? 0}').join(',');
@@ -126,7 +126,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
 
 
   Future<void> _loadFullText() async {
-    final result = await TextService.getTextById(widget.text['id']);
+    final result = await TextService.getTextById(_t['id']);
     if (result['success'] && mounted) {
       setState(() {
         _viewsCount = result['text']['views_count'] ?? _viewsCount;
@@ -138,6 +138,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
 
   final ScrollController _scroll = ScrollController();
   Map? _fullText;
+  Map<String, dynamic> get _t => {...widget.text, ...?_fullText?.cast<String, dynamic>()};
   FlutterTts? _tts;
   bool _speaking = false;
 
@@ -148,7 +149,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
       if (mounted) setState(() {});
       return;
     }
-    final title = (widget.text['title'] ?? '').toString();
+    final title = (_t['title'] ?? '').toString();
     final body = (_fullText?['content'] ?? content)
         .toString()
         .replaceAll('**', '')
@@ -211,7 +212,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
 
   @override
   void dispose() {
-    if (_restored && widget.text['id'] != null && _longEnough) {
+    if (_restored && _t['id'] != null && _longEnough) {
       ReadingProgress.save(_fullText ?? widget.text, _pct);
     }
     _speaking = false;
@@ -223,7 +224,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
   }
 
   Future<void> _loadLikeStatus() async {
-    final status = await InteractionsService.getLikeStatus(widget.text['id']);
+    final status = await InteractionsService.getLikeStatus(_t['id']);
     if (mounted) {
       setState(() {
         _isLiked = status['is_liked'] ?? false;
@@ -234,7 +235,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
 
   Future<void> _loadComments() async {
     setState(() => _isLoadingComments = true);
-    final result = await InteractionsService.getComments(widget.text['id']);
+    final result = await InteractionsService.getComments(_t['id']);
     if (mounted) {
       setState(() {
         _comments = result['success'] ? result['comments'] : [];
@@ -293,7 +294,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
   }
 
   Future<void> _loadBookmarkStatus() async {
-    final isBookmarked = await BookmarkService.getBookmarkStatus(widget.text['id']);
+    final isBookmarked = await BookmarkService.getBookmarkStatus(_t['id']);
     if (mounted) setState(() => _isBookmarked = isBookmarked);
   }
 
@@ -301,7 +302,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
     // Optimistic UI
     setState(() => _isBookmarked = !_isBookmarked);
 
-    final result = await BookmarkService.toggleBookmark(widget.text['id']);
+    final result = await BookmarkService.toggleBookmark(_t['id']);
     if (!result['success'] && mounted) {
       // عكس التحديث لو فشل
       setState(() => _isBookmarked = !_isBookmarked);
@@ -339,7 +340,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
     });
 
     // نرسل للسيرفر في الخلفية
-    final result = await InteractionsService.toggleLike(widget.text['id']);
+    final result = await InteractionsService.toggleLike(_t['id']);
     
     if (!result['success'] && mounted) {
       // لو فشل، نرجع الحالة
@@ -361,7 +362,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
     setState(() => _isSubmitting = true);
 
     final result = await InteractionsService.addComment(
-      textId: widget.text['id'],
+      textId: _t['id'],
       content: content,
     );
 
@@ -404,7 +405,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
 
 
   Future<void> _loadRepostStatus() async {
-    final status = await RepostService.getStatus(widget.text['id']);
+    final status = await RepostService.getStatus(_t['id']);
     if (mounted) {
       setState(() {
         _isReposted = status['is_reposted'] ?? false;
@@ -467,7 +468,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
       ),
     );
     if (content == null || content.isEmpty) return;
-    final result = await RepostService.quote(widget.text['id'], content);
+    final result = await RepostService.quote(_t['id'], content);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -483,7 +484,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
       _isReposted = !_isReposted;
       _repostsCount += _isReposted ? 1 : -1;
     });
-    final result = await RepostService.toggleRepost(widget.text['id']);
+    final result = await RepostService.toggleRepost(_t['id']);
     if (mounted && result['success']) {
       setState(() {
         _isReposted = result['is_reposted'];
@@ -519,7 +520,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
     if (text.isEmpty) return;
 
     final result = await InteractionsService.addComment(
-      textId: widget.text['id'],
+      textId: _t['id'],
       content: text,
       parentId: commentId,
     );
@@ -545,14 +546,14 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final author = widget.text['author'] ?? {};
+    final author = _t['author'] ?? {};
     final fullName = author['full_name'] ?? author['username'] ?? 'مستخدم';
     final avatarUrl = author['avatar_url'];
     final isVerified = author['is_verified'] == true;
-    final textType = widget.text['text_type'] ?? '';
-    final title = widget.text['title'];
-    final content = widget.text['content'] ?? '';
-    final wordCount = widget.text['word_count'] ?? 0;
+    final textType = _t['text_type'] ?? '';
+    final title = _t['title'];
+    final content = _t['content'] ?? '';
+    final wordCount = _t['word_count'] ?? 0;
     // viewsCount uses _viewsCount state
 
     return Scaffold(
@@ -584,14 +585,14 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
           IconButton(
             icon:  Icon(Icons.more_horiz, color: AppColors.darkBrown),
             onPressed: () {
-              final author = widget.text['author'] ?? {};
+              final author = _t['author'] ?? {};
               final fullName = author['full_name'] ?? author['username'] ?? 'مستخدم';
               TextOptionsSheet.show(
                 context,
-                textId: widget.text['id'],
+                textId: _t['id'],
                 authorId: author['id'] ?? 0,
                 authorName: fullName,
-                textData: widget.text,
+                textData: _t,
               );
             },
           ),
@@ -644,7 +645,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
                               ],
                             ),
                             Text(
-                              '${_formatDate(widget.text['created_at'])}${widget.text['edited_at'] != null ? ' • معدّل' : ''}',
+                              '${_formatDate(_t['created_at'])}${_t['edited_at'] != null ? ' • معدّل' : ''}',
                               style: GoogleFonts.cairo(
                                 fontSize: 11,
                                 color: AppColors.copper,
@@ -679,7 +680,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         if (title != null && title.toString().isNotEmpty && wordCount >= 120)
-                          GeneratedCover(id: widget.text['id'] ?? 0, title: title.toString(), type: textType.toString()),
+                          GeneratedCover(id: _t['id'] ?? 0, title: title.toString(), type: textType.toString()),
                         if (title != null && title.toString().isNotEmpty) ...[
                           Text(
                             title,
@@ -689,10 +690,10 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
                           ),
                           const SizedBox(height: 12),
                         ],
-                        if (widget.text['series_id'] != null) ...[
+                        if (_t['series_id'] != null) ...[
                           GestureDetector(
                             onTap: () => Navigator.push(context,
-                                MaterialPageRoute(builder: (_) => SeriesScreen(seriesId: widget.text['series_id']))),
+                                MaterialPageRoute(builder: (_) => SeriesScreen(seriesId: _t['series_id']))),
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                               decoration: BoxDecoration(
@@ -702,7 +703,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
                               child: Row(mainAxisSize: MainAxisSize.min, children: [
                                 Icon(Icons.collections_bookmark_outlined, size: 16, color: AppColors.copper),
                                 const SizedBox(width: 6),
-                                Text('فصل ${widget.text['series_order'] ?? ''} من سلسلة · عرض كل الفصول',
+                                Text('فصل ${_t['series_order'] ?? ''} من سلسلة · عرض كل الفصول',
                                     style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.copper)),
                               ]),
                             ),
@@ -716,7 +717,7 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
                           )
                         else
                           NotesBody(
-                            textId: widget.text['id'] ?? 0,
+                            textId: _t['id'] ?? 0,
                             text: content,
                             style: _reading.bodyStyle().copyWith(color: _reading.isPlain ? AppColors.darkBrown : _reading.textColor),
                           ),
@@ -724,8 +725,8 @@ class _TextDetailScreenState extends State<TextDetailScreen> {
                     ),
                   ),
 
-                  if (widget.text['series_id'] != null)
-                    SeriesNavBar(key: ValueKey('sn${widget.text['id']}'), seriesId: widget.text['series_id'], textId: widget.text['id']),
+                  if (_t['series_id'] != null)
+                    SeriesNavBar(key: ValueKey('sn${_t['id']}'), seriesId: _t['series_id'], textId: _t['id']),
                   const SizedBox(height: 16),
                   if (wordCount >= 120) SummaryButton(content: content),
 
